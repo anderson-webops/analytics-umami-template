@@ -1,5 +1,13 @@
-import { cn, type ScrollAreaProps, ScrollArea as ZenScrollArea } from '@umami/react-zen';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { ScrollArea } from '@base-ui/react/scroll-area';
+import { cn } from '@umami/react-zen';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useMessages } from '@/components/hooks';
 import { ChevronDown, ChevronUp } from '@/components/icons';
 import styles from './OverlayScrollArea.module.css';
@@ -10,7 +18,12 @@ const EDGE_THRESHOLD = 1;
 // Fraction of the visible height scrolled when an indicator is clicked.
 const SCROLL_STEP = 0.75;
 
-export interface OverlayScrollAreaProps extends ScrollAreaProps {
+export interface OverlayScrollAreaProps
+  extends Omit<ComponentProps<typeof ScrollArea.Root>, 'className' | 'style'> {
+  className?: string;
+  style?: CSSProperties;
+  maxHeight?: CSSProperties['maxHeight'];
+  orientation?: 'vertical' | 'horizontal' | 'both';
   /** Show a gradient and chevron at an edge while there is more content to scroll to. */
   showScrollIndicators?: boolean;
 }
@@ -18,18 +31,47 @@ export interface OverlayScrollAreaProps extends ScrollAreaProps {
 export function OverlayScrollArea({
   className,
   style,
+  maxHeight,
+  orientation = 'vertical',
   showScrollIndicators,
+  children,
   ...props
 }: OverlayScrollAreaProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  if (!showScrollIndicators) {
-    return <ZenScrollArea className={cn(styles.root, className)} style={style} {...props} />;
-  }
+  const scrollArea = (
+    <ScrollArea.Root
+      {...props}
+      className={cn(styles.root, className)}
+      data-slot="scroll-area"
+      style={showScrollIndicators ? undefined : style}
+    >
+      <ScrollArea.Viewport
+        className={styles.viewport}
+        data-slot="scroll-area-viewport"
+        style={{ maxHeight }}
+      >
+        <ScrollArea.Content>{children}</ScrollArea.Content>
+      </ScrollArea.Viewport>
+      {orientation !== 'horizontal' && (
+        <ScrollArea.Scrollbar className={styles.scrollbar} orientation="vertical">
+          <ScrollArea.Thumb className={styles.thumb} />
+        </ScrollArea.Scrollbar>
+      )}
+      {orientation !== 'vertical' && (
+        <ScrollArea.Scrollbar className={styles.scrollbar} orientation="horizontal">
+          <ScrollArea.Thumb className={styles.thumb} />
+        </ScrollArea.Scrollbar>
+      )}
+      {orientation === 'both' && <ScrollArea.Corner />}
+    </ScrollArea.Root>
+  );
+
+  if (!showScrollIndicators) return scrollArea;
 
   return (
     <div ref={containerRef} className={styles.container} style={style}>
-      <ZenScrollArea className={cn(styles.root, className)} {...props} />
+      {scrollArea}
       <ScrollIndicators containerRef={containerRef} />
     </div>
   );

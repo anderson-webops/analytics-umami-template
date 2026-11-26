@@ -12,9 +12,9 @@ test.describe('Website tests', () => {
     await page.goto('/websites');
     await page.getByRole('button', { name: /Add website/i }).click();
     await expect(page.getByRole('heading', { name: /Add website/i })).toBeVisible();
-    await page.getByTestId('input-name').locator('input').fill(websiteName);
-    await page.getByTestId('input-domain').locator('input').fill(websiteDomain);
-    await page.getByTestId('button-submit').click();
+    await page.getByLabel('Name', { exact: true }).fill(websiteName);
+    await page.getByLabel('Domain', { exact: true }).fill(websiteDomain);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     const websiteRow = page.getByRole('row').filter({ hasText: websiteName });
     await expect(websiteRow).toContainText(websiteDomain);
@@ -44,14 +44,14 @@ test.describe('Website tests', () => {
       .getByTestId('link-button-edit')
       .click();
     await expect(page.getByTestId('text-field-websiteId')).toBeVisible();
-    await page.getByTestId('input-name').locator('input').fill(updatedName);
-    await page.getByTestId('input-domain').locator('input').fill(`updatedwebsite-${suffix}.com`);
-    await page.getByTestId('button-submit').click();
+    await page.getByLabel('Name', { exact: true }).fill(updatedName);
+    await page.getByLabel('Domain', { exact: true }).fill(`updatedwebsite-${suffix}.com`);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText(/Saved/i).first()).toBeVisible();
 
     await page.reload();
-    await expect(page.getByTestId('input-name').locator('input')).toHaveValue(updatedName);
-    await expect(page.getByTestId('input-domain').locator('input')).toHaveValue(
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue(updatedName);
+    await expect(page.getByLabel('Domain', { exact: true })).toHaveValue(
       `updatedwebsite-${suffix}.com`,
     );
 

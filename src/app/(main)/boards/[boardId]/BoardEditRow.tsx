@@ -1,4 +1,4 @@
-import { Box, Button, Column, Icon, Row, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Box, Button, Column, Icon, Row } from '@umami/react-zen';
 import { produce } from 'immer';
 import { Fragment, useState } from 'react';
 import {
@@ -8,6 +8,7 @@ import {
   Separator,
 } from 'react-resizable-panels';
 import { v4 as uuid } from 'uuid';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { useBoard } from '@/components/hooks';
 import { ChevronDown, GripVertical, Minus, Plus } from '@/components/icons';
 import type { BoardColumn as BoardColumnType, BoardComponentConfig } from '@/lib/types';
@@ -144,57 +145,77 @@ export function BoardEditRow({
           top="50%"
           right="12px"
           zIndex={20}
-          backgroundColor="surface-sunken"
+          backgroundColor="muted"
           borderRadius
           style={{ transform: 'translateY(-50%)' }}
         >
-          <TooltipTrigger delay={0}>
-            <Button
-              variant="outline"
-              onPress={() => onMoveUp(rowId)}
-              isDisabled={moveUpDisabled}
-              style={moveUpDisabled ? { pointerEvents: 'none' } : undefined}
-            >
-              <Icon rotate={180} color={moveUpDisabled ? 'muted' : undefined}>
-                <ChevronDown />
-              </Icon>
-            </Button>
-            <Tooltip placement="top">Move row up</Tooltip>
-          </TooltipTrigger>
-          <TooltipTrigger delay={0}>
-            <Button
-              variant="outline"
-              onPress={handleAddColumn}
-              isDisabled={addColumnDisabled}
-              style={addColumnDisabled ? { pointerEvents: 'none' } : undefined}
-            >
-              <Icon color={addColumnDisabled ? 'muted' : undefined}>
-                <Plus />
-              </Icon>
-            </Button>
-            <Tooltip placement="left">Add column</Tooltip>
-          </TooltipTrigger>
-          <TooltipTrigger delay={0}>
-            <Button variant="outline" onPress={() => onRemove(rowId)}>
-              <Icon>
-                <Minus />
-              </Icon>
-            </Button>
-            <Tooltip placement="left">Remove row</Tooltip>
-          </TooltipTrigger>
-          <TooltipTrigger delay={0}>
-            <Button
-              variant="outline"
-              onPress={() => onMoveDown(rowId)}
-              isDisabled={moveDownDisabled}
-              style={moveDownDisabled ? { pointerEvents: 'none' } : undefined}
-            >
-              <Icon color={moveDownDisabled ? 'muted' : undefined}>
-                <ChevronDown />
-              </Icon>
-            </Button>
-            <Tooltip placement="bottom">Move row down</Tooltip>
-          </TooltipTrigger>
+          <AppTooltip
+            delay={0}
+            side="top"
+            trigger={
+              <Button
+                variant="outline"
+                onClick={() => onMoveUp(rowId)}
+                disabled={moveUpDisabled}
+                style={moveUpDisabled ? { pointerEvents: 'none' } : undefined}
+              >
+                <Icon rotate={180} color={moveUpDisabled ? 'muted' : undefined}>
+                  <ChevronDown />
+                </Icon>
+              </Button>
+            }
+          >
+            Move row up
+          </AppTooltip>
+          <AppTooltip
+            delay={0}
+            side="left"
+            trigger={
+              <Button
+                variant="outline"
+                onClick={handleAddColumn}
+                disabled={addColumnDisabled}
+                style={addColumnDisabled ? { pointerEvents: 'none' } : undefined}
+              >
+                <Icon color={addColumnDisabled ? 'muted' : undefined}>
+                  <Plus />
+                </Icon>
+              </Button>
+            }
+          >
+            Add column
+          </AppTooltip>
+          <AppTooltip
+            delay={0}
+            side="left"
+            trigger={
+              <Button variant="outline" onClick={() => onRemove(rowId)}>
+                <Icon>
+                  <Minus />
+                </Icon>
+              </Button>
+            }
+          >
+            Remove row
+          </AppTooltip>
+          <AppTooltip
+            delay={0}
+            side="bottom"
+            trigger={
+              <Button
+                variant="outline"
+                onClick={() => onMoveDown(rowId)}
+                disabled={moveDownDisabled}
+                style={moveDownDisabled ? { pointerEvents: 'none' } : undefined}
+              >
+                <Icon color={moveDownDisabled ? 'muted' : undefined}>
+                  <ChevronDown />
+                </Icon>
+              </Button>
+            }
+          >
+            Move row down
+          </AppTooltip>
         </Column>
       )}
     </Box>

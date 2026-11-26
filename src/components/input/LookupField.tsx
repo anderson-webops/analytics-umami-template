@@ -1,11 +1,12 @@
-import { type ComboBoxProps, ListItem, Loading, useDebounce } from '@umami/react-zen';
+import { Loading, useDebounce } from '@umami/react-zen';
 import { endOfDay, subMonths } from 'date-fns';
 import { type SetStateAction, useMemo, useState } from 'react';
-import { ComboBox } from '@/components/common/ComboBox';
+import { ComboBox, type ComboBoxProps } from '@/components/common/ComboBox';
 import { Empty } from '@/components/common/Empty';
 import { useMessages, useWebsiteValuesQuery } from '@/components/hooks';
 
-export interface LookupFieldProps extends Omit<ComboBoxProps, 'onChange'> {
+export interface LookupFieldProps
+  extends Omit<ComboBoxProps, 'items' | 'onChange' | 'onValueChange'> {
   websiteId: string;
   type: string;
   value: string;
@@ -78,12 +79,6 @@ export function LookupField({
           <Empty message={t(messages.noResultsFound)} />
         )
       }
-    >
-      {options.map(item => (
-        <ListItem key={item} id={item}>
-          {item}
-        </ListItem>
-      ))}
-    </ComboBox>
+    />
   );
 }

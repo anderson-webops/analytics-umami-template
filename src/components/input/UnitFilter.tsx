@@ -1,5 +1,6 @@
-import { ListItem, Row, Select } from '@umami/react-zen';
+import { Row } from '@umami/react-zen';
 import { useMessages, useNavigation } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { DATE_RANGE_CONFIG, DEFAULT_DATE_RANGE_VALUE } from '@/lib/constants';
 import { getItem } from '@/lib/storage';
 
@@ -54,18 +55,13 @@ export function UnitFilter() {
 
   return (
     <Row>
-      <Select
+      <SelectField
         value={selectedUnit}
         onChange={value => handleChange(value as string)}
-        popoverProps={{ side: 'bottom', align: 'end' }}
-        buttonProps={{ style: { width: 100 } }}
-      >
-        {options.map(({ id, label }) => (
-          <ListItem key={id} id={id}>
-            {label}
-          </ListItem>
-        ))}
-      </Select>
+        popupProps={{ side: 'bottom', align: 'end' }}
+        style={{ width: 100 }}
+        options={options.map(({ id, label }) => ({ value: id, label }))}
+      />
     </Row>
   );
 }

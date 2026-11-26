@@ -12,6 +12,7 @@ vi.mock('@/components/hooks', () => ({
       websites: 'Websites',
       owner: 'Owner',
       created: 'Created',
+      delete: 'Delete',
     },
   }),
 }));

@@ -92,7 +92,7 @@ export function SimpleShareEditForm({
         <Column gap="6">
           <Column gap="1">
             <Label>{t(labels.shareUrl)}</Label>
-            <TextField value={getUrl(share?.slug || '')} isReadOnly allowCopy />
+            <TextField value={getUrl(share?.slug || '')} readOnly allowCopy />
           </Column>
           <FormField label={t(labels.name)} name="name" rules={{ required: t(labels.required) }}>
             <TextField autoComplete="off" autoFocus />
@@ -108,11 +108,11 @@ export function SimpleShareEditForm({
           </Row>
           <Row justifyContent="flex-end" paddingTop="3" gap="3">
             {onClose && (
-              <Button isDisabled={isPending} onPress={onClose}>
+              <Button disabled={isPending} onClick={onClose}>
                 {t(labels.cancel)}
               </Button>
             )}
-            <FormSubmitButton variant="primary" isDisabled={isPending}>
+            <FormSubmitButton variant="default" disabled={isPending}>
               {t(labels.save)}
             </FormSubmitButton>
           </Row>

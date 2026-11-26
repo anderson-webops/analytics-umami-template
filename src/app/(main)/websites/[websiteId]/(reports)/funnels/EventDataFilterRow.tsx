@@ -1,20 +1,11 @@
-import {
-  Button,
-  Column,
-  FormField,
-  Grid,
-  Icon,
-  ListItem,
-  Loading,
-  Select,
-  useDebounce,
-} from '@umami/react-zen';
+import { Button, Column, FormField, Grid, Icon, Loading, useDebounce } from '@umami/react-zen';
 import { endOfDay, subMonths } from 'date-fns';
 import { useState } from 'react';
 import { ComboBox } from '@/components/common/ComboBox';
 import { Empty } from '@/components/common/Empty';
 import { useApi, useMessages, useMobile } from '@/components/hooks';
 import { X } from '@/components/icons';
+import { SelectField } from '@/components/input/SelectField';
 
 export function getEventDataDateRange() {
   return {
@@ -75,13 +66,7 @@ function PropertySelect({
           <Empty message={t(messages.noResultsFound)} />
         )
       }
-    >
-      {properties.map(p => (
-        <ListItem key={p} id={p}>
-          {p}
-        </ListItem>
-      ))}
-    </ComboBox>
+    />
   );
 }
 
@@ -131,13 +116,7 @@ function ValueSelect({
           <Empty message={t(messages.noResultsFound)} />
         )
       }
-    >
-      {values.map(v => (
-        <ListItem key={v} id={v}>
-          {v}
-        </ListItem>
-      ))}
-    </ComboBox>
+    />
   );
 }
 
@@ -150,12 +129,16 @@ function OperatorSelect({
 }) {
   const { t, labels } = useMessages();
   return (
-    <Select value={value} onChange={v => onChange?.(v as string)}>
-      <ListItem id="eq">{t(labels.is)}</ListItem>
-      <ListItem id="neq">{t(labels.isNot)}</ListItem>
-      <ListItem id="c">{t(labels.contains)}</ListItem>
-      <ListItem id="dnc">{t(labels.doesNotContain)}</ListItem>
-    </Select>
+    <SelectField
+      value={value ?? null}
+      onChange={next => onChange?.(next)}
+      options={[
+        { value: 'eq', label: t(labels.is) },
+        { value: 'neq', label: t(labels.isNot) },
+        { value: 'c', label: t(labels.contains) },
+        { value: 'dnc', label: t(labels.doesNotContain) },
+      ]}
+    />
   );
 }
 
@@ -201,7 +184,7 @@ export function EventDataFilterRow({
             <ValueSelect websiteId={websiteId} eventName={eventName} propertyName={propertyName} />
           </FormField>
         </Column>
-        <Button onPress={onRemove}>
+        <Button onClick={onRemove}>
           <Icon size="sm">
             <X />
           </Icon>
@@ -234,7 +217,7 @@ export function EventDataFilterRow({
           <ValueSelect websiteId={websiteId} eventName={eventName} propertyName={propertyName} />
         </FormField>
       </Column>
-      <Button onPress={onRemove}>
+      <Button onClick={onRemove}>
         <Icon size="sm">
           <X />
         </Icon>

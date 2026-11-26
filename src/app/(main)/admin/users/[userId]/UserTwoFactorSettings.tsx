@@ -3,17 +3,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Column,
-  Dialog,
-  Modal,
   Row,
   Switch,
   Text,
   Tooltip,
+  TooltipContent,
   TooltipTrigger,
 } from '@umami/react-zen';
 import { useState } from 'react';
+import { AdminConfirmationDialog } from '@/components/common/AdminConfirmationDialog';
 import { Badge } from '@/components/common/Badge';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { TypeConfirmationForm } from '@/components/common/TypeConfirmationForm';
 import {
   useDeleteQuery,
@@ -56,11 +55,12 @@ export function UserTwoFactorSettings({ userId }: { userId: string }) {
 
   const isToggleDisabled = isGlobalRequired || (!isConfigured && !twoFactorRequired);
   const toggle = (
-    <Row alignItems="center" gap="3">
+    <Row alignItems="center" gap="3" tabIndex={isGlobalRequired ? 0 : undefined}>
       <Switch
-        isSelected={isGlobalRequired || twoFactorRequired}
-        isDisabled={isToggleDisabled}
-        onChange={handleToggle}
+        aria-label={t(labels.twoFactorRequireUser)}
+        checked={isGlobalRequired || twoFactorRequired}
+        disabled={isToggleDisabled}
+        onCheckedChange={handleToggle}
       />
       <Text>{t(labels.twoFactorRequireUser)}</Text>
     </Row>
@@ -96,10 +96,10 @@ export function UserTwoFactorSettings({ userId }: { userId: string }) {
         )}
 
         {isGlobalRequired ? (
-          <TooltipTrigger>
-            {toggle}
-            <Tooltip>{t(labels.twoFactorGlobalActiveTooltip)}</Tooltip>
-          </TooltipTrigger>
+          <Tooltip>
+            <TooltipTrigger render={toggle} />
+            <TooltipContent>{t(labels.twoFactorGlobalActiveTooltip)}</TooltipContent>
+          </Tooltip>
         ) : (
           toggle
         )}
@@ -111,7 +111,7 @@ export function UserTwoFactorSettings({ userId }: { userId: string }) {
               {t(messages.twoFactorResetDescription)}
             </Text>
             <Row>
-              <Button size="sm" variant="danger" onPress={() => setShowReset(true)}>
+              <Button size="sm" variant="destructive" onClick={() => setShowReset(true)}>
                 {t(labels.reset)}
               </Button>
             </Row>
@@ -119,21 +119,21 @@ export function UserTwoFactorSettings({ userId }: { userId: string }) {
         )}
       </Column>
 
-      <ControlledDialog>
-        <Modal isOpen={showReset} onOpenChange={open => !open && setShowReset(false)}>
-          <Dialog title={t(labels.twoFactorReset)} style={{ width: 400 }}>
-            <TypeConfirmationForm
-              confirmationValue={CONFIRM_VALUE}
-              onConfirm={handleReset}
-              onClose={() => setShowReset(false)}
-              isLoading={isResetting}
-              error={resetError}
-              buttonLabel={t(labels.reset)}
-              buttonVariant="danger"
-            />
-          </Dialog>
-        </Modal>
-      </ControlledDialog>
+      <AdminConfirmationDialog
+        open={showReset}
+        onOpenChange={open => !open && setShowReset(false)}
+        title={t(labels.twoFactorReset)}
+      >
+        <TypeConfirmationForm
+          confirmationValue={CONFIRM_VALUE}
+          onConfirm={handleReset}
+          onClose={() => setShowReset(false)}
+          isLoading={isResetting}
+          error={resetError}
+          buttonLabel={t(labels.reset)}
+          buttonVariant="danger"
+        />
+      </AdminConfirmationDialog>
     </>
   );
 }

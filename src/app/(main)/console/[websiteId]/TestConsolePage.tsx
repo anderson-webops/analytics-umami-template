@@ -53,7 +53,7 @@ export function TestConsolePage({ websiteId }: { websiteId: string }) {
             </Column>
             <Column gap>
               <Heading>Javascript pageview</Heading>
-              <Button id="manual-pageview-button" variant="primary" onClick={handleRunScript}>
+              <Button id="manual-pageview-button" variant="default" onClick={handleRunScript}>
                 Run pageview script
               </Button>
             </Column>

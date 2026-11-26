@@ -8,19 +8,19 @@ const useHeatmapQuery = vi.hoisted(() => vi.fn());
 vi.mock('@umami/react-zen', () => ({
   Button: ({ children }: { children: ReactNode }) => <button type="button">{children}</button>,
   Column: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  Dialog: () => null,
   Grid: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Heading: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
   Icon: ({ children }: { children: ReactNode }) => <span>{children}</span>,
-  ListItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Loading: () => null,
-  Modal: () => null,
   Row: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  Select: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 }));
 
 vi.mock('@/components/common/ControlledDialog', () => ({ ControlledDialog: () => null }));
+vi.mock('@/components/input/SelectField', () => ({
+  SelectField: ({ options }: { options: Array<{ value: number; label: ReactNode }> }) =>
+    options.map(option => <div key={option.value}>{option.label}</div>),
+}));
 vi.mock('@/components/common/IconLabel', () => ({ IconLabel: () => null }));
 vi.mock('@/components/common/LoadingPanel', () => ({
   LoadingPanel: ({ children }: { children: ReactNode }) => <div>{children}</div>,

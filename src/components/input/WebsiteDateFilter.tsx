@@ -1,10 +1,11 @@
-import { Button, Icon, ListItem, Row, Select, Text } from '@umami/react-zen';
+import { Button, Icon, Row, Text } from '@umami/react-zen';
 import { isAfter } from 'date-fns';
 import { useMemo } from 'react';
 import { useDateRange, useDateRangeQuery, useMessages, useNavigation } from '@/components/hooks';
 import { ChevronRight } from '@/components/icons';
 import { getDateRangeValue } from '@/lib/date';
 import { DateFilter } from './DateFilter';
+import { SelectField } from './SelectField';
 
 export interface WebsiteDateFilterProps {
   websiteId?: string;
@@ -65,12 +66,12 @@ export function WebsiteDateFilter({
     <Row wrap="wrap" gap>
       {showButtons && !isAllTime && !isCustomRange && (
         <Row gap="1">
-          <Button onPress={() => handleIncrement(-1)} variant="outline">
+          <Button onClick={() => handleIncrement(-1)} variant="outline">
             <Icon rotate={180}>
               <ChevronRight />
             </Icon>
           </Button>
-          <Button onPress={() => handleIncrement(1)} variant="outline" isDisabled={disableForward}>
+          <Button onClick={() => handleIncrement(1)} variant="outline" disabled={disableForward}>
             <Icon>
               <ChevronRight />
             </Icon>
@@ -88,15 +89,16 @@ export function WebsiteDateFilter({
         <Row alignItems="center" gap>
           <Text weight="bold">VS</Text>
           <Row width="200px">
-            <Select
+            <SelectField
               value={compare}
               onChange={handleSelect}
-              buttonProps={{ style: { width: 200 } }}
-              popoverProps={{ style: { width: 200 } }}
-            >
-              <ListItem id="prev">{t(labels.previousPeriod)}</ListItem>
-              <ListItem id="yoy">{t(labels.previousYear)}</ListItem>
-            </Select>
+              style={{ width: 200 }}
+              popupProps={{ style: { width: 200 } }}
+              options={[
+                { value: 'prev', label: t(labels.previousPeriod) },
+                { value: 'yoy', label: t(labels.previousYear) },
+              ]}
+            />
           </Row>
         </Row>
       )}

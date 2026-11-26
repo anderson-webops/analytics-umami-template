@@ -1,7 +1,8 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Column, Row, Switch, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Button, Column, Row, Switch, Text } from '@umami/react-zen';
 import { useState } from 'react';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { Badge } from '@/components/common/Badge';
 import { PageBody } from '@/components/common/PageBody';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -89,25 +90,30 @@ export function UserSecurityPage() {
             )}
 
             {isConfigured === true && isEnabled && isRequired ? (
-              <TooltipTrigger>
-                <Row alignItems="center" gap="3">
-                  <Switch
-                    isSelected={isEnabled}
-                    isDisabled={isEnabled && isRequired}
-                    onChange={handleToggle}
-                  />
-                  <Text>{t(labels.twoFactorEnable)}</Text>
-                </Row>
-                <Tooltip>{t(messages.twoFactorRequiredMessage)}</Tooltip>
-              </TooltipTrigger>
+              <AppTooltip
+                trigger={
+                  <Row alignItems="center" gap="3">
+                    <Switch
+                      aria-label={t(labels.twoFactorEnable)}
+                      checked={isEnabled}
+                      disabled={isEnabled && isRequired}
+                      onCheckedChange={handleToggle}
+                    />
+                    <Text>{t(labels.twoFactorEnable)}</Text>
+                  </Row>
+                }
+              >
+                {t(messages.twoFactorRequiredMessage)}
+              </AppTooltip>
             ) : null}
 
             {isConfigured === true && !isEnabled ? (
               <Row alignItems="center" gap="3">
                 <Switch
-                  isSelected={isEnabled}
-                  isDisabled={isEnabled && isRequired}
-                  onChange={handleToggle}
+                  aria-label={t(labels.twoFactorEnable)}
+                  checked={isEnabled}
+                  disabled={isEnabled && isRequired}
+                  onCheckedChange={handleToggle}
                 />
                 <Text>{t(labels.twoFactorEnable)}</Text>
               </Row>
@@ -116,9 +122,10 @@ export function UserSecurityPage() {
             {isConfigured === true && isEnabled && !isRequired ? (
               <Row alignItems="center" gap="3">
                 <Switch
-                  isSelected={isEnabled}
-                  isDisabled={isEnabled && isRequired}
-                  onChange={handleToggle}
+                  aria-label={t(labels.twoFactorEnable)}
+                  checked={isEnabled}
+                  disabled={isEnabled && isRequired}
+                  onCheckedChange={handleToggle}
                 />
                 <Text>{t(labels.twoFactorEnable)}</Text>
               </Row>
@@ -136,7 +143,7 @@ export function UserSecurityPage() {
             <Column gap="4">
               <Text weight="bold">Login recovery codes</Text>
               <Text>{recoveryStatus.remaining} unused codes</Text>
-              <Button variant="outline" onPress={() => setShowRecoveryCodes(true)}>
+              <Button variant="outline" onClick={() => setShowRecoveryCodes(true)}>
                 {recoveryStatus.remaining ? 'Replace codes' : 'Generate codes'}
               </Button>
             </Column>

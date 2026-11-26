@@ -1,19 +1,19 @@
 import {
   Button,
   Column,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
   Grid,
   Icon,
   Label,
   List,
   ListItem,
   ListSection,
-  Menu,
-  MenuItem,
-  MenuSection,
-  MenuTrigger,
-  Popover,
   Row,
-  Select,
 } from '@umami/react-zen';
 import { endOfDay, subMonths } from 'date-fns';
 import type { Key } from 'react';
@@ -21,6 +21,7 @@ import { Empty } from '@/components/common/Empty';
 import { FilterRecord } from '@/components/common/FilterRecord';
 import { type FieldGroup, useFields, useMessages, useMobile } from '@/components/hooks';
 import { Plus } from '@/components/icons';
+import { SelectField } from '@/components/input/SelectField';
 
 export interface FieldFiltersProps {
   websiteId?: string;
@@ -84,32 +85,33 @@ export function FieldFilters({
   return (
     <Grid columns={{ base: '1fr', md: '180px 1fr' }} overflow="hidden" gapY="6">
       <Row display={{ base: 'flex', md: 'none' }} alignItems="flex-start">
-        <MenuTrigger>
-          <Button size="sm">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button size="sm" aria-label={t(labels.add)} />}>
             <Icon>
               <Plus />
             </Icon>
-          </Button>
-          <Popover side={isMobile ? 'left' : 'bottom'} align={isMobile ? undefined : 'start'}>
-            <Menu style={{ maxHeight: 'calc(100vh - 2rem)', overflowY: 'auto' }}>
-              {groupLabels.map(({ key: groupKey, label }) => {
-                const groupFields = groupedFields[groupKey];
-                if (!groupFields || groupFields.length === 0) return null;
-                return (
-                  <MenuSection key={groupKey} title={label}>
-                    {groupFields.map(field => {
-                      return (
-                        <MenuItem key={field.name} id={field.name} onAction={handleAdd}>
-                          {field.filterLabel}
-                        </MenuItem>
-                      );
-                    })}
-                  </MenuSection>
-                );
-              })}
-            </Menu>
-          </Popover>
-        </MenuTrigger>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={isMobile ? 'left' : 'bottom'}
+            align={isMobile ? undefined : 'start'}
+            className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+          >
+            {groupLabels.map(({ key: groupKey, label }) => {
+              const groupFields = groupedFields[groupKey];
+              if (!groupFields?.length) return null;
+              return (
+                <DropdownMenuGroup key={groupKey}>
+                  <DropdownMenuLabel>{label}</DropdownMenuLabel>
+                  {groupFields.map(field => (
+                    <DropdownMenuItem key={field.name} onClick={() => handleAdd(field.name)}>
+                      {field.filterLabel}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </Row>
       <Column
         display={{ base: 'none', md: 'flex' }}
@@ -128,7 +130,7 @@ export function FieldFilters({
                   return (
                     <ListItem
                       key={field.name}
-                      id={field.name}
+                      value={field.name}
                       onClick={() => handleAdd(field.name)}
                     >
                       {field.filterLabel}
@@ -145,14 +147,15 @@ export function FieldFilters({
           <Row alignItems="center" gap>
             <Column gap="1">
               <Label>{t(labels.match)}</Label>
-              <Select
+              <SelectField
                 value={match}
                 onChange={value => onMatchChange(value as string)}
-                buttonProps={{ style: { width: 150 } }}
-              >
-                <ListItem id="all">{t(labels.matchAll)}</ListItem>
-                <ListItem id="any">{t(labels.matchAny)}</ListItem>
-              </Select>
+                style={{ width: 150 }}
+                options={[
+                  { value: 'all', label: t(labels.matchAll) },
+                  { value: 'any', label: t(labels.matchAny) },
+                ]}
+              />
             </Column>
           </Row>
         )}

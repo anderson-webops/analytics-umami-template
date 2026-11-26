@@ -1,44 +1,55 @@
-import { Button, Dialog, DialogTrigger, Grid, Icon, Popover, Text } from '@umami/react-zen';
+import {
+  Button,
+  Icon,
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+  Text,
+} from '@umami/react-zen';
 import { Globe } from 'lucide-react';
-import { useLocale } from '@/components/hooks';
+import { useState } from 'react';
+import { useLocale, useMessages } from '@/components/hooks';
 import { languages } from '@/lib/lang';
 
 export function LanguageButton() {
   const { locale, saveLocale } = useLocale();
+  const { t, labels } = useMessages();
+  const [open, setOpen] = useState(false);
   const items = Object.keys(languages).map(key => ({ ...languages[key], value: key }));
 
-  function handleSelect(value: string, close: () => void) {
+  function handleSelect(value: string) {
     saveLocale(value);
-    close();
+    setOpen(false);
   }
 
   return (
-    <DialogTrigger key="language">
-      <Button variant="quiet">
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button variant="ghost" aria-label={t(labels.language)} />}>
         <Icon color="primary">
           <Globe />
         </Icon>
-      </Button>
-      <Popover side="bottom" align="end">
-        <Dialog>
-          {({ close }) => (
-            <Grid columns="repeat(3, minmax(200px, 1fr))" overflow="hidden">
-              {items.map(({ value, label }) => {
-                return (
-                  <Button key={value} variant="quiet" onPress={() => handleSelect(value, close)}>
-                    <Text
-                      weight={value === locale ? 'bold' : 'medium'}
-                      color={value === locale ? undefined : 'muted'}
-                    >
-                      {label}
-                    </Text>
-                  </Button>
-                );
-              })}
-            </Grid>
-          )}
-        </Dialog>
-      </Popover>
-    </DialogTrigger>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="end" className="w-[min(42rem,calc(100vw-2rem))]">
+        <PopoverTitle className="sr-only">{t(labels.language)}</PopoverTitle>
+        <div className="grid max-h-[60dvh] grid-cols-1 overflow-y-auto sm:grid-cols-3">
+          {items.map(({ value, label }) => (
+            <Button
+              key={value}
+              variant="ghost"
+              aria-pressed={value === locale}
+              onClick={() => handleSelect(value)}
+            >
+              <Text
+                weight={value === locale ? 'bold' : 'medium'}
+                color={value === locale ? undefined : 'muted'}
+              >
+                {label}
+              </Text>
+            </Button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

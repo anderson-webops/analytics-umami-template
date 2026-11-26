@@ -1,13 +1,15 @@
-import { Button, DialogTrigger, Icon, Menu, Popover } from '@umami/react-zen';
 import {
-  Children,
-  cloneElement,
-  isValidElement,
-  type Key,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Icon,
+} from '@umami/react-zen';
+import { type ComponentProps, createContext, type ReactNode, useContext } from 'react';
 import { Ellipsis } from '@/components/icons';
+
+const MenuActionContext = createContext<((action: string) => void) | undefined>(undefined);
 
 export function MenuButton({
   children,
@@ -20,35 +22,43 @@ export function MenuButton({
   isDisabled?: boolean;
   label: string;
 }) {
-  const handleAction = (key: Key) => {
-    onAction?.(key.toString());
-  };
-
   return (
-    <DialogTrigger>
-      <Button variant="quiet" isDisabled={isDisabled} aria-label={label}>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" disabled={isDisabled} aria-label={label} />}
+      >
         <Icon>
           <Ellipsis />
         </Icon>
-      </Button>
-      <Popover side="bottom" align="start">
-        <Menu aria-label="menu" style={{ minWidth: '140px' }}>
-          {Children.map(children, child => {
-            if (!isValidElement(child)) {
-              return child;
-            }
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="bottom" align="start" aria-label={label} style={{ minWidth: 140 }}>
+        <MenuActionContext.Provider value={onAction}>{children}</MenuActionContext.Provider>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
-            const menuChild = child as ReactElement<{ onAction?: (key: Key) => void }>;
+export function MenuActionItem({
+  action,
+  onAction,
+  onClick,
+  ...props
+}: Omit<ComponentProps<typeof DropdownMenuItem>, 'onAction'> & {
+  action: string;
+  onAction?: (action: string) => void;
+}) {
+  const onMenuAction = useContext(MenuActionContext);
 
-            return cloneElement(menuChild, {
-              onAction: (key: Key) => {
-                menuChild.props.onAction?.(key);
-                handleAction(key);
-              },
-            });
-          })}
-        </Menu>
-      </Popover>
-    </DialogTrigger>
+  return (
+    <DropdownMenuItem
+      {...props}
+      onClick={event => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          onAction?.(action);
+          onMenuAction?.(action);
+        }
+      }}
+    />
   );
 }

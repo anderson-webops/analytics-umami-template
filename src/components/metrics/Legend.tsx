@@ -24,9 +24,8 @@ export function Legend({
             <StatusLight color={color.alpha(color.alpha() + 0.2).toHex()}>
               <Text
                 size="sm"
-                color={hidden ? 'disabled' : undefined}
                 truncate={true}
-                style={{ maxWidth: '300px' }}
+                style={{ maxWidth: '300px', opacity: hidden ? 0.5 : undefined }}
               >
                 {text}
               </Text>

@@ -127,11 +127,11 @@ export function PasswordEditForm({
       )}
       <FormButtons>
         {!required && (
-          <Button onPress={onClose} isDisabled={pending}>
+          <Button type="button" onClick={onClose} disabled={pending}>
             {t(labels.cancel)}
           </Button>
         )}
-        <FormSubmitButton isDisabled={pending || (codes !== null && !saved)}>
+        <FormSubmitButton disabled={pending || (codes !== null && !saved)}>
           {codes ? t(labels.save) : 'Prepare recovery codes'}
         </FormSubmitButton>
       </FormButtons>

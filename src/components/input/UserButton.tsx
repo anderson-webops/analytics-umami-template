@@ -1,20 +1,22 @@
 import {
   Button,
-  Column,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
   Icon,
-  Menu,
-  MenuItem,
-  MenuSeparator,
-  MenuTrigger,
-  Popover,
   Row,
-  SubmenuTrigger,
   Text,
-  Tooltip,
-  TooltipTrigger,
   useTheme,
 } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { useConfig, useLocale, useLoginQuery, useMessages, useMobile } from '@/components/hooks';
 import { useLogout } from '@/components/hooks/useLogout';
 import {
@@ -117,7 +119,8 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
   const trigger = (
     <Button
       data-test="button-profile"
-      variant="zero"
+      variant="ghost"
+      className="border-0 hover:bg-transparent active:bg-transparent"
       aria-label={t(labels.profile)}
       style={{
         display: 'flex',
@@ -131,7 +134,7 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
         alignItems="center"
         flexGrow={1}
         width="100%"
-        hover={{ backgroundColor: 'surface-sunken' }}
+        hover={{ backgroundColor: 'muted' }}
         borderRadius
         minHeight="40px"
         style={{ textWrap: 'nowrap', overflow: 'hidden' }}
@@ -147,105 +150,99 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
   );
 
   const menu = (
-    <MenuTrigger>
-      {trigger}
-      <Popover side="top" align="start">
-        <Column minWidth="200px">
-          <Menu>
-            <MenuItem id="settings" onAction={() => handleNavigate(getUrl('/settings'))}>
-              <Row alignItems="center" gap>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={trigger} />
+      <DropdownMenuContent side="top" align="start" className="min-w-[200px]">
+        <DropdownMenuItem onClick={() => handleNavigate(getUrl('/settings'))}>
+          <Row alignItems="center" gap>
+            <Icon>
+              <Settings />
+            </Icon>
+            <Text>{t(labels.settings)}</Text>
+          </Row>
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Row alignItems="center" gap>
+              <Icon>
+                <Globe />
+              </Icon>
+              <Text>{t(labels.language)}</Text>
+            </Row>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent
+            side={isMobile ? 'bottom' : 'right'}
+            align={isMobile ? 'start' : 'end'}
+            className="max-h-[300px] overflow-y-auto"
+          >
+            <DropdownMenuRadioGroup value={locale}>
+              {languageItems.map(({ value, label }) => (
+                <DropdownMenuRadioItem
+                  key={value}
+                  value={value}
+                  onClick={() => handleSelectLocale(value)}
+                >
+                  <Text weight={value === locale ? 'bold' : undefined}>{label}</Text>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Row alignItems="center" gap>
+              <Icon>
+                <SunMoon />
+              </Icon>
+              <Text>{t(labels.theme)}</Text>
+            </Row>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent
+            side={isMobile ? 'bottom' : 'right'}
+            align={isMobile ? 'start' : 'end'}
+          >
+            <DropdownMenuRadioGroup value={theme}>
+              <DropdownMenuRadioItem value="light" onClick={() => handleSelectTheme('light')}>
                 <Icon>
-                  <Settings />
+                  <Sun />
                 </Icon>
-                <Text>{t(labels.settings)}</Text>
-              </Row>
-            </MenuItem>
-            <SubmenuTrigger>
-              <MenuItem id="language" showSubMenuIcon>
-                <Row alignItems="center" gap>
-                  <Icon>
-                    <Globe />
-                  </Icon>
-                  <Text>{t(labels.language)}</Text>
-                </Row>
-              </MenuItem>
-              <Popover
-                side={isMobile ? 'bottom' : 'right'}
-                align={isMobile ? 'start' : 'end'}
-                isNonModal
-              >
-                <Menu
-                  selectionMode="single"
-                  selectedKeys={new Set([locale])}
-                  style={{ maxHeight: 300, overflow: 'auto' }}
-                >
-                  {languageItems.map(({ value, label }) => (
-                    <MenuItem key={value} id={value} onAction={() => handleSelectLocale(value)}>
-                      <Text weight={value === locale ? 'bold' : undefined}>{label}</Text>
-                    </MenuItem>
-                  ))}
-                </Menu>
-              </Popover>
-            </SubmenuTrigger>
-            <SubmenuTrigger>
-              <MenuItem id="theme" showSubMenuIcon>
-                <Row alignItems="center" gap>
-                  <Icon>
-                    <SunMoon />
-                  </Icon>
-                  <Text>{t(labels.theme)}</Text>
-                </Row>
-              </MenuItem>
-              <Popover
-                side={isMobile ? 'bottom' : 'right'}
-                align={isMobile ? 'start' : 'end'}
-                isNonModal
-              >
-                <Menu selectionMode="single" selectedKeys={new Set([theme])}>
-                  <MenuItem id="light" onAction={() => handleSelectTheme('light')}>
-                    <Icon>
-                      <Sun />
-                    </Icon>
-                    <Text weight={theme === 'light' ? 'bold' : undefined}>Light</Text>
-                  </MenuItem>
-                  <MenuItem id="dark" onAction={() => handleSelectTheme('dark')}>
-                    <Icon>
-                      <Moon />
-                    </Icon>
-                    <Text weight={theme === 'dark' ? 'bold' : undefined}>Dark</Text>
-                  </MenuItem>
-                </Menu>
-              </Popover>
-            </SubmenuTrigger>
-            {items.map(({ id, path, label, icon, separator, target, external }: any) => {
-              if (separator) {
-                return <MenuSeparator key={id} />;
-              }
+                <Text weight={theme === 'light' ? 'bold' : undefined}>Light</Text>
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="dark" onClick={() => handleSelectTheme('dark')}>
+                <Icon>
+                  <Moon />
+                </Icon>
+                <Text weight={theme === 'dark' ? 'bold' : undefined}>Dark</Text>
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        {items.map(({ id, path, label, icon, separator, target, external }: any) => {
+          if (separator) {
+            return <DropdownMenuSeparator key={id} />;
+          }
 
-              return (
-                <MenuItem
-                  key={id}
-                  id={id}
-                  onAction={() =>
-                    id === 'logout' && !cloudMode ? logout() : handleNavigate(path, target)
-                  }
-                >
-                  <Row alignItems="center" gap>
-                    <Icon>{icon}</Icon>
-                    <Text>{label}</Text>
-                    {external && (
-                      <Icon color="muted" size="sm">
-                        <ExternalLink />
-                      </Icon>
-                    )}
-                  </Row>
-                </MenuItem>
-              );
-            })}
-          </Menu>
-        </Column>
-      </Popover>
-    </MenuTrigger>
+          return (
+            <DropdownMenuItem
+              key={id}
+              onClick={() =>
+                id === 'logout' && !cloudMode ? logout() : handleNavigate(path, target)
+              }
+            >
+              <Row alignItems="center" gap>
+                <Icon>{icon}</Icon>
+                <Text>{label}</Text>
+                {external && (
+                  <Icon color="muted" size="sm">
+                    <ExternalLink />
+                  </Icon>
+                )}
+              </Row>
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   if (showText) {
@@ -253,9 +250,8 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
   }
 
   return (
-    <TooltipTrigger delay={0}>
-      <div style={{ width: '100%' }}>{menu}</div>
-      <Tooltip placement="right">{user.username}</Tooltip>
-    </TooltipTrigger>
+    <AppTooltip delay={0} side="right" trigger={<div style={{ width: '100%' }}>{menu}</div>}>
+      {user.username}
+    </AppTooltip>
   );
 }

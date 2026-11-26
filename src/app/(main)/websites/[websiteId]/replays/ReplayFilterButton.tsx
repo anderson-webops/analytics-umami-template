@@ -55,7 +55,7 @@ function ReplayFilterForm({ minDuration, onClose }: { minDuration: string; onClo
         <Text color="muted">{t(messages.replayMinDurationDescription)}</Text>
         <TextField
           value={value}
-          onChange={handleChange}
+          onValueChange={handleChange}
           autoFocus
           autoComplete="off"
           inputMode="numeric"
@@ -63,10 +63,10 @@ function ReplayFilterForm({ minDuration, onClose }: { minDuration: string; onClo
         />
       </Column>
       <Row alignItems="center" justifyContent="space-between" gap>
-        <Button onPress={handleReset}>{t(labels.reset)}</Button>
+        <Button onClick={handleReset}>{t(labels.reset)}</Button>
         <Row alignItems="center" justifyContent="flex-end" gap>
-          <Button onPress={onClose}>{t(labels.cancel)}</Button>
-          <Button variant="primary" onPress={handleApply}>
+          <Button onClick={onClose}>{t(labels.cancel)}</Button>
+          <Button variant="default" onClick={handleApply}>
             {t(labels.apply)}
           </Button>
         </Row>

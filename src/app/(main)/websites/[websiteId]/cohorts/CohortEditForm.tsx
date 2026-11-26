@@ -132,10 +132,10 @@ export function CohortEditForm({
             </Column>
 
             <FormButtons>
-              <Button isDisabled={isPending} onPress={onClose}>
+              <Button disabled={isPending} onClick={onClose}>
                 {t(labels.cancel)}
               </Button>
-              <FormSubmitButton variant="primary" data-test="button-submit" isDisabled={isPending}>
+              <FormSubmitButton variant="default" data-test="button-submit" disabled={isPending}>
                 {t(labels.save)}
               </FormSubmitButton>
             </FormButtons>

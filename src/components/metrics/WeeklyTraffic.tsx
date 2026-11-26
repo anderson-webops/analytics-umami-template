@@ -1,6 +1,7 @@
-import { Box, Grid, Row, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Box, Grid, Row, Text } from '@umami/react-zen';
 import { addHours, format, startOfDay } from 'date-fns';
 import { Fragment } from 'react';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useLocale, useMessages, useWeeklyTrafficQuery } from '@/components/hooks';
 import { TIME_FORMATS } from '@/lib/constants';
@@ -85,7 +86,7 @@ export function WeeklyTraffic({ websiteId }: { websiteId: string }) {
                         tabIndex={0}
                         alignItems="center"
                         justifyContent="center"
-                        backgroundColor="surface-raised"
+                        backgroundColor="card"
                         width="16px"
                         height="16px"
                         borderRadius="full"
@@ -107,20 +108,23 @@ export function WeeklyTraffic({ websiteId }: { websiteId: string }) {
                     }
 
                     return (
-                      <TooltipTrigger key={j} delay={0}>
-                        {cell}
-                        <Tooltip placement="right" className="bg-transparent p-0">
-                          <Box
-                            padding
-                            borderRadius="md"
-                            style={{ backgroundColor: 'rgba(0,0,0,0.8)', color: 'white' }}
-                          >
-                            <Text size="sm">
-                              {`${t(labels.visitors)}: ${formatLongNumber(count)}`}
-                            </Text>
-                          </Box>
-                        </Tooltip>
-                      </TooltipTrigger>
+                      <AppTooltip
+                        key={j}
+                        delay={0}
+                        side="right"
+                        className="bg-transparent p-0"
+                        trigger={cell}
+                      >
+                        <Box
+                          padding
+                          borderRadius="md"
+                          style={{ backgroundColor: 'rgba(0,0,0,0.8)', color: 'white' }}
+                        >
+                          <Text size="sm">
+                            {`${t(labels.visitors)}: ${formatLongNumber(count)}`}
+                          </Text>
+                        </Box>
+                      </AppTooltip>
                     );
                   })}
                 </Grid>

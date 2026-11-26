@@ -1,13 +1,12 @@
-import { DataColumn, DataTable, Icon, MenuItem, Modal, Row, Text } from '@umami/react-zen';
+import { DataColumn, DataTable, Icon, Row, Text } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { SortableLabel } from '@/components/common/SortableLabel';
 import { useMessages } from '@/components/hooks';
 import { Edit, Trash } from '@/components/icons';
-import { MenuButton } from '@/components/input/MenuButton';
+import { MenuActionItem, MenuButton } from '@/components/input/MenuButton';
 import { ROLES } from '@/lib/constants';
 import { UserDeleteForm } from './UserDeleteForm';
 
@@ -21,7 +20,7 @@ export function UsersTable({
 }) {
   const { t, labels } = useMessages();
   const router = useRouter();
-  const [deleteUser, setDeleteUser] = useState(null);
+  const [deleteUser, setDeleteUser] = useState<{ id: string; username: string } | null>(null);
 
   return (
     <>
@@ -56,7 +55,8 @@ export function UsersTable({
 
               return (
                 <MenuButton label={t(labels.actions)}>
-                  <MenuItem
+                  <MenuActionItem
+                    action="edit"
                     onAction={() => router.push(`/admin/users/${id}`)}
                     data-test="link-button-edit"
                   >
@@ -66,9 +66,9 @@ export function UsersTable({
                       </Icon>
                       <Text>{t(labels.edit)}</Text>
                     </Row>
-                  </MenuItem>
-                  <MenuItem
-                    id="delete"
+                  </MenuActionItem>
+                  <MenuActionItem
+                    action="delete"
                     onAction={() => setDeleteUser(row)}
                     data-test="link-button-delete"
                   >
@@ -78,24 +78,22 @@ export function UsersTable({
                       </Icon>
                       <Text>{t(labels.delete)}</Text>
                     </Row>
-                  </MenuItem>
+                  </MenuActionItem>
                 </MenuButton>
               );
             }}
           </DataColumn>
         )}
       </DataTable>
-      <ControlledDialog>
-        <Modal isOpen={!!deleteUser}>
-          <UserDeleteForm
-            userId={deleteUser?.id}
-            username={deleteUser?.username}
-            onClose={() => {
-              setDeleteUser(null);
-            }}
-          />
-        </Modal>
-      </ControlledDialog>
+      {deleteUser && (
+        <UserDeleteForm
+          key={deleteUser.id}
+          open
+          userId={deleteUser.id}
+          username={deleteUser.username}
+          onClose={() => setDeleteUser(null)}
+        />
+      )}
     </>
   );
 }

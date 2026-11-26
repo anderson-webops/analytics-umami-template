@@ -69,7 +69,7 @@ export function MetricsExpandedTable({
           {children}
           {allowDownload && <DownloadButton filename={type} data={data} />}
           {onClose && (
-            <Button onPress={onClose} variant="quiet">
+            <Button aria-label={t(labels.close)} onClick={onClose} variant="ghost">
               <Icon>
                 <X />
               </Icon>

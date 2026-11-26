@@ -1,8 +1,9 @@
-import { Box, Button, Icon, Row, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Box, Button, Icon, Row } from '@umami/react-zen';
 import { produce } from 'immer';
 import { Fragment, useEffect, useRef } from 'react';
 import { Group, type GroupImperativeHandle, Panel, Separator } from 'react-resizable-panels';
 import { v4 as uuid } from 'uuid';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { useBoard } from '@/components/hooks';
 import { GripHorizontal, Plus } from '@/components/icons';
 import { getBoardEntity, getBoardType, requiresBoardEntity } from '@/lib/boards';
@@ -163,14 +164,19 @@ export function BoardEditBody({ requiresBoardWebsite = true }: { requiresBoardWe
         {canEdit && (
           <Panel minSize={BUTTON_ROW_HEIGHT}>
             <Row paddingY="3">
-              <TooltipTrigger delay={0}>
-                <Button variant="outline" onPress={handle}>
-                  <Icon>
-                    <Plus />
-                  </Icon>
-                </Button>
-                <Tooltip placement="right">Add row</Tooltip>
-              </TooltipTrigger>
+              <AppTooltip
+                delay={0}
+                side="right"
+                trigger={
+                  <Button variant="outline" onClick={handle}>
+                    <Icon>
+                      <Plus />
+                    </Icon>
+                  </Button>
+                }
+              >
+                Add row
+              </AppTooltip>
             </Row>
           </Panel>
         )}

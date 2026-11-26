@@ -1,17 +1,11 @@
-import {
-  Button,
-  type ButtonProps,
-  Dialog,
-  type DialogProps,
-  DialogTrigger,
-  Modal,
-} from '@umami/react-zen';
-import type { CSSProperties, ReactNode } from 'react';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
+import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from '@umami/react-zen';
+import { type ComponentProps, type CSSProperties, type ReactNode, useState } from 'react';
 import { IconLabel } from '@/components/common/IconLabel';
 import { useMobile } from '@/components/hooks';
 
-export interface DialogButtonProps extends Omit<ButtonProps, 'children' | 'title'> {
+type ButtonProps = ComponentProps<typeof Button>;
+
+export interface DialogButtonProps extends Omit<ButtonProps, 'children' | 'title' | 'variant'> {
   icon?: ReactNode;
   label?: ReactNode;
   title?: ReactNode;
@@ -22,7 +16,8 @@ export interface DialogButtonProps extends Omit<ButtonProps, 'children' | 'title
   dialogClassName?: string;
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
-  children?: DialogProps['children'];
+  variant?: ButtonProps['variant'] | 'primary' | 'quiet';
+  children?: ReactNode | ((actions: { close: () => void }) => ReactNode);
 }
 
 export function DialogButton({
@@ -37,14 +32,28 @@ export function DialogButton({
   isOpen,
   onOpenChange,
   children,
+  variant,
   ...props
 }: DialogButtonProps) {
   const { isMobile } = useMobile();
+  const [opened, setOpened] = useState(false);
+  const dialogOpen = isOpen ?? opened;
+  const dialogTitle = title === undefined ? label : title;
+  const buttonVariant = variant === 'primary' ? 'default' : variant === 'quiet' ? 'ghost' : variant;
+
+  function updateOpen(open: boolean) {
+    if (isOpen === undefined) {
+      setOpened(open);
+    }
+    onOpenChange?.(open);
+  }
+
   const style: CSSProperties = {
     width,
     height,
     minWidth,
     minHeight,
+    maxWidth: 'calc(100vw - 2rem)',
     maxHeight: 'min(80dvh, calc(100dvh - 40px))',
     overflowY: 'auto',
     padding: '32px',
@@ -52,39 +61,33 @@ export function DialogButton({
 
   if (isMobile) {
     style.width = '100%';
-    style.height = '100%';
+    style.height = '100dvh';
     style.minWidth = undefined;
     style.minHeight = undefined;
     style.maxHeight = '100%';
+    style.maxWidth = 'none';
+    style.borderRadius = 0;
     style.overflowY = 'auto';
   }
 
-  const dialog = (
-    <Dialog title={title === undefined ? label : title} className={dialogClassName} style={style}>
-      {children}
-    </Dialog>
-  );
-
-  if (isOpen !== undefined) {
-    return (
-      <ControlledDialog>
-        <Modal
-          isOpen={isOpen}
-          onOpenChange={onOpenChange}
-          placement={isMobile ? 'fullscreen' : 'center'}
-        >
-          {dialog}
-        </Modal>
-      </ControlledDialog>
-    );
-  }
-
   return (
-    <DialogTrigger>
-      <Button {...props}>
-        <IconLabel icon={icon} label={label} />
-      </Button>
-      <Modal placement={isMobile ? 'fullscreen' : 'center'}>{dialog}</Modal>
-    </DialogTrigger>
+    <Dialog open={dialogOpen} onOpenChange={updateOpen}>
+      {isOpen === undefined && (
+        <DialogTrigger render={<Button {...props} variant={buttonVariant} />}>
+          {icon == null ? label : <IconLabel icon={icon} label={label} />}
+        </DialogTrigger>
+      )}
+      <DialogContent
+        aria-label={dialogTitle == null ? props['aria-label'] : undefined}
+        className={dialogClassName}
+        style={style}
+      >
+        {dialogTitle != null && <DialogTitle>{dialogTitle}</DialogTitle>}
+        {dialogOpen &&
+          (typeof children === 'function'
+            ? children({ close: () => updateOpen(false) })
+            : children)}
+      </DialogContent>
+    </Dialog>
   );
 }

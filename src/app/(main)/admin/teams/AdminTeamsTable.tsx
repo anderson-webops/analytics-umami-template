@@ -1,13 +1,13 @@
-import { DataColumn, DataTable, Dialog, Icon, MenuItem, Modal, Row, Text } from '@umami/react-zen';
+import { DataColumn, DataTable, Icon, Row, Text } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
+import { AdminConfirmationDialog } from '@/components/common/AdminConfirmationDialog';
 import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { SortableLabel } from '@/components/common/SortableLabel';
 import { useMessages } from '@/components/hooks';
 import { Edit, Trash } from '@/components/icons';
-import { MenuButton } from '@/components/input/MenuButton';
+import { MenuActionItem, MenuButton } from '@/components/input/MenuButton';
 import { ROLES } from '@/lib/constants';
 import { TeamDeleteForm } from '../../teams/[teamId]/TeamDeleteForm';
 
@@ -66,7 +66,8 @@ export function AdminTeamsTable({
 
               return (
                 <MenuButton label={t(labels.actions)}>
-                  <MenuItem
+                  <MenuActionItem
+                    action="edit"
                     onAction={() => router.push(`/admin/teams/${id}`)}
                     data-test="link-button-edit"
                   >
@@ -76,9 +77,9 @@ export function AdminTeamsTable({
                       </Icon>
                       <Text>{t(labels.edit)}</Text>
                     </Row>
-                  </MenuItem>
-                  <MenuItem
-                    id="delete"
+                  </MenuActionItem>
+                  <MenuActionItem
+                    action="delete"
                     onAction={() => setDeleteTeam(id)}
                     data-test="link-button-delete"
                   >
@@ -88,20 +89,16 @@ export function AdminTeamsTable({
                       </Icon>
                       <Text>{t(labels.delete)}</Text>
                     </Row>
-                  </MenuItem>
+                  </MenuActionItem>
                 </MenuButton>
               );
             }}
           </DataColumn>
         )}
       </DataTable>
-      <ControlledDialog>
-        <Modal isOpen={!!deleteTeam}>
-          <Dialog style={{ width: 400 }}>
-            <TeamDeleteForm teamId={deleteTeam} onClose={() => setDeleteTeam(null)} />
-          </Dialog>
-        </Modal>
-      </ControlledDialog>
+      <AdminConfirmationDialog open={!!deleteTeam} title={t(labels.delete)}>
+        {deleteTeam && <TeamDeleteForm teamId={deleteTeam} onClose={() => setDeleteTeam(null)} />}
+      </AdminConfirmationDialog>
     </>
   );
 }

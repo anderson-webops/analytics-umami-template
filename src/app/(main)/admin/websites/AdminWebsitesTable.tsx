@@ -1,14 +1,14 @@
-import { DataColumn, DataTable, Dialog, Icon, MenuItem, Modal, Row, Text } from '@umami/react-zen';
+import { DataColumn, DataTable, Icon, Row, Text } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { WebsiteDeleteForm } from '@/app/(main)/websites/[websiteId]/settings/WebsiteDeleteForm';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
+import { AdminConfirmationDialog } from '@/components/common/AdminConfirmationDialog';
 import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { SortableLabel } from '@/components/common/SortableLabel';
 import { useMessages } from '@/components/hooks';
 import { Edit, Trash, Users } from '@/components/icons';
-import { MenuButton } from '@/components/input/MenuButton';
+import { MenuActionItem, MenuButton } from '@/components/input/MenuButton';
 import { decodePunycodeDomain } from '@/lib/format';
 
 export function AdminWebsitesTable({ data = [], ...props }: { data: any[] }) {
@@ -65,7 +65,8 @@ export function AdminWebsitesTable({ data = [], ...props }: { data: any[] }) {
 
             return (
               <MenuButton label={t(labels.actions)}>
-                <MenuItem
+                <MenuActionItem
+                  action="edit"
                   onAction={() => router.push(`/admin/websites/${id}`)}
                   data-test="link-button-edit"
                 >
@@ -75,9 +76,9 @@ export function AdminWebsitesTable({ data = [], ...props }: { data: any[] }) {
                     </Icon>
                     <Text>{t(labels.edit)}</Text>
                   </Row>
-                </MenuItem>
-                <MenuItem
-                  id="delete"
+                </MenuActionItem>
+                <MenuActionItem
+                  action="delete"
                   onAction={() => setDeleteWebsite(id)}
                   data-test="link-button-delete"
                 >
@@ -87,19 +88,17 @@ export function AdminWebsitesTable({ data = [], ...props }: { data: any[] }) {
                     </Icon>
                     <Text>{t(labels.delete)}</Text>
                   </Row>
-                </MenuItem>
+                </MenuActionItem>
               </MenuButton>
             );
           }}
         </DataColumn>
       </DataTable>
-      <ControlledDialog>
-        <Modal isOpen={!!deleteWebsite}>
-          <Dialog style={{ width: 400 }}>
-            <WebsiteDeleteForm websiteId={deleteWebsite} onClose={() => setDeleteWebsite(null)} />
-          </Dialog>
-        </Modal>
-      </ControlledDialog>
+      <AdminConfirmationDialog open={!!deleteWebsite} title={t(labels.delete)}>
+        {deleteWebsite && (
+          <WebsiteDeleteForm websiteId={deleteWebsite} onClose={() => setDeleteWebsite(null)} />
+        )}
+      </AdminConfirmationDialog>
     </>
   );
 }

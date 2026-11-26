@@ -9,15 +9,14 @@ vi.mock('@umami/react-zen', () => ({
   Grid: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Icon: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   Label: ({ children }: { children: ReactNode }) => <label>{children}</label>,
-  ListItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Loading: () => <div>Loading</div>,
-  Select: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   TextField: ({ value }: { value: string }) => (
     <input aria-label="Filter value" value={value} readOnly />
   ),
 }));
 
 vi.mock('@/components/common/Empty', () => ({ Empty: () => <div>Empty</div> }));
+vi.mock('@/components/input/SelectField', () => ({ SelectField: () => null }));
 vi.mock('@/components/common/MultiSelect', () => ({
   MultiSelect: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   MultiSelectItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,

@@ -15,7 +15,7 @@ export function UserRecoverySettings({ userId }: { userId: string }) {
 
   return (
     <>
-      <Button variant="outline" onPress={() => setShowCodes(true)}>
+      <Button variant="outline" onClick={() => setShowCodes(true)}>
         Issue recovery codes
       </Button>
       {showCodes && (

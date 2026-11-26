@@ -1,7 +1,8 @@
 'use client';
-import { Checkbox, Row } from '@umami/react-zen';
+import { Row } from '@umami/react-zen';
 import { useMessages } from '@/components/hooks/useMessages';
 import { useNavigation } from '@/components/hooks/useNavigation';
+import { LabeledCheckbox } from './LabeledCheckbox';
 
 export function BounceFilter() {
   const { router, query, updateParams } = useNavigation();
@@ -18,9 +19,9 @@ export function BounceFilter() {
 
   return (
     <Row alignItems="center" gap>
-      <Checkbox isSelected={isSelected} onChange={handleChange}>
+      <LabeledCheckbox checked={isSelected} onCheckedChange={handleChange}>
         {t(labels.excludeBounce)}
-      </Checkbox>
+      </LabeledCheckbox>
     </Row>
   );
 }

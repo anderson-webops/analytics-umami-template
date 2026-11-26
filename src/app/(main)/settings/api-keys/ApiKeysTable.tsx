@@ -45,7 +45,7 @@ export function ApiKeysTable() {
           </DataColumn>
         </DataTable>
         {hasNextPage && (
-          <Button variant="outline" isDisabled={isFetchingNextPage} onPress={() => fetchNextPage()}>
+          <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
             {t(labels.more)}
           </Button>
         )}

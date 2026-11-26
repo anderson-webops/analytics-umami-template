@@ -1,9 +1,10 @@
-import { Checkbox, Row } from '@umami/react-zen';
+import { Row } from '@umami/react-zen';
 import { useState } from 'react';
 import { useFilters, useMessages, useNavigation } from '@/components/hooks';
 import { ListFilter } from '@/components/icons';
 import { DialogButton } from '@/components/input/DialogButton';
 import { FilterEditForm } from '@/components/input/FilterEditForm';
+import { LabeledCheckbox } from '@/components/input/LabeledCheckbox';
 import {
   filtersArrayToObject,
   serializeSessionPropertyFilters,
@@ -83,13 +84,13 @@ export function WebsiteFilterButton({
           <>
             {(isOverview || allowBounceFilter) && (
               <Row position="absolute" top="30px" right="30px">
-                <Checkbox
-                  value={excludeBounce ? 'true' : ''}
-                  onChange={setExcludeBounce}
+                <LabeledCheckbox
+                  checked={excludeBounce}
+                  onCheckedChange={setExcludeBounce}
                   style={{ marginTop: '3px' }}
                 >
                   {t(labels.excludeBounce)}
-                </Checkbox>
+                </LabeledCheckbox>
               </Row>
             )}
             <FilterEditForm websiteId={websiteId} onChange={handleChange} onClose={close} />

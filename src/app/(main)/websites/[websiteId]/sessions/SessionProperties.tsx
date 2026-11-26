@@ -1,4 +1,4 @@
-import { Column, Grid, Label, ListItem, Row } from '@umami/react-zen';
+import { Column, Grid, Label, Row } from '@umami/react-zen';
 import { useMemo, useState } from 'react';
 import { ComboBox } from '@/components/common/ComboBox';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
@@ -85,13 +85,11 @@ export function SessionProperties({ websiteId }: { websiteId: string }) {
             >
               <Column gap="1" style={{ minWidth: 0 }}>
                 <Label>{t(labels.property)}</Label>
-                <ComboBox inputValue={propertyName} onInputValueChange={setPropertyName}>
-                  {properties.map((field: { propertyName: string }) => (
-                    <ListItem key={field.propertyName} id={field.propertyName}>
-                      {field.propertyName}
-                    </ListItem>
-                  ))}
-                </ComboBox>
+                <ComboBox
+                  items={properties.map((field: { propertyName: string }) => field.propertyName)}
+                  inputValue={propertyName}
+                  onInputValueChange={setPropertyName}
+                />
               </Column>
             </Grid>
             {propertyName && (

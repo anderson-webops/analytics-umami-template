@@ -124,9 +124,9 @@ export function LoginTwoFactorPage() {
 
           <FormButtons>
             <FormSubmitButton
-              variant="primary"
+              variant="default"
               style={{ flex: 1 }}
-              isDisabled={
+              disabled={
                 !!lockUntil || isPending || (!useBackup && (otpValue.length !== 6 || !!error))
               }
             >
@@ -135,7 +135,7 @@ export function LoginTwoFactorPage() {
           </FormButtons>
         </Form>
 
-        <Button variant="quiet" onPress={() => setUseBackup(v => !v)}>
+        <Button variant="ghost" onClick={() => setUseBackup(v => !v)}>
           {useBackup ? t(labels.twoFactorLogin) : t(labels.twoFactorUseBackup)}
         </Button>
       </Column>

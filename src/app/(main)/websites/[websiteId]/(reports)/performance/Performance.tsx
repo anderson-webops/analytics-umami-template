@@ -3,13 +3,11 @@ import {
   Column,
   Grid,
   Heading,
-  ListItem,
   Row,
-  Select,
-  Tab,
-  TabList,
-  TabPanel,
   Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Text,
 } from '@umami/react-zen';
 import { colord } from 'colord';
@@ -27,6 +25,7 @@ import {
   usePerformanceMetricsQuery,
   usePerformanceStatsQuery,
 } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { ListTable } from '@/components/metrics/ListTable';
 import { MetricCard } from '@/components/metrics/MetricCard';
 import { MetricLabel } from '@/components/metrics/MetricLabel';
@@ -178,17 +177,12 @@ export function Performance({ websiteId, startDate, endDate, unit }: Performance
     <Column gap>
       <PerformanceProvenanceNotice />
       <Grid columns="280px" gap>
-        <Select
+        <SelectField
           label="Percentile"
           value={selectedPercentile}
           onChange={value => setSelectedPercentile(value as 'p50' | 'p75' | 'p95')}
-        >
-          {PERCENTILES.map(({ id, label }) => (
-            <ListItem key={id} id={id}>
-              {label}
-            </ListItem>
-          ))}
-        </Select>
+          options={PERCENTILES.map(({ id, label }) => ({ value: id, label }))}
+        />
       </Grid>
       <Column gap>
         <LoadingPanel data={stats.data} isLoading={stats.isLoading} error={stats.error}>
@@ -246,49 +240,49 @@ export function Performance({ websiteId, startDate, endDate, unit }: Performance
         </LoadingPanel>
         <GridRow layout="two">
           <Panel>
-            <Tabs>
+            <Tabs className="w-full gap-6">
               <Heading size="2xl">{t(labels.pages)}</Heading>
-              <TabList>
-                <Tab id="path">{t(labels.path)}</Tab>
-                <Tab id="title">{t(labels.pageTitle)}</Tab>
-              </TabList>
-              <TabPanel id="path">
+              <TabsList variant="line">
+                <TabsTrigger value="path">{t(labels.path)}</TabsTrigger>
+                <TabsTrigger value="title">{t(labels.pageTitle)}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="path">
                 <PerformanceMetricsTable
                   params={{ ...queryParams, metric: selectedMetric, type: 'path' }}
                   percentile={selectedPercentile}
                   renderLabel={({ label }: { label: string }) => <Text>{label}</Text>}
                 />
-              </TabPanel>
-              <TabPanel id="title">
+              </TabsContent>
+              <TabsContent value="title">
                 <PerformanceMetricsTable
                   params={{ ...queryParams, metric: selectedMetric, type: 'title' }}
                   percentile={selectedPercentile}
                   renderLabel={(row: any) => <MetricLabel type="title" data={row} />}
                 />
-              </TabPanel>
+              </TabsContent>
             </Tabs>
           </Panel>
           <Panel>
-            <Tabs>
+            <Tabs className="w-full gap-6">
               <Heading size="2xl">{t(labels.environment)}</Heading>
-              <TabList>
-                <Tab id="device">{t(labels.device)}</Tab>
-                <Tab id="browser">{t(labels.browser)}</Tab>
-              </TabList>
-              <TabPanel id="device">
+              <TabsList variant="line">
+                <TabsTrigger value="device">{t(labels.device)}</TabsTrigger>
+                <TabsTrigger value="browser">{t(labels.browser)}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="device">
                 <PerformanceMetricsTable
                   params={{ ...queryParams, metric: selectedMetric, type: 'device' }}
                   percentile={selectedPercentile}
                   renderLabel={(row: any) => <MetricLabel type="device" data={row} />}
                 />
-              </TabPanel>
-              <TabPanel id="browser">
+              </TabsContent>
+              <TabsContent value="browser">
                 <PerformanceMetricsTable
                   params={{ ...queryParams, metric: selectedMetric, type: 'browser' }}
                   percentile={selectedPercentile}
                   renderLabel={(row: any) => <MetricLabel type="browser" data={row} />}
                 />
-              </TabPanel>
+              </TabsContent>
             </Tabs>
           </Panel>
         </GridRow>

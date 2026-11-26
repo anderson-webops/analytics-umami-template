@@ -2,13 +2,11 @@ import {
   Column,
   Grid,
   Heading,
-  ListItem,
   Row,
-  Select,
-  Tab,
-  TabList,
-  TabPanel,
   Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@umami/react-zen';
 import { useMemo, useState } from 'react';
 import { GridRow } from '@/components/common/GridRow';
@@ -22,6 +20,7 @@ import {
   useRevenueStatsQuery,
 } from '@/components/hooks';
 import { CurrencySelect } from '@/components/input/CurrencySelect';
+import { SelectField } from '@/components/input/SelectField';
 import { CURRENCY_CONFIG, DEFAULT_CURRENCY } from '@/lib/constants';
 import { getItem, setItem } from '@/lib/storage';
 import { SessionModal } from '../../sessions/SessionModal';
@@ -92,15 +91,16 @@ export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
             <RevenueMetricsBar data={data.total} currency={currency} />
             <Panel>
               <Row justifyContent="end">
-                <Select
+                <SelectField
                   value={revenueChartMode}
                   onChange={value => handleRevenueChartModeChange(value as RevenueChartMode)}
-                  popoverProps={{ side: 'bottom', align: 'end' }}
-                  buttonProps={{ style: { width: 140 } }}
-                >
-                  <ListItem id="period">{t(labels.period)}</ListItem>
-                  <ListItem id="cumulative">{t(labels.cumulative)}</ListItem>
-                </Select>
+                  popupProps={{ side: 'bottom', align: 'end' }}
+                  style={{ width: 140 }}
+                  options={[
+                    { value: 'period', label: t(labels.period) },
+                    { value: 'cumulative', label: t(labels.cumulative) },
+                  ]}
+                />
               </Row>
               <RevenueChart
                 data={data.chart}
@@ -117,14 +117,15 @@ export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
                 <Panel>
                   <Heading size="2xl">{t(labels.sources)}</Heading>
                   <Tabs
-                    selectedKey={sourceTab}
-                    onSelectionChange={key => setSourceTab(String(key) as SourceTab)}
+                    className="w-full gap-6"
+                    value={sourceTab}
+                    onValueChange={key => key != null && setSourceTab(String(key) as SourceTab)}
                   >
-                    <TabList>
-                      <Tab id="referrer">{t(labels.referrers)}</Tab>
-                      <Tab id="channel">{t(labels.channels)}</Tab>
-                    </TabList>
-                    <TabPanel id="referrer">
+                    <TabsList variant="line">
+                      <TabsTrigger value="referrer">{t(labels.referrers)}</TabsTrigger>
+                      <TabsTrigger value="channel">{t(labels.channels)}</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="referrer">
                       <RevenueMetricsTable
                         websiteId={websiteId}
                         currency={currency}
@@ -133,8 +134,8 @@ export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
                         totalRevenue={Number(data?.total.sum) || 0}
                         enabled={sourceTab === 'referrer'}
                       />
-                    </TabPanel>
-                    <TabPanel id="channel">
+                    </TabsContent>
+                    <TabsContent value="channel">
                       <RevenueMetricsTable
                         websiteId={websiteId}
                         currency={currency}
@@ -143,20 +144,21 @@ export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
                         totalRevenue={Number(data?.total.sum) || 0}
                         enabled={sourceTab === 'channel'}
                       />
-                    </TabPanel>
+                    </TabsContent>
                   </Tabs>
                 </Panel>
                 <Panel>
                   <Heading size="2xl">{t(labels.location)}</Heading>
                   <Tabs
-                    selectedKey={locationTab}
-                    onSelectionChange={key => setLocationTab(String(key) as LocationTab)}
+                    className="w-full gap-6"
+                    value={locationTab}
+                    onValueChange={key => key != null && setLocationTab(String(key) as LocationTab)}
                   >
-                    <TabList>
-                      <Tab id="country">{t(labels.countries)}</Tab>
-                      <Tab id="region">{t(labels.regions)}</Tab>
-                    </TabList>
-                    <TabPanel id="country">
+                    <TabsList variant="line">
+                      <TabsTrigger value="country">{t(labels.countries)}</TabsTrigger>
+                      <TabsTrigger value="region">{t(labels.regions)}</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="country">
                       <RevenueMetricsTable
                         websiteId={websiteId}
                         currency={currency}
@@ -165,8 +167,8 @@ export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
                         totalRevenue={Number(data?.total.sum) || 0}
                         enabled={locationTab === 'country'}
                       />
-                    </TabPanel>
-                    <TabPanel id="region">
+                    </TabsContent>
+                    <TabsContent value="region">
                       <RevenueMetricsTable
                         websiteId={websiteId}
                         currency={currency}
@@ -175,7 +177,7 @@ export function Revenue({ websiteId, startDate, endDate, unit }: RevenueProps) {
                         totalRevenue={Number(data?.total.sum) || 0}
                         enabled={locationTab === 'region'}
                       />
-                    </TabPanel>
+                    </TabsContent>
                   </Tabs>
                 </Panel>
               </GridRow>

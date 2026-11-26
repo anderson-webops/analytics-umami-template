@@ -141,7 +141,7 @@ const AnimatedRow = ({
       alignItems="center"
       borderRadius
       gap
-      hover={{ backgroundColor: 'surface-sunken' }}
+      hover={{ backgroundColor: 'muted' }}
     >
       <Row alignItems="center">
         <Text truncate={true} style={{ maxWidth: isPhone ? '200px' : '400px' }}>
@@ -166,7 +166,7 @@ const AnimatedRow = ({
           justifyContent="flex-start"
           position="relative"
           border="left"
-          borderColor="strong"
+          style={{ borderColor: 'var(--zen-border-strong)' }}
           color="muted"
           paddingLeft="3"
         >

@@ -1,13 +1,6 @@
-import {
-  Button,
-  Form,
-  FormButtons,
-  FormField,
-  FormSubmitButton,
-  ListItem,
-  Select,
-} from '@umami/react-zen';
+import { Button, Form, FormButtons, FormField, FormSubmitButton } from '@umami/react-zen';
 import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { UserSelect } from '@/components/input/UserSelect';
 import { ROLES } from '@/lib/constants';
 
@@ -51,19 +44,13 @@ export function TeamMemberAddForm({
         <UserSelect teamId={teamId} />
       </FormField>
       <FormField name="role" label={t(labels.role)} rules={{ required: 'Required' }}>
-        <Select>
-          {roles.map(value => (
-            <ListItem key={value} id={value}>
-              {renderRole(value)}
-            </ListItem>
-          ))}
-        </Select>
+        <SelectField options={roles.map(value => ({ value, label: renderRole(value) }))} />
       </FormField>
       <FormButtons>
-        <Button isDisabled={isPending} onPress={onClose}>
+        <Button disabled={isPending} onClick={onClose}>
           {t(labels.cancel)}
         </Button>
-        <FormSubmitButton variant="primary" isDisabled={isPending}>
+        <FormSubmitButton variant="default" disabled={isPending}>
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>

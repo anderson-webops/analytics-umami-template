@@ -40,12 +40,12 @@ export function PropertyFilterEditForm({
         />
       </Column>
       <Row alignItems="center" justifyContent="space-between" gap>
-        <Button onPress={() => setFilters([])}>{t(labels.reset)}</Button>
+        <Button onClick={() => setFilters([])}>{t(labels.reset)}</Button>
         <Row gap>
-          <Button onPress={onClose}>{t(labels.cancel)}</Button>
+          <Button onClick={onClose}>{t(labels.cancel)}</Button>
           <Button
-            variant="primary"
-            onPress={() => {
+            variant="default"
+            onClick={() => {
               onApply(filters);
               onClose();
             }}

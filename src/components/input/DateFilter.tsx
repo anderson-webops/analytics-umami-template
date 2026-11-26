@@ -1,29 +1,41 @@
-import { Dialog, ListItem, ListSeparator, Modal, Select, type SelectProps } from '@umami/react-zen';
-import { Fragment, type Key, useState } from 'react';
+import { Button } from '@umami/react-zen';
+import { type ComponentProps, type CSSProperties, Fragment, useState } from 'react';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { DateDisplay } from '@/components/common/DateDisplay';
 import { useMessages, useMobile } from '@/components/hooks';
 import { DatePickerForm } from '@/components/metrics/DatePickerForm';
 import { getMaxSelectableDate, parseDateRange } from '@/lib/date';
+import { SelectField } from './SelectField';
 
-export interface DateFilterProps extends Omit<SelectProps, 'value' | 'onChange'> {
+export interface DateFilterProps
+  extends Pick<
+    ComponentProps<'button'>,
+    'id' | 'name' | 'disabled' | 'onBlur' | 'ref' | 'aria-invalid' | 'aria-describedby'
+  > {
   value?: string;
   onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   showAllTime?: boolean;
   renderDate?: boolean;
-  placement?: any;
+  placement?: 'bottom' | 'bottom start';
+  className?: string;
+  buttonProps?: { style?: CSSProperties };
 }
 
 export function DateFilter({
   value,
   onChange,
+  onValueChange,
   showAllTime,
   renderDate,
   placement = 'bottom',
+  className,
+  buttonProps,
   ...props
 }: DateFilterProps) {
   const { t, labels } = useMessages();
   const [showPicker, setShowPicker] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const { startDate, endDate } = parseDateRange(value) || {};
   const { isMobile } = useMobile();
 
@@ -75,85 +87,103 @@ export function DateFilter({
       value: 'custom',
       divider: true,
     },
-  ]
-    .filter(n => n)
-    .map((a, id) => ({ ...a, id }));
+  ].filter(option => !!option);
 
-  const handleChange = (value: Key) => {
-    if (value === 'custom') {
+  const changeValue = (next: string) => {
+    onValueChange?.(next);
+    onChange?.(next);
+  };
+
+  const handleChange = (next: string) => {
+    setShowOptions(false);
+    if (next === 'custom') {
       setShowPicker(true);
       return;
     }
-    onChange(value.toString());
+    changeValue(next);
   };
 
-  const handlePickerChange = (value: string) => {
+  const handlePickerChange = (next: string) => {
     setShowPicker(false);
-    onChange(value.toString());
+    changeValue(next);
   };
 
-  const renderValue = ({ defaultChildren }) => {
+  const selectedValue = value?.endsWith(':all') ? 'all' : value;
+  const renderValue = () => {
     return (value?.startsWith('range') || renderDate) && startDate && endDate ? (
       <DateDisplay startDate={startDate} endDate={endDate} />
     ) : (
-      defaultChildren
+      (options.find(option => option.value === selectedValue)?.label ?? t(labels.selectDate))
     );
   };
 
-  const selectedValue = value.endsWith(':all') ? 'all' : value;
-
-  const [side, align] = String(placement).split(' ');
-
   return (
     <>
-      <Select
-        {...props}
-        value={selectedValue}
-        placeholder={t(labels.selectDate)}
-        onChange={handleChange}
-        renderValue={renderValue}
-        popoverProps={{
-          side: side as any,
-          align: (align === 'top' ? 'start' : align === 'bottom' ? 'end' : align) as any,
-          style: isMobile
-            ? {
-                // Base UI's positioned wrapper contains React Zen's fullscreen popup.
-                position: 'fixed',
-                top: 0,
-                right: 0,
-                bottom: 0,
-                left: 0,
-                width: '100vw',
-                height: '100dvh',
-                transform: 'none',
-              }
-            : { minWidth: 200 },
-        }}
-        isFullscreen={isMobile}
-      >
-        {options.map(({ label, value, divider }: any) => {
-          return (
-            <Fragment key={label}>
-              {divider && <ListSeparator />}
-              <ListItem id={value}>{label}</ListItem>
-            </Fragment>
-          );
-        })}
-      </Select>
+      {isMobile ? (
+        <>
+          <Button
+            {...props}
+            type="button"
+            variant="outline"
+            className={className}
+            style={buttonProps?.style}
+            aria-haspopup="dialog"
+            aria-expanded={showOptions}
+            onClick={() => setShowOptions(true)}
+          >
+            {renderValue()}
+          </Button>
+          <ControlledDialog
+            open={showOptions}
+            onOpenChange={setShowOptions}
+            title={t(labels.selectDate)}
+            fullscreen
+          >
+            <div className="flex flex-col gap-1">
+              {options.map(option => (
+                <Fragment key={option.value}>
+                  {option.divider && <hr className="my-1 border-border" />}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-pressed={option.value === selectedValue}
+                    className="justify-start"
+                    onClick={() => handleChange(option.value)}
+                  >
+                    {option.label}
+                  </Button>
+                </Fragment>
+              ))}
+            </div>
+          </ControlledDialog>
+        </>
+      ) : (
+        <SelectField
+          {...props}
+          className={className}
+          style={buttonProps?.style}
+          value={selectedValue}
+          placeholder={t(labels.selectDate)}
+          onChange={handleChange}
+          renderValue={renderValue}
+          popupProps={{
+            side: 'bottom',
+            align: placement === 'bottom start' ? 'start' : undefined,
+            style: { minWidth: 200 },
+          }}
+          options={options}
+        />
+      )}
       {showPicker && (
-        <ControlledDialog>
-          <Modal isOpen={true}>
-            <Dialog>
-              <DatePickerForm
-                startDate={startDate}
-                endDate={endDate}
-                minDate={new Date(2000, 0, 1)}
-                maxDate={getMaxSelectableDate()}
-                onChange={handlePickerChange}
-                onClose={() => setShowPicker(false)}
-              />
-            </Dialog>
-          </Modal>
+        <ControlledDialog open={showPicker} onOpenChange={setShowPicker} title={t(labels.date)}>
+          <DatePickerForm
+            startDate={startDate}
+            endDate={endDate}
+            minDate={new Date(2000, 0, 1)}
+            maxDate={getMaxSelectableDate()}
+            onChange={handlePickerChange}
+            onClose={() => setShowPicker(false)}
+          />
         </ControlledDialog>
       )}
     </>

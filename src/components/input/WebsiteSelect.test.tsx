@@ -23,7 +23,7 @@ vi.mock('@/components/hooks', async () => {
     useLoginQuery: () => ({ user: { id: 'user-1' } }),
     useMessages: () => ({
       t: (value: string) => value,
-      labels: { selectWebsite: 'Select website' },
+      labels: { selectWebsite: 'Select website', search: 'Search' },
       messages: { noResultsFound: 'No results found' },
     }),
     useWebsiteQuery: () => ({ data: undefined }),

@@ -1,5 +1,6 @@
-import { Button, Icon, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Button, Icon, Text } from '@umami/react-zen';
 import Papa from 'papaparse';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { useMessages } from '@/components/hooks';
 import { Download } from '@/components/icons';
 import { sanitizeCsvData } from '@/lib/csv';
@@ -19,16 +20,18 @@ export function DownloadButton({
   };
 
   return (
-    <TooltipTrigger delay={0}>
-      <Button variant="quiet" onClick={handleClick} isDisabled={!data || data.length === 0}>
-        <Icon>
-          <Download />
-        </Icon>
-      </Button>
-      <Tooltip>
-        <Text size="sm">{t(labels.download)}</Text>
-      </Tooltip>
-    </TooltipTrigger>
+    <AppTooltip
+      delay={0}
+      trigger={
+        <Button variant="ghost" onClick={handleClick} disabled={!data || data.length === 0}>
+          <Icon>
+            <Download />
+          </Icon>
+        </Button>
+      }
+    >
+      <Text size="sm">{t(labels.download)}</Text>
+    </AppTooltip>
   );
 }
 

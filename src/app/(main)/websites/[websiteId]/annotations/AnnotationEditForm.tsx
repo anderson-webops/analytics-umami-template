@@ -81,7 +81,7 @@ export function AnnotationEditForm({
               label={t(labels.date)}
               value={date}
               locale={locale}
-              onChange={value => {
+              onValueChange={value => {
                 if (value) {
                   setDate(value);
                 }
@@ -110,10 +110,10 @@ export function AnnotationEditForm({
             </Column>
 
             <FormButtons>
-              <Button isDisabled={isPending} onPress={onClose}>
+              <Button disabled={isPending} onClick={onClose}>
                 {t(labels.cancel)}
               </Button>
-              <FormSubmitButton variant="primary" isDisabled={isPending}>
+              <FormSubmitButton variant="default" disabled={isPending}>
                 {t(labels.save)}
               </FormSubmitButton>
             </FormButtons>

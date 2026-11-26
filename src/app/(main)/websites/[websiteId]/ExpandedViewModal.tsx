@@ -1,8 +1,7 @@
-import { Dialog, Modal } from '@umami/react-zen';
 import { WebsiteExpandedView } from '@/app/(main)/websites/[websiteId]/WebsiteExpandedView';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
-import { useMobile, useNavigation } from '@/components/hooks';
+import { useMessages, useMobile, useNavigation } from '@/components/hooks';
 import styles from './ExpandedViewModal.module.css';
+import { ReportDialog } from './ReportDialog';
 
 export function ExpandedViewModal({
   websiteId,
@@ -17,42 +16,27 @@ export function ExpandedViewModal({
     updateParams,
   } = useNavigation();
   const { isMobile } = useMobile();
+  const { t, labels } = useMessages();
 
-  const handleClose = (close: () => void) => {
+  const handleClose = () => {
     router.push(updateParams({ view: undefined }));
-    close();
-  };
-
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      router.push(updateParams({ view: undefined }));
-    }
   };
 
   return (
-    <ControlledDialog>
-      <Modal isOpen={!!view} onOpenChange={handleOpenChange}>
-        <Dialog
-          className={styles.dialog}
-          style={{
-            maxWidth: 1320,
-            width: '100vw',
-            height: isMobile ? '100dvh' : undefined,
-            maxHeight: isMobile ? undefined : 'calc(100dvh - 40px)',
-            overflow: 'hidden',
-          }}
-        >
-          {({ close }) => {
-            return (
-              <WebsiteExpandedView
-                websiteId={websiteId}
-                excludedIds={excludedIds}
-                onClose={() => handleClose(close)}
-              />
-            );
-          }}
-        </Dialog>
-      </Modal>
-    </ControlledDialog>
+    <ReportDialog
+      open={!!view}
+      onClose={handleClose}
+      ariaLabel={t(labels.breakdown)}
+      className={styles.dialog}
+      style={{
+        maxWidth: 1320,
+        width: '100vw',
+        height: isMobile ? '100dvh' : undefined,
+        maxHeight: isMobile ? undefined : 'calc(100dvh - 40px)',
+        overflow: 'hidden',
+      }}
+    >
+      <WebsiteExpandedView websiteId={websiteId} excludedIds={excludedIds} onClose={handleClose} />
+    </ReportDialog>
   );
 }

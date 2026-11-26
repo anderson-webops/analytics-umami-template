@@ -1,4 +1,5 @@
-import { Column, Row, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Column, Row } from '@umami/react-zen';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { NavMenu } from '@/components/common/NavMenu';
@@ -48,18 +49,23 @@ export function AdminNav({ onItemClick }: { onItemClick?: () => void }) {
   return (
     <Column gap="2">
       <Link href={renderUrl('/websites', false)} role="button" onClick={onItemClick}>
-        <TooltipTrigger delay={0}>
-          <Row
-            tabIndex={0}
-            alignItems="center"
-            hover={{ backgroundColor: 'surface-sunken' }}
-            borderRadius
-            minHeight="9"
-          >
-            <IconLabel icon={<ArrowLeft />} label={t(labels.back)} padding />
-          </Row>
-          <Tooltip placement="right">{t(labels.back)}</Tooltip>
-        </TooltipTrigger>
+        <AppTooltip
+          delay={0}
+          side="right"
+          trigger={
+            <Row
+              tabIndex={0}
+              alignItems="center"
+              hover={{ backgroundColor: 'muted' }}
+              borderRadius
+              minHeight="9"
+            >
+              <IconLabel icon={<ArrowLeft />} label={t(labels.back)} padding />
+            </Row>
+          }
+        >
+          {t(labels.back)}
+        </AppTooltip>
       </Link>
       <NavMenu
         items={items}

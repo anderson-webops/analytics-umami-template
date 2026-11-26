@@ -1,29 +1,15 @@
-import {
-  Button,
-  type ButtonProps,
-  Column,
-  Icon,
-  Row,
-  Text,
-  Tooltip,
-  TooltipTrigger,
-} from '@umami/react-zen';
+import { Column, Row, Text } from '@umami/react-zen';
 import { AdminNav } from '@/app/(main)/admin/AdminNav';
 import { SettingsNav } from '@/app/(main)/settings/SettingsNav';
 import { WebsiteNav } from '@/app/(main)/websites/[websiteId]/WebsiteNav';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { OverlayScrollArea } from '@/components/common/OverlayScrollArea';
 import styles from '@/components/common/OverlayScrollArea.module.css';
 import { useGlobalState, useMessages, useNavigation } from '@/components/hooks';
-import {
-  Globe,
-  Grid2x2,
-  LayoutDashboard,
-  LinkIcon,
-  PanelLeft,
-  PanelsLeftBottom,
-} from '@/components/icons';
+import { Globe, Grid2x2, LayoutDashboard, LinkIcon, PanelsLeftBottom } from '@/components/icons';
+import { PanelButton } from '@/components/input/PanelButton';
 import { UserButton } from '@/components/input/UserButton';
 import { Logo } from '@/components/svg';
 
@@ -72,7 +58,7 @@ export function SideNav(props: any) {
   return (
     <Column
       {...props}
-      backgroundColor="surface"
+      backgroundColor="background"
       border
       borderRadius
       padding="2"
@@ -125,8 +111,8 @@ export function SideNav(props: any) {
                   tabIndex={0}
                   alignItems="center"
                   justifyContent={isCollapsed ? 'center' : undefined}
-                  hover={{ backgroundColor: 'surface-sunken' }}
-                  backgroundColor={isSelected ? 'surface-sunken' : undefined}
+                  hover={{ backgroundColor: 'muted' }}
+                  backgroundColor={isSelected ? 'muted' : undefined}
                   borderRadius
                   minHeight="9"
                 >
@@ -141,10 +127,9 @@ export function SideNav(props: any) {
               return (
                 <Link key={id} href={renderUrl(path, false)} role="button">
                   {isCollapsed ? (
-                    <TooltipTrigger delay={0}>
-                      {content}
-                      <Tooltip placement="right">{label}</Tooltip>
-                    </TooltipTrigger>
+                    <AppTooltip delay={0} side="right" trigger={content}>
+                      {label}
+                    </AppTooltip>
                   ) : (
                     content
                   )}
@@ -165,19 +150,3 @@ export function SideNav(props: any) {
     </Column>
   );
 }
-
-const PanelButton = (props: ButtonProps) => {
-  const [isCollapsed, setIsCollapsed] = useGlobalState('sidenav-collapsed', false);
-  return (
-    <Button
-      onPress={() => setIsCollapsed(!isCollapsed)}
-      variant="zero"
-      {...props}
-      style={{ padding: 0 }}
-    >
-      <Icon strokeColor="muted">
-        <PanelLeft />
-      </Icon>
-    </Button>
-  );
-};

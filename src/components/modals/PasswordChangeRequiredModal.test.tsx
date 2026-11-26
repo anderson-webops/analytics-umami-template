@@ -34,6 +34,8 @@ test('explains why the default password must be replaced and cannot be dismissed
     'data-required',
     'true',
   );
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 
 test('unblocks the app in place once the password is changed', async () => {

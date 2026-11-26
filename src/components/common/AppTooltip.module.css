@@ -1,0 +1,3 @@
+.noArrow > [data-side][aria-hidden="true"] {
+  display: none;
+}

@@ -1,6 +1,7 @@
-import { Column, cn, Icon, Row, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Column, cn, Icon, Row, Text } from '@umami/react-zen';
 import { useMemo, useState } from 'react';
 import { firstBy } from 'thenby';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useEscapeKey, useJourneyQuery, useMessages } from '@/components/hooks';
 import { File } from '@/components/icons';
@@ -229,19 +230,22 @@ export function Journey({ websiteId, steps, startStep, endStep, view }: JourneyP
                               {columnIndex === 0 || (selectedNode && !selected) ? (
                                 <div>{formatLongNumber(nodeCount)}</div>
                               ) : (
-                                <TooltipTrigger delay={0}>
-                                  <div tabIndex={0}>{formatLongNumber(nodeCount)}</div>
-                                  <Tooltip placement="top" sideOffset={20} showArrow>
-                                    <Text transform="lowercase" color="red">
-                                      {`${dropped}% ${t(labels.dropoff)}`}
+                                <AppTooltip
+                                  delay={0}
+                                  side="top"
+                                  sideOffset={20}
+                                  showArrow
+                                  trigger={<div tabIndex={0}>{formatLongNumber(nodeCount)}</div>}
+                                >
+                                  <Text transform="lowercase" color="red">
+                                    {`${dropped}% ${t(labels.dropoff)}`}
+                                  </Text>
+                                  <Column>
+                                    <Text transform="lowercase">
+                                      {`${remaining}% ${t(labels.conversion)}`}
                                     </Text>
-                                    <Column>
-                                      <Text transform="lowercase">
-                                        {`${remaining}% ${t(labels.conversion)}`}
-                                      </Text>
-                                    </Column>
-                                  </Tooltip>
-                                </TooltipTrigger>
+                                  </Column>
+                                </AppTooltip>
                               )}
                             </div>
                             {columnIndex < columns.length &&

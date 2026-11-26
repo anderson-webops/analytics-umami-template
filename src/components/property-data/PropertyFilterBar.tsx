@@ -1,5 +1,6 @@
 'use client';
-import { Button, Icon, Row, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Button, Icon, Row, Text } from '@umami/react-zen';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { useMessages } from '@/components/hooks';
 import { X } from '@/components/icons';
 import { OPERATORS } from '@/lib/constants';
@@ -68,16 +69,22 @@ export function PropertyFilterBar({
           />
         ))}
       </Row>
-      <TooltipTrigger delay={0}>
-        <Button variant="zero" onPress={() => onChange([])}>
-          <Icon>
-            <X />
-          </Icon>
-        </Button>
-        <Tooltip>
-          <Text>{t(labels.clearAll)}</Text>
-        </Tooltip>
-      </TooltipTrigger>
+      <AppTooltip
+        delay={0}
+        trigger={
+          <Button
+            variant="ghost"
+            className="border-0 hover:bg-transparent active:bg-transparent"
+            onClick={() => onChange([])}
+          >
+            <Icon>
+              <X />
+            </Icon>
+          </Button>
+        }
+      >
+        <Text>{t(labels.clearAll)}</Text>
+      </AppTooltip>
     </Row>
   );
 }

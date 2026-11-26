@@ -45,10 +45,10 @@ export function ReplaySaveForm({
         <TextField autoFocus />
       </FormField>
       <FormButtons>
-        <Button isDisabled={isPending} onPress={onClose}>
+        <Button type="button" disabled={isPending} onClick={onClose}>
           {t(labels.cancel)}
         </Button>
-        <FormSubmitButton variant="primary" isDisabled={isPending}>
+        <FormSubmitButton loading={isPending} variant="default">
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>

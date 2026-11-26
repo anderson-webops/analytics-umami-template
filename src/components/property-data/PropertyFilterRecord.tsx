@@ -3,16 +3,15 @@ import {
   Button,
   Calendar,
   Column,
-  Dialog,
-  DialogTrigger,
   Grid,
   Icon,
   Label,
-  ListItem,
   Loading,
   Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
   Row,
-  Select,
   TextField,
 } from '@umami/react-zen';
 import { format, parseISO } from 'date-fns';
@@ -24,6 +23,7 @@ import { MultiSelect, MultiSelectItem } from '@/components/common/MultiSelect';
 import { useMessages, usePropertyValuesQuery } from '@/components/hooks';
 import type { PropertyDataSource } from '@/components/hooks/queries/usePropertyFieldsQuery';
 import { X } from '@/components/icons';
+import { SelectField } from '@/components/input/SelectField';
 import { DATA_TYPE, OPERATORS } from '@/lib/constants';
 import { getMaxSelectableDate } from '@/lib/date';
 import type { Operator, PropertyFilter } from '@/lib/types';
@@ -162,24 +162,23 @@ export function PropertyFilterRecord({
       </Label>
       <Grid columns="1fr auto" gap>
         <Grid columns={{ base: '1fr', md: '200px 1fr' }} gap>
-          <Select
+          <SelectField
             value={filter.operator}
-            onChange={value => handleOperatorChange(value as Operator)}
-          >
-            {operators.map(op => (
-              <ListItem key={op} id={op}>
-                {operatorLabel(op)}
-              </ListItem>
-            ))}
-          </Select>
+            onChange={handleOperatorChange}
+            options={operators.map(operator => ({
+              value: operator,
+              label: operatorLabel(operator),
+            }))}
+          />
           {isBoolean ? (
-            <Select
+            <SelectField
               value={filter.value || 'true'}
               onChange={value => onChange({ ...filter, value: value as string })}
-            >
-              <ListItem id="true">{t(labels.true)}</ListItem>
-              <ListItem id="false">{t(labels.false)}</ListItem>
-            </Select>
+              options={[
+                { value: 'true', label: t(labels.true) },
+                { value: 'false', label: t(labels.false) },
+              ]}
+            />
           ) : isDate ? (
             <DateValuePicker
               value={filter.value}
@@ -202,17 +201,11 @@ export function PropertyFilterRecord({
                   <Empty message={t(messages.noResultsFound)} />
                 )
               }
-            >
-              {filteredValues.map(v => (
-                <ListItem key={v} id={v}>
-                  {v}
-                </ListItem>
-              ))}
-            </ComboBox>
+            />
           ) : isNumeric || isFreeText ? (
             <TextField
               value={filter.value}
-              onChange={v => onChange({ ...filter, value: v })}
+              onValueChange={v => onChange({ ...filter, value: v })}
               inputMode={isNumeric ? 'numeric' : 'text'}
             />
           ) : (
@@ -240,7 +233,7 @@ export function PropertyFilterRecord({
           )}
         </Grid>
         <Column justifyContent="flex-start">
-          <Button onPress={onRemove}>
+          <Button onClick={onRemove}>
             <Icon>
               <X />
             </Icon>
@@ -264,41 +257,44 @@ function DateValuePicker({
   const [draftDate, setDraftDate] = useState<Date>(selectedDate);
 
   return (
-    <DialogTrigger isOpen={showPicker} onOpenChange={setShowPicker}>
-      <Button
-        onPress={() => {
-          setDraftDate(getSelectedDate(value));
-          setShowPicker(true);
-        }}
-        style={{ width: '100%', justifyContent: 'flex-start' }}
-      >
+    <Popover
+      open={showPicker}
+      onOpenChange={open => {
+        if (open) setDraftDate(getSelectedDate(value));
+        setShowPicker(open);
+      }}
+    >
+      <PopoverTrigger render={<Button style={{ width: '100%', justifyContent: 'flex-start' }} />}>
         <DateDisplay startDate={selectedDate} endDate={selectedDate} />
-      </Button>
-      <Popover side="bottom" align="start" isNonModal>
-        <Dialog>
-          <Column gap>
-            <Calendar
-              value={draftDate}
-              minValue={new Date(2000, 0, 1)}
-              maxValue={getMaxSelectableDate()}
-              onChange={setDraftDate}
-            />
-            <Row justifyContent="end" gap>
-              <Button onPress={() => setShowPicker(false)}>{t(labels.cancel)}</Button>
-              <Button
-                variant="primary"
-                onPress={() => {
-                  onChange(format(draftDate, 'yyyy-MM-dd'));
-                  setShowPicker(false);
-                }}
-              >
-                {t(labels.apply)}
-              </Button>
-            </Row>
-          </Column>
-        </Dialog>
-      </Popover>
-    </DialogTrigger>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="start" className="w-fit">
+        <PopoverTitle className="sr-only">{t(labels.date)}</PopoverTitle>
+        <Column gap>
+          <Calendar
+            mode="single"
+            required
+            defaultMonth={draftDate}
+            selected={draftDate}
+            startMonth={new Date(2000, 0, 1)}
+            endMonth={getMaxSelectableDate()}
+            disabled={[{ before: new Date(2000, 0, 1) }, { after: getMaxSelectableDate() }]}
+            onSelect={setDraftDate}
+          />
+          <Row justifyContent="end" gap>
+            <Button onClick={() => setShowPicker(false)}>{t(labels.cancel)}</Button>
+            <Button
+              variant="default"
+              onClick={() => {
+                onChange(format(draftDate, 'yyyy-MM-dd'));
+                setShowPicker(false);
+              }}
+            >
+              {t(labels.apply)}
+            </Button>
+          </Row>
+        </Column>
+      </PopoverContent>
+    </Popover>
   );
 }
 

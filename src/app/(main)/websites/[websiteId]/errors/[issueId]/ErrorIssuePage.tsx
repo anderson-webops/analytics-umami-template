@@ -93,8 +93,8 @@ export function ErrorIssuePage({ websiteId, issueId }: { websiteId: string; issu
                     .map(status => (
                       <Button
                         key={status}
-                        isDisabled={mutation.isPending}
-                        onPress={() => mutation.mutate(status)}
+                        disabled={mutation.isPending}
+                        onClick={() => mutation.mutate(status)}
                       >
                         {t(`action-${status}`)}
                       </Button>

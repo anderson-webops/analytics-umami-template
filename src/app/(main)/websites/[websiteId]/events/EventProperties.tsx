@@ -1,10 +1,11 @@
 'use client';
-import { Column, Grid, Label, ListItem, Row, Select } from '@umami/react-zen';
+import { Column, Grid, Label, Row } from '@umami/react-zen';
 import { useMemo, useState } from 'react';
 import { ComboBox } from '@/components/common/ComboBox';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { Panel } from '@/components/common/Panel';
 import { useEventDataPropertiesQuery, useMessages } from '@/components/hooks';
+import { SearchableSelect } from '@/components/input/SearchableSelect';
 import { PropertyChart } from '@/components/property-data/PropertyChart';
 import { PropertyDateChart } from '@/components/property-data/PropertyDateChart';
 import { PropertyFilterBar } from '@/components/property-data/PropertyFilterBar';
@@ -78,10 +79,6 @@ export function EventProperties({ websiteId }: { websiteId: string }) {
     setPropertyFilters([]);
   };
 
-  const handleEventOpenChange = () => {
-    setEventSearch('');
-  };
-
   return (
     <LoadingPanel
       data={data}
@@ -108,40 +105,29 @@ export function EventProperties({ websiteId }: { websiteId: string }) {
             >
               <Column gap="1" style={{ minWidth: 0 }}>
                 <Label>{t(labels.event)}</Label>
-                <Select
-                  value={eventName}
-                  onChange={value => handleEventChange(value as string)}
-                  allowSearch
-                  searchValue={eventSearch}
+                <SearchableSelect
+                  aria-label={t(labels.event)}
+                  value={eventName || null}
+                  onChange={handleEventChange}
+                  search={eventSearch}
                   onSearch={setEventSearch}
-                  onOpenChange={handleEventOpenChange}
                   placeholder={t(labels.selectEvent)}
-                  maxHeight={400}
                   buttonProps={{ style: { minWidth: 0, maxWidth: '100%', overflow: 'hidden' } }}
-                  renderValue={({ defaultChildren }) => (
-                    <span style={selectValueStyle}>{defaultChildren}</span>
+                  listProps={{ style: { maxHeight: 'min(400px, 60dvh)' } }}
+                  renderValue={() => (
+                    <span style={selectValueStyle}>{eventName || t(labels.selectEvent)}</span>
                   )}
-                >
-                  {filteredEventNames.map(name => (
-                    <ListItem key={name} id={name}>
-                      {name}
-                    </ListItem>
-                  ))}
-                </Select>
+                  options={filteredEventNames.map(name => ({ id: name, label: name }))}
+                />
               </Column>
               <Column gap="1" style={{ minWidth: 0 }}>
                 <Label>{t(labels.property)}</Label>
                 <ComboBox
+                  items={properties.map((field: { propertyName: string }) => field.propertyName)}
                   inputValue={propertyName}
                   onInputValueChange={setPropertyName}
                   isDisabled={!eventName}
-                >
-                  {properties.map((field: { propertyName: string }) => (
-                    <ListItem key={field.propertyName} id={field.propertyName}>
-                      {field.propertyName}
-                    </ListItem>
-                  ))}
-                </ComboBox>
+                />
               </Column>
             </Grid>
             {eventName && (

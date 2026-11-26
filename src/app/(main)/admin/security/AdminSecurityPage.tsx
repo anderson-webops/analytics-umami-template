@@ -38,9 +38,10 @@ export function AdminSecurityPage() {
 
           <Row alignItems="center" gap="3">
             <Switch
-              isSelected={isGlobalRequired}
-              isDisabled={!isConfigured && !isGlobalRequired}
-              onChange={handleToggle}
+              aria-label={t(labels.twoFactorRequireGlobal)}
+              checked={isGlobalRequired}
+              disabled={!isConfigured && !isGlobalRequired}
+              onCheckedChange={handleToggle}
             />
             <Text>{t(labels.twoFactorRequireGlobal)}</Text>
           </Row>

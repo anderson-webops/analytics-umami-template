@@ -52,11 +52,11 @@ export function ApiKeyAddForm({ onSave, onClose }: { onSave: () => void; onClose
           <AlertTitle>{t(messages.apiKeyCreated)}</AlertTitle>
         </Alert>
         <Row alignItems="center" gap="2">
-          <TextField value={createdKey} isReadOnly style={{ flex: 1, fontFamily: 'monospace' }} />
+          <TextField value={createdKey} readOnly style={{ flex: 1, fontFamily: 'monospace' }} />
           <CopyButton value={createdKey} label={t(labels.copy)} />
         </Row>
         <Row justifyContent="flex-end">
-          <Button variant="primary" onPress={onClose}>
+          <Button variant="default" onClick={onClose}>
             {t(labels.close)}
           </Button>
         </Row>
@@ -83,12 +83,12 @@ export function ApiKeyAddForm({ onSave, onClose }: { onSave: () => void; onClose
         </Column>
       )}
       <FormButtons>
-        <Button isDisabled={isPending} onPress={onClose}>
+        <Button disabled={isPending} onClick={onClose}>
           {t(labels.cancel)}
         </Button>
         <FormSubmitButton
-          variant="primary"
-          isDisabled={
+          variant="default"
+          disabled={
             isPending ||
             isTwoFactorLoading ||
             isTwoFactorError ||

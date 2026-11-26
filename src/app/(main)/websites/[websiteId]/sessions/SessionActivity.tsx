@@ -1,11 +1,12 @@
 import {
   Button,
   Column,
-  Dialog,
-  DialogTrigger,
   Heading,
   Icon,
   Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
   Row,
   StatusLight,
   Text,
@@ -99,20 +100,21 @@ export function SessionActivity({
 }
 
 const PropertiesButton = props => {
+  const { t, labels } = useMessages();
+
   return (
-    <DialogTrigger>
-      <Button variant="quiet">
+    <Popover>
+      <PopoverTrigger render={<Button variant="ghost" aria-label={t(labels.properties)} />}>
         <Row alignItems="center" gap>
           <Icon>
             <FileText />
           </Icon>
         </Row>
-      </Button>
-      <Popover side="right" sideOffset={8}>
-        <Dialog>
-          <EventData {...props} />
-        </Dialog>
-      </Popover>
-    </DialogTrigger>
+      </PopoverTrigger>
+      <PopoverContent side="right" sideOffset={8} className="w-fit max-w-[calc(100vw-2rem)]">
+        <PopoverTitle className="sr-only">{t(labels.properties)}</PopoverTitle>
+        <EventData {...props} />
+      </PopoverContent>
+    </Popover>
   );
 };

@@ -1,20 +1,10 @@
-import {
-  Button,
-  Column,
-  Label,
-  ListItem,
-  Loading,
-  Row,
-  Select,
-  Slider,
-  Switch,
-  Text,
-  TextField,
-} from '@umami/react-zen';
-import { useEffect, useState } from 'react';
+import { Button, Column, Label, Loading, Row, Text, TextField } from '@umami/react-zen';
+import { useEffect, useId, useState } from 'react';
 import { EmptyPlaceholder } from '@/components/common/EmptyPlaceholder';
 import { useMessages, useSubscription, useUpdateQuery, useWebsite } from '@/components/hooks';
 import { Video } from '@/components/icons';
+import { LabeledSwitch } from '@/components/input/LabeledSwitch';
+import { SelectField } from '@/components/input/SelectField';
 import { openNewTab } from '@/lib/open-new-tab';
 import {
   getRecorderCode,
@@ -24,6 +14,39 @@ import {
 } from '@/lib/recorder';
 
 const RECORDER_NAME = 'recorder.js';
+
+function SampleRateSlider({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const id = useId();
+  const displayedValue = `${Math.round(value * 100)}%`;
+
+  return (
+    <Column gap="1" style={{ maxWidth: 360 }}>
+      <Row alignItems="center" justifyContent="space-between">
+        <Label htmlFor={id}>{label}</Label>
+        <output htmlFor={id}>{displayedValue}</output>
+      </Row>
+      <input
+        id={id}
+        type="range"
+        min={0.05}
+        max={1}
+        step={0.05}
+        value={value}
+        aria-valuetext={displayedValue}
+        className="w-full accent-primary"
+        onChange={event => onChange(event.currentTarget.valueAsNumber)}
+      />
+    </Column>
+  );
+}
 
 export function WebsiteReplaySettings({ websiteId }: { websiteId: string }) {
   const website = useWebsite();
@@ -140,8 +163,8 @@ export function WebsiteReplaySettings({ websiteId }: { websiteId: string }) {
           description="Watch real user sessions and build heatmaps from real visitor behavior."
         >
           <Button
-            variant="primary"
-            onPress={() => openNewTab(`${process.env.cloudUrl}/settings/billing`)}
+            variant="default"
+            onClick={() => openNewTab(`${process.env.cloudUrl}/settings/billing`)}
           >
             {t(labels.upgrade)}
           </Button>
@@ -153,27 +176,27 @@ export function WebsiteReplaySettings({ websiteId }: { websiteId: string }) {
   return (
     <Column gap="4">
       <Label>{sectionLabel}</Label>
-      <Switch
-        isSelected={replayEnabled}
-        onChange={handleReplayToggle}
-        isDisabled={isPending || invalidPermitEndpoint}
+      <LabeledSwitch
+        checked={replayEnabled}
+        onCheckedChange={handleReplayToggle}
+        disabled={isPending || invalidPermitEndpoint}
       >
         {t(labels.replays)}
-      </Switch>
-      <Switch
-        isSelected={heatmapEnabled}
-        onChange={handleHeatmapToggle}
-        isDisabled={isPending || invalidPermitEndpoint}
+      </LabeledSwitch>
+      <LabeledSwitch
+        checked={heatmapEnabled}
+        onCheckedChange={handleHeatmapToggle}
+        disabled={isPending || invalidPermitEndpoint}
       >
         {t(labels.heatmaps)}
-      </Switch>
+      </LabeledSwitch>
       {(replayEnabled || heatmapEnabled) && (
         <>
           <TextField
             label="Site consent endpoint path"
             placeholder="/analytics-permit"
             value={permitEndpoint}
-            onChange={setPermitEndpoint}
+            onValueChange={setPermitEndpoint}
             autoComplete="off"
           />
           <Text color="muted">
@@ -191,7 +214,7 @@ export function WebsiteReplaySettings({ websiteId }: { websiteId: string }) {
               <Label>{t(labels.recorderCode)}</Label>
               <TextField
                 value={recorderCode}
-                isReadOnly
+                readOnly
                 allowCopy
                 asTextArea
                 resize="none"
@@ -200,64 +223,56 @@ export function WebsiteReplaySettings({ websiteId }: { websiteId: string }) {
             </>
           )}
           {heatmapEnabled && (
-            <Slider
+            <SampleRateSlider
               label={`Heatmap ${t(labels.sampleRate).toLowerCase()}`}
-              min={0.05}
-              max={1}
-              step={0.05}
               value={heatmapSampleRate}
-              onChange={v => setHeatmapSampleRate(Array.isArray(v) ? v[0] : v)}
-              showValue
-              style={{ maxWidth: '360px' }}
+              onChange={setHeatmapSampleRate}
             />
           )}
           {replayEnabled && (
             <>
-              <Slider
+              <SampleRateSlider
                 label={`Replay ${t(labels.sampleRate).toLowerCase()}`}
-                min={0.05}
-                max={1}
-                step={0.05}
                 value={sampleRate}
-                onChange={v => setSampleRate(Array.isArray(v) ? v[0] : v)}
-                showValue
-                style={{ maxWidth: '360px' }}
+                onChange={setSampleRate}
               />
               <Column gap="1">
                 <Label>{t(labels.maskLevel)}</Label>
-                <Select
+                <SelectField
                   value={maskLevel}
                   onChange={v => setMaskLevel(v as typeof maskLevel)}
-                  buttonProps={{ style: { maxWidth: '360px' } }}
-                >
-                  <ListItem id="strict">strict</ListItem>
-                  <ListItem id="moderate">moderate</ListItem>
-                </Select>
+                  style={{ maxWidth: '360px' }}
+                  options={[
+                    { value: 'strict', label: 'strict' },
+                    { value: 'moderate', label: 'moderate' },
+                  ]}
+                />
               </Column>
               <Column gap="1">
                 <Label>{t(labels.maxDuration)}</Label>
-                <Select
+                <SelectField
                   value={maxDuration}
                   onChange={v => setMaxDuration(v as string)}
-                  buttonProps={{ style: { maxWidth: '360px' } }}
-                >
-                  <ListItem id="300000">5 minutes</ListItem>
-                  <ListItem id="600000">10 minutes</ListItem>
-                  <ListItem id="900000">15 minutes</ListItem>
-                  <ListItem id="1200000">20 minutes</ListItem>
-                </Select>
+                  style={{ maxWidth: '360px' }}
+                  options={[
+                    { value: '300000', label: '5 minutes' },
+                    { value: '600000', label: '10 minutes' },
+                    { value: '900000', label: '15 minutes' },
+                    { value: '1200000', label: '20 minutes' },
+                  ]}
+                />
               </Column>
               <Column gap="1">
                 <Label>{t(labels.blockSelector)}</Label>
-                <TextField value={blockSelector} onChange={setBlockSelector} />
+                <TextField value={blockSelector} onValueChange={setBlockSelector} />
               </Column>
             </>
           )}
           <Row>
             <Button
-              variant="primary"
-              onPress={handleSave}
-              isDisabled={isPending || invalidPermitEndpoint}
+              variant="default"
+              onClick={handleSave}
+              disabled={isPending || invalidPermitEndpoint}
             >
               {t(labels.save)}
             </Button>

@@ -42,8 +42,8 @@ export function HeatmapsPage({ websiteId }: { websiteId: string }) {
             description="View click and scroll heatmaps for your pages."
           >
             <Button
-              variant="primary"
-              onPress={() => openNewTab(`${process.env.cloudUrl}/settings/billing`)}
+              variant="default"
+              onClick={() => openNewTab(`${process.env.cloudUrl}/settings/billing`)}
             >
               {t(labels.upgrade)}
             </Button>

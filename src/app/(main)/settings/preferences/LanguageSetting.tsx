@@ -1,6 +1,7 @@
-import { Button, ListItem, Row, Select } from '@umami/react-zen';
+import { Button, Row } from '@umami/react-zen';
 import { useState } from 'react';
 import { useLocale, useMessages } from '@/components/hooks';
+import { SearchableSelect } from '@/components/input/SearchableSelect';
 import { DEFAULT_LOCALE } from '@/lib/constants';
 import { languages } from '@/lib/lang';
 
@@ -19,31 +20,19 @@ export function LanguageSetting() {
 
   const handleReset = () => saveLocale(DEFAULT_LOCALE);
 
-  const handleOpen = (isOpen: boolean) => {
-    if (isOpen) {
-      setSearch('');
-    }
-  };
-
   return (
     <Row gap>
-      <Select
+      <SearchableSelect
+        aria-label={t(labels.language)}
         value={locale}
-        onChange={val => saveLocale(val as string)}
-        allowSearch
+        onChange={saveLocale}
+        search={search}
         onSearch={setSearch}
-        onOpenChange={handleOpen}
-        maxHeight={480}
+        renderValue={() => languages[locale]?.label ?? locale}
         buttonProps={{ style: { minWidth: '250px' } }}
-      >
-        {items.map(item => (
-          <ListItem key={item} id={item}>
-            {languages[item].label}
-          </ListItem>
-        ))}
-        {!items.length && <ListItem></ListItem>}
-      </Select>
-      <Button onPress={handleReset}>{t(labels.reset)}</Button>
+        options={items.map(item => ({ id: item, label: languages[item].label }))}
+      />
+      <Button onClick={handleReset}>{t(labels.reset)}</Button>
     </Row>
   );
 }

@@ -20,7 +20,7 @@ export function SavedReplaysTable({ websiteId, ...props }: DataTableProps & { we
       <DataColumn id="play" label="" width="80px">
         {(row: any) => (
           <Button
-            variant="quiet"
+            variant="ghost"
             onClick={() => router.push(updateParams({ replay: row.visitId }))}
           >
             <Icon>

@@ -1,5 +1,6 @@
-import { Button, ListItem, Row, Select } from '@umami/react-zen';
+import { Button, Row } from '@umami/react-zen';
 import { useMessages } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { DEFAULT_TIME_FORMAT, TIME_FORMAT_CONFIG, TIME_FORMATS } from '@/lib/constants';
 import { setItem } from '@/lib/storage';
 import { setTimeFormat, useApp } from '@/store/app';
@@ -17,16 +18,17 @@ export function TimeFormatSetting() {
 
   return (
     <Row gap>
-      <Select
+      <SelectField
         value={timeFormat}
         onChange={val => saveTimeFormat(val as string)}
-        buttonProps={{ style: { minWidth: '250px' } }}
-      >
-        <ListItem id={TIME_FORMATS.auto}>{t(labels.languageDefault)}</ListItem>
-        <ListItem id={TIME_FORMATS.h12}>{t(labels.format12Hour)}</ListItem>
-        <ListItem id={TIME_FORMATS.h24}>{t(labels.format24Hour)}</ListItem>
-      </Select>
-      <Button onPress={() => saveTimeFormat(DEFAULT_TIME_FORMAT)}>{t(labels.reset)}</Button>
+        style={{ minWidth: '250px' }}
+        options={[
+          { value: TIME_FORMATS.auto, label: t(labels.languageDefault) },
+          { value: TIME_FORMATS.h12, label: t(labels.format12Hour) },
+          { value: TIME_FORMATS.h24, label: t(labels.format24Hour) },
+        ]}
+      />
+      <Button onClick={() => saveTimeFormat(DEFAULT_TIME_FORMAT)}>{t(labels.reset)}</Button>
     </Row>
   );
 }

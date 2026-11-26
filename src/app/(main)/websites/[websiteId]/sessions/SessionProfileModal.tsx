@@ -1,8 +1,9 @@
 'use client';
-import { Column, Dialog, Modal } from '@umami/react-zen';
+import { Column } from '@umami/react-zen';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
+import { useMessages } from '@/components/hooks';
 import { buildPath } from '@/lib/url';
+import { ReportDialog } from '../ReportDialog';
 import styles from './SessionModal.module.css';
 import { SessionProfile } from './SessionProfile';
 
@@ -15,6 +16,7 @@ export function SessionProfileModal({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t, labels } = useMessages();
 
   const closeModal = () => {
     const query = Object.fromEntries(searchParams.entries());
@@ -23,23 +25,11 @@ export function SessionProfileModal({
     router.replace(buildPath(`/websites/${websiteId}/sessions`, query), { scroll: false });
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      closeModal();
-    }
-  };
-
   return (
-    <ControlledDialog>
-      <Modal className={styles.modal} isOpen onOpenChange={handleOpenChange}>
-        <Column height="100%">
-          <Dialog className="h-full rounded-lg">
-            <Column padding="10">
-              <SessionProfile websiteId={websiteId} sessionId={sessionId} onClose={closeModal} />
-            </Column>
-          </Dialog>
-        </Column>
-      </Modal>
-    </ControlledDialog>
+    <ReportDialog open className={styles.modal} ariaLabel={t(labels.session)} onClose={closeModal}>
+      <Column height="100%" padding="10">
+        <SessionProfile websiteId={websiteId} sessionId={sessionId} onClose={closeModal} />
+      </Column>
+    </ReportDialog>
   );
 }

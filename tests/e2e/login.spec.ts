@@ -8,9 +8,9 @@ test.describe('Login tests', () => {
 
   test('logs user in with correct credentials and logs user out', async ({ page }) => {
     test.setTimeout(60_000);
-    await page.getByTestId('input-username').locator('input').fill(umamiUser.username);
-    await page.getByTestId('input-password').locator('input').fill(umamiUser.password);
-    await page.getByTestId('button-submit').click();
+    await page.getByLabel('Username', { exact: true }).fill(umamiUser.username);
+    await page.getByLabel('Password', { exact: true }).fill(umamiUser.password);
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
 
     await expect(page).toHaveURL(/\/websites$/, { timeout: 20_000 });
 
@@ -18,12 +18,13 @@ test.describe('Login tests', () => {
   });
 
   test('shows validation for blank inputs or incorrect credentials', async ({ page }) => {
-    await page.getByTestId('button-submit').click();
+    const submit = page.getByRole('button', { name: 'Login', exact: true });
+    await submit.click();
     await expect(page.getByText(/^Required$/i)).toHaveCount(2);
 
-    await page.getByTestId('input-username').locator('input').fill(umamiUser.username);
-    await page.getByTestId('input-password').locator('input').fill('wrongpassword');
-    await page.getByTestId('button-submit').click();
+    await page.getByLabel('Username', { exact: true }).fill(umamiUser.username);
+    await page.getByLabel('Password', { exact: true }).fill('wrongpassword');
+    await submit.click();
 
     await expect(page.getByText(/Incorrect username and\/or password./i)).toBeVisible();
   });

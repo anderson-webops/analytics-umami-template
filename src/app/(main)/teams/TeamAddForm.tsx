@@ -41,10 +41,10 @@ export function TeamAddForm({
         </FormField>
       )}
       <FormButtons>
-        <Button isDisabled={isPending} onPress={onClose}>
+        <Button disabled={isPending} onClick={onClose}>
           {t(labels.cancel)}
         </Button>
-        <FormSubmitButton variant="primary" isDisabled={isPending}>
+        <FormSubmitButton variant="default" disabled={isPending}>
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>

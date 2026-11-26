@@ -147,7 +147,7 @@ export function LoginForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
         >
           <PasswordField autoComplete="current-password" />
         </FormField>
-        <Button variant="quiet" onPress={() => setShowRecoveryCode(value => !value)}>
+        <Button variant="ghost" onClick={() => setShowRecoveryCode(value => !value)}>
           {showRecoveryCode ? 'Use password only' : 'Use a login recovery code'}
         </Button>
         {showRecoveryCode && (
@@ -176,9 +176,9 @@ export function LoginForm({ captchaSiteKey }: { captchaSiteKey?: string }) {
         <FormButtons>
           <FormSubmitButton
             data-test="button-submit"
-            variant="primary"
+            variant="default"
             style={{ flex: 1 }}
-            isDisabled={Boolean(captchaSiteKey && !captchaToken)}
+            disabled={Boolean(captchaSiteKey && !captchaToken)}
           >
             {t(labels.login)}
           </FormSubmitButton>

@@ -1,14 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import {
-  Button,
-  Column,
-  Icon,
-  Row,
-  SearchField,
-  Text,
-  Tooltip,
-  TooltipTrigger,
-} from '@umami/react-zen';
+import { Button, Column, Icon, Row, SearchField, Text } from '@umami/react-zen';
 import { LayoutGrid, Table2 } from 'lucide-react';
 import {
   cloneElement,
@@ -20,6 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { Empty } from '@/components/common/Empty';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { Pager } from '@/components/common/Pager';
@@ -121,16 +113,22 @@ export function DataGrid({
   const child = data ? (typeof children === 'function' ? children(data) : children) : null;
 
   const viewToggleButton = (
-    <TooltipTrigger delay={0}>
-      <Button variant="zero" onPress={handleToggleDisplayMode}>
-        <Icon>{displayMode === 'cards' ? <Table2 /> : <LayoutGrid />}</Icon>
-      </Button>
-      <Tooltip>
-        <Text>
-          {displayMode === 'cards' ? t(labels.switchToTableView) : t(labels.switchToCardView)}
-        </Text>
-      </Tooltip>
-    </TooltipTrigger>
+    <AppTooltip
+      delay={0}
+      trigger={
+        <Button
+          variant="ghost"
+          className="border-0 hover:bg-transparent active:bg-transparent"
+          onClick={handleToggleDisplayMode}
+        >
+          <Icon>{displayMode === 'cards' ? <Table2 /> : <LayoutGrid />}</Icon>
+        </Button>
+      }
+    >
+      <Text>
+        {displayMode === 'cards' ? t(labels.switchToTableView) : t(labels.switchToCardView)}
+      </Text>
+    </AppTooltip>
   );
 
   return (

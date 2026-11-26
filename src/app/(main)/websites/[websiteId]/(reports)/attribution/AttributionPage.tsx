@@ -1,9 +1,10 @@
 'use client';
-import { Column, Grid, ListItem, Select } from '@umami/react-zen';
+import { Column, Grid } from '@umami/react-zen';
 import { useState } from 'react';
 import { WebsiteControls } from '@/app/(main)/websites/[websiteId]/WebsiteControls';
 import { Empty } from '@/components/common/Empty';
 import { useDateRange, useMessages, useTimezone } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { WebsiteValueComboBox } from '@/components/input/WebsiteValueComboBox';
 import { Attribution } from './Attribution';
 
@@ -26,26 +27,26 @@ export function AttributionPage({ websiteId }: { websiteId: string }) {
       <WebsiteControls websiteId={websiteId} />
       <Grid columns={{ base: '1fr', md: '1fr 1fr 1fr' }} gap>
         <Column>
-          <Select
+          <SelectField
             label={t(labels.model)}
             value={model}
-            defaultValue={model}
             onChange={value => setModel(value as string)}
-          >
-            <ListItem id="first-click">{t(labels.firstClick)}</ListItem>
-            <ListItem id="last-click">{t(labels.lastClick)}</ListItem>
-          </Select>
+            options={[
+              { value: 'first-click', label: t(labels.firstClick) },
+              { value: 'last-click', label: t(labels.lastClick) },
+            ]}
+          />
         </Column>
         <Column>
-          <Select
+          <SelectField
             label={t(labels.type)}
             value={type}
-            defaultValue={type}
             onChange={handleTypeChange}
-          >
-            <ListItem id="path">{t(labels.viewedPage)}</ListItem>
-            <ListItem id="event">{t(labels.triggeredEvent)}</ListItem>
-          </Select>
+            options={[
+              { value: 'path', label: t(labels.viewedPage) },
+              { value: 'event', label: t(labels.triggeredEvent) },
+            ]}
+          />
         </Column>
         <Column>
           <WebsiteValueComboBox

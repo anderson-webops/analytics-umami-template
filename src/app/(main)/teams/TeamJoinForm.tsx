@@ -32,8 +32,8 @@ export function TeamJoinForm({ onSave, onClose }: { onSave: () => void; onClose:
         <TextField autoComplete="off" />
       </FormField>
       <FormButtons>
-        <Button onPress={onClose}>{t(labels.cancel)}</Button>
-        <FormSubmitButton variant="primary">{t(labels.join)}</FormSubmitButton>
+        <Button onClick={onClose}>{t(labels.cancel)}</Button>
+        <FormSubmitButton variant="default">{t(labels.join)}</FormSubmitButton>
       </FormButtons>
     </Form>
   );

@@ -4,9 +4,7 @@ import {
   FormButtons,
   FormField,
   FormSubmitButton,
-  ListItem,
   Loading,
-  Select,
   Text,
 } from '@umami/react-zen';
 import {
@@ -16,6 +14,7 @@ import {
   useUserTeamsQuery,
   useWebsite,
 } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { ROLES } from '@/lib/constants';
 
 export function WebsiteTransferForm({
@@ -77,23 +76,17 @@ export function WebsiteTransferForm({
             </Text>
             <FormField name="teamId">
               {!isTeamWebsite && (
-                <Select>
-                  {items.map(({ id, name }) => {
-                    return (
-                      <ListItem key={`${id}`} id={`${id}`}>
-                        {name}
-                      </ListItem>
-                    );
-                  })}
-                </Select>
+                <SelectField
+                  options={items.map(({ id, name }) => ({ value: String(id), label: name }))}
+                />
               )}
             </FormField>
             <FormButtons>
-              <Button onPress={onClose}>{t(labels.cancel)}</Button>
+              <Button onClick={onClose}>{t(labels.cancel)}</Button>
               <FormSubmitButton
-                variant="primary"
-                isLoading={isPending}
-                isDisabled={!isTeamWebsite && !selectedTeamId}
+                variant="default"
+                loading={isPending}
+                disabled={!isTeamWebsite && !selectedTeamId}
               >
                 {t(labels.transfer)}
               </FormSubmitButton>

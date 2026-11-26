@@ -152,11 +152,11 @@ export function BoardCloneForm({
             )}
             <Row justifyContent="flex-end" paddingTop="3" gap="3">
               {onClose && (
-                <Button isDisabled={isPending} onPress={onClose}>
+                <Button disabled={isPending} onClick={onClose}>
                   {t(labels.cancel)}
                 </Button>
               )}
-              <FormSubmitButton isDisabled={isPending}>Clone</FormSubmitButton>
+              <FormSubmitButton disabled={isPending}>Clone</FormSubmitButton>
             </Row>
           </>
         );

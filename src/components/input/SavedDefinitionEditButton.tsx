@@ -1,17 +1,20 @@
 import {
   AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
   Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Icon,
-  Menu,
-  MenuItem,
-  MenuTrigger,
-  Modal,
-  Popover,
-  Row,
   Text,
 } from '@umami/react-zen';
-import { type ReactNode, useState } from 'react';
-import { ControlledDialog } from '@/components/common/ControlledDialog';
+import { type ReactNode, useRef, useState } from 'react';
 import { useMessages } from '@/components/hooks';
 import { useDeleteQuery } from '@/components/hooks/queries/useDeleteQuery';
 import { Edit, MoreHorizontal, Trash } from '@/components/icons';
@@ -42,18 +45,13 @@ export function SavedDefinitionEditButton({
   onDelete?: () => void;
   children: ({ close }: { close: () => void }) => ReactNode;
 }) {
-  const { t, labels, messages } = useMessages();
+  const { t, labels, messages, getErrorMessage } = useMessages();
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
-  const { mutateAsync, touch } = useDeleteQuery(`/websites/${websiteId}/${type}s/${id}`);
-
-  const handleAction = (id: any) => {
-    if (id === 'edit') {
-      setShowEdit(true);
-    } else if (id === 'delete') {
-      setShowDelete(true);
-    }
-  };
+  const submitting = useRef(false);
+  const { mutateAsync, touch, reset, error, isPending } = useDeleteQuery(
+    `/websites/${websiteId}/${type}s/${id}`,
+  );
 
   const handleClose = () => {
     setShowEdit(false);
@@ -61,40 +59,50 @@ export function SavedDefinitionEditButton({
   };
 
   const handleDelete = async () => {
-    await mutateAsync(null, {
-      onSuccess: async () => {
-        touch(`websites:${type}s`);
-        setShowDelete(false);
-        onDelete?.();
-      },
-    });
+    if (!showDelete || submitting.current) return;
+
+    submitting.current = true;
+    try {
+      await mutateAsync(null);
+    } catch {
+      return;
+    } finally {
+      submitting.current = false;
+    }
+
+    touch(`websites:${type}s`);
+    setShowDelete(false);
+    onDelete?.();
   };
 
   return (
     <>
-      <MenuTrigger>
-        <Button variant="quiet">
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" aria-label={t(labels.actions)} />}>
           <Icon>
             <MoreHorizontal />
           </Icon>
-        </Button>
-        <Popover side="bottom">
-          <Menu>
-            <MenuItem id="edit" onAction={handleAction}>
-              <Icon>
-                <Edit />
-              </Icon>
-              <Text>{t(labels.edit)}</Text>
-            </MenuItem>
-            <MenuItem id="delete" onAction={handleAction}>
-              <Icon>
-                <Trash />
-              </Icon>
-              <Text>{t(labels.delete)}</Text>
-            </MenuItem>
-          </Menu>
-        </Popover>
-      </MenuTrigger>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="bottom">
+          <DropdownMenuItem onClick={() => setShowEdit(true)}>
+            <Icon>
+              <Edit />
+            </Icon>
+            <Text>{t(labels.edit)}</Text>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              reset();
+              setShowDelete(true);
+            }}
+          >
+            <Icon>
+              <Trash />
+            </Icon>
+            <Text>{t(labels.delete)}</Text>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <DialogButton
         isOpen={showEdit}
         onOpenChange={open => !open && handleClose()}
@@ -106,18 +114,31 @@ export function SavedDefinitionEditButton({
       >
         {children}
       </DialogButton>
-      <ControlledDialog>
-        <Modal isOpen={showDelete} onOpenChange={open => !open && handleClose()}>
-          <AlertDialog
-            title={t(labels.delete)}
-            onConfirm={handleDelete}
-            onCancel={handleClose}
-            isDanger
-          >
-            <Row gap="1">{t(messages.confirmDelete, { target: name })}</Row>
-          </AlertDialog>
-        </Modal>
-      </ControlledDialog>
+      <AlertDialog
+        open={showDelete}
+        onOpenChange={open => {
+          if (!open && !submitting.current) handleClose();
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogTitle>{t(labels.delete)}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t(messages.confirmDelete, { target: name })}
+          </AlertDialogDescription>
+          {error && <p role="alert">{getErrorMessage(error)}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>{t(labels.cancel)}</AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              variant="destructive"
+              disabled={isPending}
+              onClick={handleDelete}
+            >
+              {t(labels.delete)}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

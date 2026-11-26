@@ -26,35 +26,41 @@ vi.mock('@umami/react-zen', async importOriginal => {
     Column: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     Grid: ({ children }: { children: ReactNode }) => <div>{children}</div>,
     Row: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-    ListItem: ({ id, children }: { id: string | number; children: ReactNode }) => (
-      <option value={id}>{children}</option>
-    ),
-    Select: ({
-      label,
-      value,
-      defaultValue,
-      onChange,
-      children,
-    }: {
-      label: string;
-      value?: string | number;
-      defaultValue?: string | number;
-      onChange?: (value: string) => void;
-      children: ReactNode;
-    }) => (
-      <label>
-        {label}
-        <select
-          aria-label={label}
-          value={value ?? defaultValue ?? ''}
-          onChange={event => onChange?.(event.currentTarget.value)}
-        >
-          {children}
-        </select>
-      </label>
-    ),
   };
 });
+vi.mock('@/components/input/SelectField', () => ({
+  SelectField: ({
+    label,
+    value,
+    onChange,
+    options,
+  }: {
+    label: string;
+    value?: string | number;
+    onChange: (value: string | number) => void;
+    options: Array<{ value: string | number; label: ReactNode }>;
+  }) => (
+    <label>
+      {label}
+      <select
+        aria-label={label}
+        value={value ?? ''}
+        onChange={event => {
+          const selected = options.find(
+            option => String(option.value) === event.currentTarget.value,
+          );
+          if (selected) onChange(selected.value);
+        }}
+      >
+        {options.map(option => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  ),
+}));
 
 vi.mock('@/components/hooks', () => ({
   useDateRange: () => ({

@@ -1,6 +1,7 @@
-import { Button, ListItem, Row, Select } from '@umami/react-zen';
+import { Button, Row } from '@umami/react-zen';
 import { useState } from 'react';
 import { useMessages, useTimezone } from '@/components/hooks';
+import { SearchableSelect } from '@/components/input/SearchableSelect';
 import { getTimezone } from '@/lib/date';
 
 const timezones = Intl.supportedValuesOf('timeZone');
@@ -15,31 +16,19 @@ export function TimezoneSetting() {
 
   const handleReset = () => saveTimezone(getTimezone());
 
-  const handleOpen = isOpen => {
-    if (isOpen) {
-      setSearch('');
-    }
-  };
-
   return (
     <Row gap>
-      <Select
+      <SearchableSelect
+        aria-label={t(labels.timezone)}
         value={timezone}
-        onChange={(value: any) => saveTimezone(value)}
-        allowSearch={true}
+        onChange={saveTimezone}
+        search={search}
         onSearch={setSearch}
-        onOpenChange={handleOpen}
-        maxHeight={480}
+        renderValue={() => timezone}
         buttonProps={{ style: { minWidth: '250px' } }}
-      >
-        {items.map((item: any) => (
-          <ListItem key={item} id={item}>
-            {item}
-          </ListItem>
-        ))}
-        {!items.length && <ListItem></ListItem>}
-      </Select>
-      <Button onPress={handleReset}>{t(labels.reset)}</Button>
+        options={items.map(item => ({ id: item, label: item }))}
+      />
+      <Button onClick={handleReset}>{t(labels.reset)}</Button>
     </Row>
   );
 }

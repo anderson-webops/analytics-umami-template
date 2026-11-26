@@ -3,12 +3,11 @@ import {
   FormButtons,
   FormField,
   FormSubmitButton,
-  ListItem,
   PasswordField,
-  Select,
   TextField,
 } from '@umami/react-zen';
 import { useLoginQuery, useMessages, useUpdateQuery, useUser } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { ROLES } from '@/lib/constants';
 
 export function UserEditForm({ userId, onSave }: { userId: string; onSave?: () => void }) {
@@ -46,21 +45,22 @@ export function UserEditForm({ userId, onSave }: { userId: string; onSave?: () =
 
       {user.id !== login.id && (
         <FormField name="role" label={t(labels.role)} rules={{ required: t(labels.required) }}>
-          <Select defaultValue={user.role} data-test="dropdown-role">
-            <ListItem id={ROLES.viewOnly} data-test="dropdown-item-viewOnly">
-              {t(labels.viewOnly)}
-            </ListItem>
-            <ListItem id={ROLES.user} data-test="dropdown-item-user">
-              {t(labels.user)}
-            </ListItem>
-            <ListItem id={ROLES.admin} data-test="dropdown-item-admin">
-              {t(labels.admin)}
-            </ListItem>
-          </Select>
+          <SelectField
+            data-test="dropdown-role"
+            options={[
+              {
+                value: ROLES.viewOnly,
+                label: t(labels.viewOnly),
+                testId: 'dropdown-item-viewOnly',
+              },
+              { value: ROLES.user, label: t(labels.user), testId: 'dropdown-item-user' },
+              { value: ROLES.admin, label: t(labels.admin), testId: 'dropdown-item-admin' },
+            ]}
+          />
         </FormField>
       )}
       <FormButtons>
-        <FormSubmitButton data-test="button-submit" variant="primary">
+        <FormSubmitButton data-test="button-submit" variant="default">
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>

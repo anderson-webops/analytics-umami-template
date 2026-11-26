@@ -1,6 +1,7 @@
-import { Button, Dialog, DialogTrigger, Icon, Modal, Text, useToast } from '@umami/react-zen';
+import { useToast } from '@umami/react-zen';
 import { useMessages, useModified } from '@/components/hooks';
 import { Plus } from '@/components/icons';
+import { DialogButton } from '@/components/input/DialogButton';
 import { TeamAddForm } from './TeamAddForm';
 
 export function TeamsAddButton({
@@ -21,18 +22,14 @@ export function TeamsAddButton({
   };
 
   return (
-    <DialogTrigger>
-      <Button variant="primary">
-        <Icon>
-          <Plus />
-        </Icon>
-        <Text>{t(labels.createTeam)}</Text>
-      </Button>
-      <Modal>
-        <Dialog title={t(labels.createTeam)} style={{ width: 400 }}>
-          {({ close }) => <TeamAddForm onSave={handleSave} onClose={close} isAdmin={isAdmin} />}
-        </Dialog>
-      </Modal>
-    </DialogTrigger>
+    <DialogButton
+      variant="default"
+      icon={<Plus />}
+      label={t(labels.createTeam)}
+      title={t(labels.createTeam)}
+      width="400px"
+    >
+      {({ close }) => <TeamAddForm onSave={handleSave} onClose={close} isAdmin={isAdmin} />}
+    </DialogButton>
   );
 }

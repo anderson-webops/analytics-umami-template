@@ -4,11 +4,26 @@
 
 /* Preserve the brand accent when Zen applies its light or dark theme tokens. */
 :root,
-[data-theme="light"],
-[data-theme="dark"],
 .dark {
-  --zen-primary: oklch(62.3% 0.214 259.815);
-  --zen-primary-fg: oklch(98.5% 0 0);
+  --primary: oklch(62.3% 0.214 259.815);
+  --primary-foreground: oklch(98.5% 0 0);
+  --zen-primary: var(--primary);
+  --zen-primary-fg: var(--primary-foreground);
+  --zen-fg: var(--foreground);
+  --zen-fg-muted: var(--muted-foreground);
+  --zen-surface: var(--background);
+  --zen-surface-raised: var(--card);
+  --zen-surface-sunken: var(--muted);
+  --zen-surface-inverted: var(--foreground);
+  --zen-border: var(--border);
+  --zen-border-strong: color-mix(in oklab, var(--border), var(--foreground) 20%);
+  --zen-focus-ring: var(--ring);
+  --zen-interactive-bg: var(--secondary);
+  --zen-interactive-bg-hover: var(--accent);
+  --zen-status-error: var(--destructive);
+  --zen-status-error-bg: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  --zen-status-success: var(--success);
+  --zen-status-success-bg: color-mix(in oklab, var(--success) 12%, var(--background));
 }
 
 /* Zen's rem-based typography and spacing assume the browser's default root size. */
@@ -65,11 +80,11 @@ select:is(:-webkit-autofill, :autofill):focus {
   gap: 8px;
 }
 
-[data-theme="dark"] .rr-controller__btns button {
+.dark .rr-controller__btns button {
   color: black;
 }
 
-[data-theme="dark"] .rr-controller__btns .label {
+.dark .rr-controller__btns .label {
   color: black;
 }
 

@@ -68,11 +68,11 @@ export function SimpleShareCreateForm({
           </FormField>
           <Row justifyContent="flex-end" gap="3">
             {onCancel && (
-              <Button isDisabled={isPending} onPress={onCancel}>
+              <Button disabled={isPending} onClick={onCancel}>
                 {t(labels.cancel)}
               </Button>
             )}
-            <FormSubmitButton variant="primary" isDisabled={isPending}>
+            <FormSubmitButton variant="default" disabled={isPending}>
               {t(labels.add)}
             </FormSubmitButton>
           </Row>

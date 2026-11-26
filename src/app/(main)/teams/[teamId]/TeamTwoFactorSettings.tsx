@@ -1,6 +1,7 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { Column, Row, Switch, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Column, Row, Switch, Text } from '@umami/react-zen';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import {
   useMessages,
   useTeamQuery,
@@ -31,9 +32,10 @@ export function TeamTwoFactorSettings({ teamId }: { teamId: string }) {
   const toggle = (
     <Row alignItems="center" gap="3">
       <Switch
-        isSelected={isGlobalRequired || twoFactorRequired}
-        isDisabled={isToggleDisabled}
-        onChange={handleToggle}
+        aria-label={t(labels.twoFactorRequireTeam)}
+        checked={isGlobalRequired || twoFactorRequired}
+        disabled={isToggleDisabled}
+        onCheckedChange={handleToggle}
       />
       <Text>{t(labels.twoFactorRequireTeam)}</Text>
     </Row>
@@ -50,10 +52,7 @@ export function TeamTwoFactorSettings({ teamId }: { teamId: string }) {
       )}
 
       {isGlobalRequired ? (
-        <TooltipTrigger>
-          {toggle}
-          <Tooltip>{t(labels.twoFactorGlobalActiveTooltip)}</Tooltip>
-        </TooltipTrigger>
+        <AppTooltip trigger={toggle}>{t(labels.twoFactorGlobalActiveTooltip)}</AppTooltip>
       ) : (
         toggle
       )}

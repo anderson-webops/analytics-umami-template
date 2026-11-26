@@ -1,16 +1,13 @@
-import { type ComboBoxProps, cn, Label, ListItem, Loading, useDebounce } from '@umami/react-zen';
+import { cn, Label, Loading, useDebounce } from '@umami/react-zen';
 import { useEffect, useMemo, useState } from 'react';
-import { ComboBox } from '@/components/common/ComboBox';
+import { ComboBox, type ComboBoxProps } from '@/components/common/ComboBox';
 import { Empty } from '@/components/common/Empty';
 import { useMessages, useTimezone, useWebsiteValuesQuery } from '@/components/hooks';
 
 const DEFAULT_PLACEHOLDER = 'Select an item';
 
 export interface WebsiteValueComboBoxProps
-  extends Omit<
-    ComboBoxProps,
-    'children' | 'inputValue' | 'items' | 'onChange' | 'onInputValueChange'
-  > {
+  extends Omit<ComboBoxProps, 'inputValue' | 'items' | 'onChange' | 'onInputValueChange'> {
   websiteId: string;
   type: string;
   additionalType?: string;
@@ -89,13 +86,7 @@ export function WebsiteValueComboBox({
             <Empty message={t(messages.noResultsFound)} />
           )
         }
-      >
-        {items.map(item => (
-          <ListItem key={item} id={item}>
-            {item}
-          </ListItem>
-        ))}
-      </ComboBox>
+      />
     </div>
   );
 }

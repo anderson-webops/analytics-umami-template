@@ -1,13 +1,5 @@
-import {
-  Button,
-  Column,
-  Icon,
-  Row,
-  Text,
-  ThemeButton,
-  Tooltip,
-  TooltipTrigger,
-} from '@umami/react-zen';
+import { Button, Column, Icon, Row, Text, ThemeButton } from '@umami/react-zen';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation, useShare } from '@/components/hooks';
@@ -163,7 +155,7 @@ export function ShareNav({
       >
         {!collapsed && <ShareBranding size="md" />}
         {!onItemClick && (
-          <Button variant="quiet" onPress={() => onCollapse?.(!collapsed)}>
+          <Button variant="ghost" onClick={() => onCollapse?.(!collapsed)}>
             <Icon color="muted">
               <PanelLeft />
             </Icon>
@@ -183,25 +175,34 @@ export function ShareNav({
               return (
                 <Link key={id} href={path} role="button" onClick={onItemClick}>
                   {collapsed ? (
-                    <TooltipTrigger delay={0}>
-                      <Row
-                        tabIndex={0}
-                        alignItems="center"
-                        justifyContent="center"
-                        hover={{ backgroundColor: 'surface-sunken' }}
-                        backgroundColor={isSelected ? 'surface-sunken' : undefined}
-                        borderRadius
-                        minHeight="40px"
-                      >
-                        <IconLabel icon={icon} label="" weight={isSelected ? 'bold' : undefined} />
-                      </Row>
-                      <Tooltip placement="right">{label}</Tooltip>
-                    </TooltipTrigger>
+                    <AppTooltip
+                      delay={0}
+                      side="right"
+                      trigger={
+                        <Row
+                          tabIndex={0}
+                          alignItems="center"
+                          justifyContent="center"
+                          hover={{ backgroundColor: 'muted' }}
+                          backgroundColor={isSelected ? 'muted' : undefined}
+                          borderRadius
+                          minHeight="40px"
+                        >
+                          <IconLabel
+                            icon={icon}
+                            label=""
+                            weight={isSelected ? 'bold' : undefined}
+                          />
+                        </Row>
+                      }
+                    >
+                      {label}
+                    </AppTooltip>
                   ) : (
                     <Row
                       alignItems="center"
-                      hover={{ backgroundColor: 'surface-sunken' }}
-                      backgroundColor={isSelected ? 'surface-sunken' : undefined}
+                      hover={{ backgroundColor: 'muted' }}
+                      backgroundColor={isSelected ? 'muted' : undefined}
                       borderRadius
                       minHeight="40px"
                     >

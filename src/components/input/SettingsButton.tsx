@@ -1,14 +1,14 @@
 import {
   Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Icon,
-  Menu,
-  MenuItem,
-  MenuSection,
-  MenuSeparator,
-  MenuTrigger,
-  Popover,
 } from '@umami/react-zen';
-import type { Key } from 'react';
 import { useConfig, useLoginQuery, useMessages, useNavigation } from '@/components/hooks';
 import { useLogout } from '@/components/hooks/useLogout';
 import {
@@ -30,9 +30,7 @@ export function SettingsButton() {
   const { cloudMode } = useConfig();
   const logout = useLogout();
 
-  const handleAction = (id: Key) => {
-    const url = id.toString();
-
+  const handleAction = (url: string) => {
     if (url === '/logout' && !cloudMode) {
       logout();
     } else if (cloudMode) {
@@ -47,60 +45,52 @@ export function SettingsButton() {
   };
 
   return (
-    <MenuTrigger>
-      <Button data-test="button-profile" variant="quiet" autoFocus={false}>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button aria-label={t(labels.settings)} data-test="button-profile" variant="ghost" />
+        }
+      >
         <Icon>
           <UserCircle />
         </Icon>
-      </Button>
-      <Popover side="bottom" align="end">
-        <Menu>
-          <MenuSection title={user.username}>
-            <MenuSeparator />
-            <MenuItem
-              id="/settings"
-              icon={<Settings />}
-              label={t(labels.settings)}
-              onAction={handleAction}
-            />
-            {!cloudMode && user.isAdmin && (
-              <MenuItem
-                id="/admin"
-                icon={<LockKeyhole />}
-                label={t(labels.admin)}
-                onAction={handleAction}
-              />
-            )}
-            {cloudMode && (
-              <>
-                <MenuItem
-                  id="/docs"
-                  icon={<BookText />}
-                  label={t(labels.documentation)}
-                  onAction={handleAction}
-                >
-                  <Icon color="muted">
-                    <ExternalLink />
-                  </Icon>
-                </MenuItem>
-                <MenuItem
-                  id="/settings/support"
-                  icon={<LifeBuoy />}
-                  label={t(labels.support)}
-                  onAction={handleAction}
-                />
-              </>
-            )}
-            <MenuSeparator />
-            <MenuItem
-              id="/logout"
-              icon={<LogOut />}
-              label={t(labels.logout)}
-              onAction={handleAction}
-            />
-          </MenuSection>
-        </Menu>
-      </Popover>
-    </MenuTrigger>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="bottom" align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{user.username}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => handleAction('/settings')}>
+            <Settings />
+            {t(labels.settings)}
+          </DropdownMenuItem>
+          {!cloudMode && user.isAdmin && (
+            <DropdownMenuItem onClick={() => handleAction('/admin')}>
+              <LockKeyhole />
+              {t(labels.admin)}
+            </DropdownMenuItem>
+          )}
+          {cloudMode && (
+            <>
+              <DropdownMenuItem onClick={() => handleAction('/docs')}>
+                <BookText />
+                {t(labels.documentation)}
+                <Icon color="muted">
+                  <ExternalLink />
+                </Icon>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleAction('/settings/support')}>
+                <LifeBuoy />
+                {t(labels.support)}
+              </DropdownMenuItem>
+            </>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => handleAction('/logout')}>
+            <LogOut />
+            {t(labels.logout)}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

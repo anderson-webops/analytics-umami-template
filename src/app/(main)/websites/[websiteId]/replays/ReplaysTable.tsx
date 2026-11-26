@@ -30,7 +30,7 @@ export function ReplaysTable({ websiteId, ...props }: DataTableProps & { website
     <DataTable {...props}>
       <DataColumn id="play" label="" width="80px">
         {(row: any) => (
-          <Button variant="quiet" onClick={() => router.push(updateParams({ replay: row.id }))}>
+          <Button variant="ghost" onClick={() => router.push(updateParams({ replay: row.id }))}>
             <Icon>
               <Play />
             </Icon>

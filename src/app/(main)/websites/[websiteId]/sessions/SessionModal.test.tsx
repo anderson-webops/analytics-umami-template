@@ -26,6 +26,9 @@ vi.mock('@/app/(main)/websites/[websiteId]/sessions/SessionProfile', () => ({
     return (
       <div data-test="session-profile" data-replays={String(props.showReplays)}>
         {props.sessionId}
+        <button type="button" onClick={props.onClose}>
+          Close
+        </button>
       </div>
     );
   },
@@ -53,10 +56,12 @@ test('an enabled share can open its profile while replay controls remain hidden'
   );
 });
 
-test('ordinary site navigation retains replay controls and missing session ids stay closed', () => {
+test('ordinary navigation retains replay controls, closes via the URL, and requires a session id', async () => {
   state.pathname = '/websites/website-1';
   const view = render(<SessionModal websiteId="website-1" />);
   expect(screen.getByTestId('session-profile')).toHaveAttribute('data-replays', 'true');
+  await view.user.click(screen.getByRole('button', { name: 'Close' }));
+  expect(state.replace).toHaveBeenCalledWith('/without-session', { scroll: false });
   view.unmount();
   state.profile.mockClear();
   state.session = undefined;

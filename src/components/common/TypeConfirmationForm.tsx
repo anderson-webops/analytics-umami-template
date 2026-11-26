@@ -8,6 +8,14 @@ import {
 } from '@umami/react-zen';
 import { useMessages } from '@/components/hooks';
 
+const variants = {
+  primary: 'default',
+  outline: 'outline',
+  quiet: 'ghost',
+  danger: 'destructive',
+  zero: 'ghost',
+} as const;
+
 export function TypeConfirmationForm({
   confirmationValue,
   buttonLabel,
@@ -45,8 +53,13 @@ export function TypeConfirmationForm({
         <TextField autoComplete="off" />
       </FormField>
       <FormButtons>
-        <Button onPress={onClose}>{t(labels.cancel)}</Button>
-        <FormSubmitButton isLoading={isLoading} variant={buttonVariant}>
+        <Button type="button" onClick={onClose}>
+          {t(labels.cancel)}
+        </Button>
+        <FormSubmitButton
+          loading={isLoading}
+          variant={buttonVariant ? variants[buttonVariant] : undefined}
+        >
           {buttonLabel || t(labels.ok)}
         </FormSubmitButton>
       </FormButtons>

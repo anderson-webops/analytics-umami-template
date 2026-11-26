@@ -1,8 +1,9 @@
-import { Icon, ListItem, Row, Select, type SelectProps, Text } from '@umami/react-zen';
+import { Icon, Row, Text } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { Empty } from '@/components/common/Empty';
 import { useBoardQuery, useBoardsQuery, useMessages } from '@/components/hooks';
 import { LayoutDashboard } from '@/components/icons';
+import { SearchableSelect, type SearchableSelectTriggerProps } from './SearchableSelect';
 
 export function BoardSelect({
   boardId,
@@ -16,8 +17,8 @@ export function BoardSelect({
   boardId?: string;
   teamId?: string;
   isCollapsed?: boolean;
-} & SelectProps) {
-  const { t, messages } = useMessages();
+} & SearchableSelectTriggerProps) {
+  const { t, labels, messages } = useMessages();
   const { data: board } = useBoardQuery(boardId);
   const [name, setName] = useState<string>(board?.name);
   const [search, setSearch] = useState('');
@@ -27,10 +28,6 @@ export function BoardSelect({
   useEffect(() => {
     setName(board?.name);
   }, [board?.name]);
-
-  const handleOpenChange = () => {
-    setSearch('');
-  };
 
   const handleChange = (id: string) => {
     setName(listItems.find(item => item.id === id)?.name);
@@ -53,15 +50,14 @@ export function BoardSelect({
   };
 
   return (
-    <Select
+    <SearchableSelect
+      aria-label={t(labels.boards)}
       {...props}
-      value={boardId}
+      value={boardId ?? null}
       isLoading={isLoading}
-      allowSearch={true}
-      searchValue={search}
+      search={search}
       onSearch={setSearch}
-      onChange={value => handleChange(value as string)}
-      onOpenChange={handleOpenChange}
+      onChange={handleChange}
       renderValue={renderValue}
       buttonProps={{
         ...buttonProps,
@@ -72,7 +68,6 @@ export function BoardSelect({
           ...buttonProps?.style,
         },
       }}
-      maxHeight={480}
       listProps={{
         ...listProps,
         renderEmptyState:
@@ -82,12 +77,7 @@ export function BoardSelect({
           ...listProps?.style,
         },
       }}
-    >
-      {listItems.map(({ id, name }) => (
-        <ListItem key={id} id={id}>
-          {name}
-        </ListItem>
-      ))}
-    </Select>
+      options={listItems.map(({ id, name }) => ({ id, label: name }))}
+    />
   );
 }

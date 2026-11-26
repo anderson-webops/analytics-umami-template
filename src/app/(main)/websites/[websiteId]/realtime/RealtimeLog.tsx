@@ -286,7 +286,7 @@ function RealtimeTableRow({
           right="-2px"
           bottom="-2px"
           borderRadius="full"
-          backgroundColor="surface"
+          backgroundColor="background"
           role="img"
           title={onlineLabel}
           aria-label={onlineLabel}

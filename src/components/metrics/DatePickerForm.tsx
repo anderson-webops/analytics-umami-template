@@ -84,23 +84,26 @@ export function DatePickerForm({
       <Row justifyContent="center">
         <ToggleGroup
           value={selected}
-          onChange={value => {
+          onValueChange={value => {
             if (value.length) {
               setSelected(value);
             }
           }}
         >
-          <ToggleGroupItem id={FILTER_DAY}>{t(labels.singleDay)}</ToggleGroupItem>
-          <ToggleGroupItem id={FILTER_RANGE}>{t(labels.dateRange)}</ToggleGroupItem>
+          <ToggleGroupItem value={FILTER_DAY}>{t(labels.singleDay)}</ToggleGroupItem>
+          <ToggleGroupItem value={FILTER_RANGE}>{t(labels.dateRange)}</ToggleGroupItem>
         </ToggleGroup>
       </Row>
       <Column>
         {selected.includes(FILTER_DAY) && (
           <Calendar
-            value={date}
-            minValue={minDate}
-            maxValue={maxDate}
-            onChange={setDate}
+            mode="single"
+            selected={date}
+            defaultMonth={date}
+            startMonth={minDate}
+            endMonth={maxDate}
+            disabled={[{ before: minDate }, { after: maxDate }]}
+            onSelect={setDate}
             required
           />
         )}
@@ -108,13 +111,13 @@ export function DatePickerForm({
           <Calendar
             mode="range"
             numberOfMonths={2}
-            // react-zen's CalendarProps type drops range-only props
-            {...{ resetOnSelect: true }}
+            resetOnSelect
             selected={{ from: startDate, to: endDate }}
-            defaultValue={subMonths(min([rangeEndDate, new Date()]), 1)}
+            defaultMonth={subMonths(min([rangeEndDate, new Date()]), 1)}
             showOutsideDays={false}
-            minValue={minDate}
-            maxValue={maxDate}
+            startMonth={minDate}
+            endMonth={maxDate}
+            disabled={[{ before: minDate }, { after: maxDate }]}
             onSelect={selection => {
               const range = selection as { from?: Date; to?: Date } | undefined;
               setStartDate(range?.from);
@@ -126,8 +129,8 @@ export function DatePickerForm({
         )}
       </Column>
       <Row justifyContent="end" gap>
-        <Button onPress={onClose}>{t(labels.cancel)}</Button>
-        <Button variant="primary" onPress={handleSave} isDisabled={disabled}>
+        <Button onClick={onClose}>{t(labels.cancel)}</Button>
+        <Button variant="default" onClick={handleSave} disabled={disabled}>
           {t(labels.apply)}
         </Button>
       </Row>

@@ -159,7 +159,7 @@ const Cell = ({ intensity = 0, children }: { intensity?: number; children: React
       alignItems="center"
       width="100px"
       height="100px"
-      backgroundColor="surface-raised"
+      backgroundColor="card"
       borderRadius
       style={style}
     >

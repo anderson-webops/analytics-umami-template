@@ -1,5 +1,13 @@
 'use client';
-import { Button, Column, Loading, Tab, TabList, TabPanel, Tabs } from '@umami/react-zen';
+import {
+  Button,
+  Column,
+  Loading,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@umami/react-zen';
 import { type Key, useState } from 'react';
 import { SessionModal } from '@/app/(main)/websites/[websiteId]/sessions/SessionModal';
 import { WebsiteControls } from '@/app/(main)/websites/[websiteId]/WebsiteControls';
@@ -44,8 +52,8 @@ export function ReplaysPage({ websiteId }: { websiteId: string }) {
             description="Watch real user sessions to see exactly how visitors interact with your site."
           >
             <Button
-              variant="primary"
-              onPress={() => openNewTab(`${process.env.cloudUrl}/settings/billing`)}
+              variant="default"
+              onClick={() => openNewTab(`${process.env.cloudUrl}/settings/billing`)}
             >
               {t(labels.upgrade)}
             </Button>
@@ -59,17 +67,21 @@ export function ReplaysPage({ websiteId }: { websiteId: string }) {
     <Column gap="3">
       <WebsiteControls websiteId={websiteId} />
       <Panel>
-        <Tabs selectedKey={tab} onSelectionChange={handleSelect}>
-          <TabList>
-            <Tab id="replays">{t(labels.replays)}</Tab>
-            <Tab id="saved">{t(labels.saved)}</Tab>
-          </TabList>
-          <TabPanel id="replays">
+        <Tabs
+          className="w-full gap-6"
+          value={tab}
+          onValueChange={key => key != null && handleSelect(String(key))}
+        >
+          <TabsList variant="line">
+            <TabsTrigger value="replays">{t(labels.replays)}</TabsTrigger>
+            <TabsTrigger value="saved">{t(labels.saved)}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="replays">
             <ReplaysDataTable websiteId={websiteId} />
-          </TabPanel>
-          <TabPanel id="saved">
+          </TabsContent>
+          <TabsContent value="saved">
             <SavedReplaysDataTable websiteId={websiteId} />
-          </TabPanel>
+          </TabsContent>
         </Tabs>
       </Panel>
       <SessionModal websiteId={websiteId} />

@@ -1,4 +1,4 @@
-import { Column, Grid, Icon, ProgressBar, Row, Text } from '@umami/react-zen';
+import { Column, Grid, Icon, Progress, Row, Text } from '@umami/react-zen';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useGoalQuery, useMessages, useNavigation } from '@/components/hooks';
 import { File, User } from '@/components/icons';
@@ -91,7 +91,7 @@ export function Goal({
           </Row>
         </Row>
         <Row alignItems="center" gap="6">
-          <ProgressBar
+          <Progress
             value={data?.num || 0}
             min={0}
             max={data?.total || 1}

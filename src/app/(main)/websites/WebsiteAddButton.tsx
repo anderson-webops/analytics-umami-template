@@ -37,7 +37,7 @@ export function WebsiteAddButton({ teamId, onSave }: { teamId: string; onSave?: 
 
   return (
     <>
-      <Button onPress={() => handleOpenChange(true)} variant="primary">
+      <Button onClick={() => handleOpenChange(true)} variant="default">
         <IconLabel icon={<Plus />} label={t(labels.addWebsite)} />
       </Button>
       <DialogButton
@@ -73,7 +73,7 @@ function TrackingCodeStep({ websiteId, onClose }: { websiteId: string; onClose: 
     <Column gap="4">
       <WebsiteTrackingCode websiteId={websiteId} showHeader={false} />
       <Row justifyContent="flex-end" paddingTop="2">
-        <Button onPress={onClose}>{t(labels.close)}</Button>
+        <Button onClick={onClose}>{t(labels.close)}</Button>
       </Row>
     </Column>
   );

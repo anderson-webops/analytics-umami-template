@@ -52,10 +52,10 @@ export function UpdateNotice({ user, config }) {
         <Alert style={{ width: '100%' }}>
           <AlertTitle>{t(messages.newVersionAvailable, { version: `v${latest}` })}</AlertTitle>
           <Row gap="3" paddingTop="2">
-            <Button variant="primary" onPress={handleViewClick}>
+            <Button variant="default" onClick={handleViewClick}>
               {t(labels.viewDetails)}
             </Button>
-            <Button onPress={handleDismissClick}>{t(labels.dismiss)}</Button>
+            <Button onClick={handleDismissClick}>{t(labels.dismiss)}</Button>
           </Row>
         </Alert>
       </Row>

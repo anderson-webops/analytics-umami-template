@@ -1,4 +1,4 @@
-import { Icon, ListItem, Row, Select, type SelectProps, Text } from '@umami/react-zen';
+import { Icon, Row, Text } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { Empty } from '@/components/common/Empty';
 import {
@@ -8,6 +8,7 @@ import {
   useWebsiteQuery,
 } from '@/components/hooks';
 import { Globe } from '@/components/icons';
+import { SearchableSelect, type SearchableSelectTriggerProps } from './SearchableSelect';
 
 export function WebsiteSelect({
   websiteId,
@@ -23,7 +24,7 @@ export function WebsiteSelect({
   teamId?: string;
   includeTeams?: boolean;
   isCollapsed?: boolean;
-} & SelectProps) {
+} & SearchableSelectTriggerProps) {
   const { t, labels, messages } = useMessages();
   const { data: website } = useWebsiteQuery(websiteId);
   const [name, setName] = useState<string>(website?.name);
@@ -39,17 +40,9 @@ export function WebsiteSelect({
     setName(website?.name);
   }, [website?.name]);
 
-  const handleSearch = (value: string) => {
-    setSearch(value);
-  };
-
-  const handleOpenChange = () => {
-    setSearch('');
-  };
-
   const handleChange = (id: string) => {
     setName(listItems.find(item => item.id === id)?.name);
-    onChange(id);
+    onChange?.(id);
   };
 
   const renderValue = () => {
@@ -72,14 +65,14 @@ export function WebsiteSelect({
   };
 
   return (
-    <Select
+    <SearchableSelect
+      aria-label={t(labels.selectWebsite)}
       {...props}
       value={websiteId ?? null}
       isLoading={isLoading}
-      allowSearch={true}
-      onSearch={handleSearch}
-      onChange={value => handleChange(value as string)}
-      onOpenChange={handleOpenChange}
+      search={search}
+      onSearch={setSearch}
+      onChange={handleChange}
       renderValue={renderValue}
       buttonProps={{
         ...buttonProps,
@@ -95,7 +88,6 @@ export function WebsiteSelect({
           ...buttonProps?.style,
         },
       }}
-      maxHeight={480}
       listProps={{
         ...listProps,
         renderEmptyState:
@@ -105,12 +97,7 @@ export function WebsiteSelect({
           ...listProps?.style,
         },
       }}
-    >
-      {listItems.map(({ id, name }) => (
-        <ListItem key={id} id={id}>
-          {name}
-        </ListItem>
-      ))}
-    </Select>
+      options={listItems.map(({ id, name }) => ({ id, label: name }))}
+    />
   );
 }

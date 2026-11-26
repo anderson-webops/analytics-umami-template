@@ -1,8 +1,9 @@
-import { Icon, ListItem, Row, Select, type SelectProps, Text } from '@umami/react-zen';
+import { Icon, Row, Text } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { Empty } from '@/components/common/Empty';
 import { useLinkQuery, useLinksQuery, useMessages } from '@/components/hooks';
 import { Link } from '@/components/icons';
+import { SearchableSelect, type SearchableSelectTriggerProps } from './SearchableSelect';
 
 export function LinkSelect({
   linkId,
@@ -16,7 +17,7 @@ export function LinkSelect({
   linkId?: string;
   teamId?: string;
   isCollapsed?: boolean;
-} & SelectProps) {
+} & SearchableSelectTriggerProps) {
   const { t, labels, messages } = useMessages();
   const { data: link } = useLinkQuery(linkId);
   const [name, setName] = useState<string>(link?.name);
@@ -27,10 +28,6 @@ export function LinkSelect({
   useEffect(() => {
     setName(link?.name);
   }, [link?.name]);
-
-  const handleOpenChange = () => {
-    setSearch('');
-  };
 
   const handleChange = (id: string) => {
     setName(listItems.find(item => item.id === id)?.name);
@@ -57,15 +54,14 @@ export function LinkSelect({
   };
 
   return (
-    <Select
+    <SearchableSelect
+      aria-label={t(labels.selectLink)}
       {...props}
-      value={linkId}
+      value={linkId ?? null}
       isLoading={isLoading}
-      allowSearch={true}
-      searchValue={search}
+      search={search}
       onSearch={setSearch}
-      onChange={value => handleChange(value as string)}
-      onOpenChange={handleOpenChange}
+      onChange={handleChange}
       renderValue={renderValue}
       buttonProps={{
         ...buttonProps,
@@ -76,7 +72,6 @@ export function LinkSelect({
           ...buttonProps?.style,
         },
       }}
-      maxHeight={480}
       listProps={{
         ...listProps,
         renderEmptyState:
@@ -86,12 +81,7 @@ export function LinkSelect({
           ...listProps?.style,
         },
       }}
-    >
-      {listItems.map(({ id, name }) => (
-        <ListItem key={id} id={id}>
-          {name}
-        </ListItem>
-      ))}
-    </Select>
+      options={listItems.map(({ id, name }) => ({ id, label: name }))}
+    />
   );
 }

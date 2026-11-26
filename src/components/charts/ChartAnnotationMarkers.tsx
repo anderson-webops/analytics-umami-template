@@ -1,6 +1,7 @@
-import { Button, Column, Text, Tooltip, TooltipTrigger, useTheme } from '@umami/react-zen';
+import { Button, Column, Text, useTheme } from '@umami/react-zen';
 import { isSameDay } from 'date-fns';
 import { useMemo } from 'react';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { IconLabel } from '@/components/common/IconLabel';
 import { useLocale, useMessages } from '@/components/hooks';
 import { Maximize } from '@/components/icons';
@@ -57,65 +58,72 @@ export function ChartAnnotationMarkers({
         const visibleAnnotations = annotations.slice(0, MAX_TOOLTIP_ANNOTATIONS);
 
         return (
-          <TooltipTrigger key={first.id} delay={0}>
-            <button
-              type="button"
-              className={styles.marker}
-              style={{
-                left: x,
-                top: y,
-                cursor: isClickable ? 'pointer' : 'default',
-                backgroundColor: colors.chart.views.hoverBorderColor,
-              }}
-              aria-label={annotations.map(({ label }) => label).join(', ')}
-              onClick={isClickable ? () => onClick?.(annotations) : undefined}
-            >
-              {annotations.length > 1 && <span className={styles.count}>{annotations.length}</span>}
-            </button>
-            <Tooltip placement="top" className="bg-transparent p-0">
-              <Column
-                gap="3"
-                padding="1"
-                borderRadius="md"
-                className={styles.note}
+          <AppTooltip
+            key={first.id}
+            delay={0}
+            side="top"
+            className="bg-transparent p-0"
+            trigger={
+              <button
+                type="button"
+                className={styles.marker}
                 style={{
-                  backgroundColor: 'rgba(0,0,0,0.8)',
-                  borderRadius: '5.25px',
-                  color: 'white',
-                  gap: '8px',
-                  padding: '12px',
+                  left: x,
+                  top: y,
+                  cursor: isClickable ? 'pointer' : 'default',
+                  backgroundColor: colors.chart.views.hoverBorderColor,
                 }}
+                aria-label={annotations.map(({ label }) => label).join(', ')}
+                onClick={isClickable ? () => onClick?.(annotations) : undefined}
               >
-                {visibleAnnotations.map(annotation => (
-                  <Column key={annotation.id} gap="1">
-                    <Text
-                      size="sm"
-                      weight="bold"
-                      style={{ fontSize: '12.25px', lineHeight: '17.5px' }}
-                    >
-                      {formatAnnotationDate(annotation, locale)}
-                    </Text>
-                    <Text
-                      size="sm"
-                      className={annotations.length === 1 ? styles.noteFull : styles.noteText}
-                      style={{ fontSize: '12.25px', lineHeight: '17.5px' }}
-                    >
-                      {annotation.label}
-                    </Text>
-                  </Column>
-                ))}
-                {onMoreClick && (
-                  <Button
-                    variant="quiet"
-                    className={styles.moreButton}
-                    onPress={() => onMoreClick(annotations)}
-                  >
-                    <IconLabel icon={<Maximize />}>{t(labels.view)}</IconLabel>
-                  </Button>
+                {annotations.length > 1 && (
+                  <span className={styles.count}>{annotations.length}</span>
                 )}
-              </Column>
-            </Tooltip>
-          </TooltipTrigger>
+              </button>
+            }
+          >
+            <Column
+              gap="3"
+              padding="1"
+              borderRadius="md"
+              className={styles.note}
+              style={{
+                backgroundColor: 'rgba(0,0,0,0.8)',
+                borderRadius: '5.25px',
+                color: 'white',
+                gap: '8px',
+                padding: '12px',
+              }}
+            >
+              {visibleAnnotations.map(annotation => (
+                <Column key={annotation.id} gap="1">
+                  <Text
+                    size="sm"
+                    weight="bold"
+                    style={{ fontSize: '12.25px', lineHeight: '17.5px' }}
+                  >
+                    {formatAnnotationDate(annotation, locale)}
+                  </Text>
+                  <Text
+                    size="sm"
+                    className={annotations.length === 1 ? styles.noteFull : styles.noteText}
+                    style={{ fontSize: '12.25px', lineHeight: '17.5px' }}
+                  >
+                    {annotation.label}
+                  </Text>
+                </Column>
+              ))}
+              {onMoreClick && (
+                <Button
+                  variant="ghost"
+                  className={styles.moreButton}
+                  onClick={() => onMoreClick(annotations)}
+                >
+                  <IconLabel icon={<Maximize />}>{t(labels.view)}</IconLabel>
+                </Button>
+              )}
+            </Column>
+          </AppTooltip>
         );
       })}
     </>

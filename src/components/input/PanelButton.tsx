@@ -1,14 +1,20 @@
-import { Button, type ButtonProps, Icon } from '@umami/react-zen';
+import { Button, Icon } from '@umami/react-zen';
+import type { ComponentProps } from 'react';
 import { useGlobalState } from '@/components/hooks';
 import { PanelLeft } from '@/components/icons';
 
-export function PanelButton(props: ButtonProps) {
-  const [isCollapsed, setIsCollapsed] = useGlobalState('sidenav-collapsed');
+export function PanelButton({ onClick, ...props }: ComponentProps<typeof Button>) {
+  const [isCollapsed, setIsCollapsed] = useGlobalState('sidenav-collapsed', false);
   return (
     <Button
-      onPress={() => setIsCollapsed(!isCollapsed)}
-      variant="zero"
+      variant="ghost"
       {...props}
+      onClick={event => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          setIsCollapsed(!isCollapsed);
+        }
+      }}
       style={{ padding: 0 }}
     >
       <Icon strokeColor="muted">

@@ -1,10 +1,11 @@
 'use client';
-import { Column, Grid, ListItem, Row, Select } from '@umami/react-zen';
+import { Column, Grid, Row } from '@umami/react-zen';
 import { useState } from 'react';
 import { WebsiteControls } from '@/app/(main)/websites/[websiteId]/WebsiteControls';
 import { Panel } from '@/components/common/Panel';
 import { useDateRange, useMessages, useTimezone } from '@/components/hooks';
 import { FilterButtons } from '@/components/input/FilterButtons';
+import { SelectField } from '@/components/input/SelectField';
 import { WebsiteValueComboBox } from '@/components/input/WebsiteValueComboBox';
 import { TrafficProvenanceNotice } from '@/components/metrics/TrafficProvenanceNotice';
 import { Journey } from './Journey';
@@ -44,18 +45,12 @@ export function JourneysPage({ websiteId }: { websiteId: string }) {
     <Column gap>
       <WebsiteControls websiteId={websiteId} />
       <Grid columns="repeat(3, 1fr)" gap>
-        <Select
+        <SelectField
           label={t(labels.steps)}
           value={steps}
-          defaultValue={steps}
           onChange={value => setSteps(Number(value))}
-        >
-          {JOURNEY_STEPS.map(step => (
-            <ListItem key={step} id={step}>
-              {step}
-            </ListItem>
-          ))}
-        </Select>
+          options={JOURNEY_STEPS.map(step => ({ value: step, label: step }))}
+        />
         <Column>
           <WebsiteValueComboBox
             label={t(labels.startStep)}

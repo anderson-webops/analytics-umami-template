@@ -1,15 +1,6 @@
-import {
-  Button,
-  Column,
-  type ColumnProps,
-  Heading,
-  Icon,
-  Row,
-  Text,
-  Tooltip,
-  TooltipTrigger,
-} from '@umami/react-zen';
+import { Button, Column, type ColumnProps, Heading, Icon, Row, Text } from '@umami/react-zen';
 import { type ReactNode, useState } from 'react';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { useMessages } from '@/components/hooks';
 import { Maximize, X } from '@/components/icons';
 
@@ -54,7 +45,7 @@ export function Panel({
       paddingX={{ base: '3', md: '6' }}
       border
       borderRadius
-      backgroundColor="surface"
+      backgroundColor="background"
       position="relative"
       gap
       {...props}
@@ -67,20 +58,24 @@ export function Panel({
           {toolbar}
           {allowFullscreen &&
             (isFullscreen ? (
-              <Button size="sm" variant="quiet" onPress={handleFullscreen}>
+              <Button size="sm" variant="ghost" onClick={handleFullscreen}>
                 <Icon>
                   <X />
                 </Icon>
               </Button>
             ) : (
-              <TooltipTrigger delay={0}>
-                <Button size="sm" variant="quiet" onPress={handleFullscreen}>
-                  <Icon>
-                    <Maximize />
-                  </Icon>
-                </Button>
-                <Tooltip>{t(labels.maximize)}</Tooltip>
-              </TooltipTrigger>
+              <AppTooltip
+                delay={0}
+                trigger={
+                  <Button size="sm" variant="ghost" onClick={handleFullscreen}>
+                    <Icon>
+                      <Maximize />
+                    </Icon>
+                  </Button>
+                }
+              >
+                {t(labels.maximize)}
+              </AppTooltip>
             ))}
         </Row>
       )}

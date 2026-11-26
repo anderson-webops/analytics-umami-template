@@ -1,9 +1,10 @@
-import { Button, Column, ListItem, Row, Select, Text, TextField } from '@umami/react-zen';
+import { Button, Column, Row, Text, TextField } from '@umami/react-zen';
 import { useEffect, useMemo, useState } from 'react';
 import { useApi, useMessages } from '@/components/hooks';
 import { useModified } from '@/components/hooks/useModified';
 import { LinkSelect } from '@/components/input/LinkSelect';
 import { PixelSelect } from '@/components/input/PixelSelect';
+import { SelectField } from '@/components/input/SelectField';
 import { WebsiteSelect } from '@/components/input/WebsiteSelect';
 import {
   BOARD_ENTITY_TYPES,
@@ -305,14 +306,15 @@ export function BoardComponentSelect({
                 <Text size="sm" color="muted">
                   {t(labels.type)}
                 </Text>
-                <Select
+                <SelectField
                   value={selectedEntityType}
                   onChange={value => handleEntityTypeChange(value as string)}
-                >
-                  <ListItem id={BOARD_ENTITY_TYPES.website}>{t(labels.website)}</ListItem>
-                  <ListItem id={BOARD_ENTITY_TYPES.pixel}>{t(labels.pixel)}</ListItem>
-                  <ListItem id={BOARD_ENTITY_TYPES.link}>{t(labels.link)}</ListItem>
-                </Select>
+                  options={[
+                    { value: BOARD_ENTITY_TYPES.website, label: t(labels.website) },
+                    { value: BOARD_ENTITY_TYPES.pixel, label: t(labels.pixel) },
+                    { value: BOARD_ENTITY_TYPES.link, label: t(labels.link) },
+                  ]}
+                />
               </Column>
               <Column gap="2">
                 <Text size="sm" color="muted">
@@ -352,14 +354,14 @@ export function BoardComponentSelect({
             <Text size="sm" color="muted">
               {t(labels.title)}
             </Text>
-            <TextField value={title} onChange={setTitle} autoComplete="off" />
+            <TextField value={title} onValueChange={setTitle} autoComplete="off" />
           </Column>
 
           <Column gap="2">
             <Text size="sm" color="muted">
               {t(labels.description)}
             </Text>
-            <TextField value={description} onChange={setDescription} autoComplete="off" />
+            <TextField value={description} onValueChange={setDescription} autoComplete="off" />
           </Column>
 
           {selectedDef?.configFields && selectedDef.configFields.length > 0 && (
@@ -371,26 +373,20 @@ export function BoardComponentSelect({
                   </Text>
 
                   {field.type === 'select' && (
-                    <Select
+                    <SelectField
                       value={String(configValues[field.name] ?? field.defaultValue ?? '')}
                       onChange={value => handleConfigChange(field.name, value as string)}
-                      maxHeight={300}
-                      popoverProps={{ style: { width: 220 } }}
-                    >
-                      {(field.optionsByEntityType?.[activeEntityType] ?? field.options)?.map(
-                        option => (
-                          <ListItem key={option.value} id={option.value}>
-                            {option.label}
-                          </ListItem>
-                        ),
-                      )}
-                    </Select>
+                      popupProps={{
+                        style: { width: 220, maxHeight: 'min(300px, var(--available-height))' },
+                      }}
+                      options={field.optionsByEntityType?.[activeEntityType] ?? field.options ?? []}
+                    />
                   )}
 
                   {field.type === 'text' && (
                     <TextField
                       value={String(configValues[field.name] ?? field.defaultValue ?? '')}
-                      onChange={(value: string) => handleConfigChange(field.name, value)}
+                      onValueChange={(value: string) => handleConfigChange(field.name, value)}
                     />
                   )}
 
@@ -398,7 +394,7 @@ export function BoardComponentSelect({
                     <TextField
                       type="number"
                       value={String(configValues[field.name] ?? field.defaultValue ?? '')}
-                      onChange={(value: string) => handleConfigChange(field.name, value)}
+                      onValueChange={(value: string) => handleConfigChange(field.name, value)}
                     />
                   )}
 
@@ -406,25 +402,26 @@ export function BoardComponentSelect({
                     <TextField
                       asTextArea
                       value={String(configValues[field.name] ?? field.defaultValue ?? '')}
-                      onChange={(value: string) => handleConfigChange(field.name, value)}
+                      onValueChange={(value: string) => handleConfigChange(field.name, value)}
                       style={{ minHeight: 200 }}
                     />
                   )}
 
                   {field.type === 'report' && (
                     <>
-                      <Select
+                      <SelectField
                         value={String(configValues[field.name] ?? field.defaultValue ?? '')}
                         onChange={value => handleConfigChange(field.name, value as string)}
-                        maxHeight={300}
-                        popoverProps={{ style: { width: 220 } }}
-                      >
-                        {(reportOptionsByType[field.reportType ?? ''] ?? []).map(option => (
-                          <ListItem key={option.id} id={option.id}>
-                            {option.name}
-                          </ListItem>
-                        ))}
-                      </Select>
+                        popupProps={{
+                          style: { width: 220, maxHeight: 'min(300px, var(--available-height))' },
+                        }}
+                        options={(reportOptionsByType[field.reportType ?? ''] ?? []).map(
+                          option => ({
+                            value: option.id,
+                            label: option.name,
+                          }),
+                        )}
+                      />
                       {isLoadingReportOptions && (
                         <Text size="xs" color="muted">
                           Loading options...
@@ -467,10 +464,8 @@ export function BoardComponentSelect({
                           paddingX="3"
                           paddingY="2"
                           borderRadius
-                          backgroundColor={
-                            selectedDef?.type === def.type ? 'surface-sunken' : undefined
-                          }
-                          hover={{ backgroundColor: 'surface-sunken' }}
+                          backgroundColor={selectedDef?.type === def.type ? 'muted' : undefined}
+                          hover={{ backgroundColor: 'muted' }}
                           style={{ cursor: 'pointer' }}
                           onClick={() => handleSelectComponent(def)}
                         >
@@ -526,10 +521,10 @@ export function BoardComponentSelect({
       </Row>
 
       <Row justifyContent="flex-end" gap="2" paddingTop="4">
-        <Button variant="quiet" onPress={onClose}>
+        <Button variant="ghost" onClick={onClose}>
           {t(labels.cancel)}
         </Button>
-        <Button variant="primary" onPress={handleAdd} isDisabled={!canSave}>
+        <Button variant="default" onClick={handleAdd} disabled={!canSave}>
           {t(labels.save)}
         </Button>
       </Row>

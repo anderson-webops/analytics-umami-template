@@ -1,15 +1,6 @@
-import {
-  Box,
-  Button,
-  Column,
-  Dialog,
-  Icon,
-  Modal,
-  Row,
-  Tooltip,
-  TooltipTrigger,
-} from '@umami/react-zen';
+import { Box, Button, Column, Icon, Row } from '@umami/react-zen';
 import { useMemo, useState } from 'react';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import { Empty } from '@/components/common/Empty';
 import { Panel } from '@/components/common/Panel';
@@ -102,23 +93,31 @@ export function BoardEditColumn({
             gap="1"
             padding={hasComponent ? '2' : undefined}
             borderRadius={hasComponent || undefined}
-            backgroundColor={hasComponent ? 'surface-sunken' : undefined}
+            backgroundColor={hasComponent ? 'muted' : undefined}
           >
-            <TooltipTrigger delay={0}>
-              <Button variant="outline" onPress={() => setShowSelect(true)}>
-                <Icon size="sm">{hasComponent ? <Pencil /> : <Plus />}</Icon>
-              </Button>
-              <Tooltip>{t(hasComponent ? labels.edit : labels.selectComponent)}</Tooltip>
-            </TooltipTrigger>
-            {canRemoveAction && (
-              <TooltipTrigger delay={0}>
-                <Button variant="outline" onPress={handleRemove}>
-                  <Icon size="sm">
-                    <X />
-                  </Icon>
+            <AppTooltip
+              delay={0}
+              trigger={
+                <Button variant="outline" onClick={() => setShowSelect(true)}>
+                  <Icon size="sm">{hasComponent ? <Pencil /> : <Plus />}</Icon>
                 </Button>
-                <Tooltip>{t(labels.remove)}</Tooltip>
-              </TooltipTrigger>
+              }
+            >
+              {t(hasComponent ? labels.edit : labels.selectComponent)}
+            </AppTooltip>
+            {canRemoveAction && (
+              <AppTooltip
+                delay={0}
+                trigger={
+                  <Button variant="outline" onClick={handleRemove}>
+                    <Icon size="sm">
+                      <X />
+                    </Icon>
+                  </Button>
+                }
+              >
+                {t(labels.remove)}
+              </AppTooltip>
             )}
           </Row>
         </Box>
@@ -133,30 +132,21 @@ export function BoardEditColumn({
       {!isLoading && component && entityId && isUnavailable && (
         <Empty message="Selected item is no longer available." />
       )}
-      <ControlledDialog>
-        <Modal isOpen={showSelect} onOpenChange={setShowSelect}>
-          <Dialog
-            title={t(labels.selectComponent)}
-            style={{
-              width: '1200px',
-              maxWidth: 'calc(100vw - 40px)',
-              maxHeight: 'calc(100dvh - 40px)',
-              padding: '32px',
-            }}
-          >
-            {() => (
-              <BoardComponentSelect
-                teamId={teamId}
-                boardType={boardType}
-                boardEntityType={boardEntityType}
-                boardEntityId={boardEntityId}
-                initialConfig={component}
-                onSelect={handleSelect}
-                onClose={() => setShowSelect(false)}
-              />
-            )}
-          </Dialog>
-        </Modal>
+      <ControlledDialog
+        open={showSelect}
+        onOpenChange={setShowSelect}
+        title={t(labels.selectComponent)}
+        style={{ width: '1200px', maxWidth: 'calc(100vw - 40px)', padding: '32px' }}
+      >
+        <BoardComponentSelect
+          teamId={teamId}
+          boardType={boardType}
+          boardEntityType={boardEntityType}
+          boardEntityId={boardEntityId}
+          initialConfig={component}
+          onSelect={handleSelect}
+          onClose={() => setShowSelect(false)}
+        />
       </ControlledDialog>
     </Panel>
   );

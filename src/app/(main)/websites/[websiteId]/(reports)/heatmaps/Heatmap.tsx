@@ -1,18 +1,5 @@
 'use client';
-import {
-  Button,
-  Column,
-  Dialog,
-  Grid,
-  Heading,
-  Icon,
-  ListItem,
-  Loading,
-  Modal,
-  Row,
-  Select,
-  Text,
-} from '@umami/react-zen';
+import { Button, Column, Grid, Heading, Icon, Loading, Row, Text } from '@umami/react-zen';
 import { Laptop, Monitor, Smartphone, Tablet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
@@ -20,6 +7,7 @@ import { IconLabel } from '@/components/common/IconLabel';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useHeatmapQuery, useMobile } from '@/components/hooks';
 import { ListCheck } from '@/components/icons';
+import { SelectField } from '@/components/input/SelectField';
 import { formatLongNumber } from '@/lib/format';
 import {
   boundHeatmapRenderHeight,
@@ -147,7 +135,7 @@ export function Heatmap({ websiteId, urlPath, onUrlPathChange, mode, search }: H
               <Text color="muted" className={styles.mobileSectionLabel}>
                 Selected page
               </Text>
-              <Button variant="outline" onPress={() => setIsPagePickerOpen(true)}>
+              <Button variant="outline" onClick={() => setIsPagePickerOpen(true)}>
                 <IconLabel icon={<ListCheck />} label="Pages" />
               </Button>
             </Row>
@@ -177,38 +165,24 @@ export function Heatmap({ websiteId, urlPath, onUrlPathChange, mode, search }: H
             <EmptyState />
           )}
 
-          <ControlledDialog>
-            <Modal
-              isOpen={isPagePickerOpen}
-              onOpenChange={isOpen => setIsPagePickerOpen(isOpen)}
-              placement="fullscreen"
-            >
-              <Dialog
-                title="Pages"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  maxHeight: '100%',
-                  overflowY: 'auto',
-                  padding: '24px',
-                }}
-              >
-                {({ close }) => (
-                  <PageList
-                    pages={filteredPages}
-                    selected={urlPath}
-                    onSelect={nextUrlPath => {
-                      onUrlPathChange(nextUrlPath);
-                      setIsPagePickerOpen(false);
-                      close();
-                    }}
-                    mode={mode}
-                    hasSearch={Boolean(search)}
-                    showHeading={false}
-                  />
-                )}
-              </Dialog>
-            </Modal>
+          <ControlledDialog
+            open={isPagePickerOpen}
+            onOpenChange={setIsPagePickerOpen}
+            title="Pages"
+            fullscreen
+            style={{ padding: '24px' }}
+          >
+            <PageList
+              pages={filteredPages}
+              selected={urlPath}
+              onSelect={nextUrlPath => {
+                onUrlPathChange(nextUrlPath);
+                setIsPagePickerOpen(false);
+              }}
+              mode={mode}
+              hasSearch={Boolean(search)}
+              showHeading={false}
+            />
           </ControlledDialog>
         </Column>
       ) : (
@@ -559,29 +533,20 @@ function ScreenWidthSelect({
       <Text color="muted" className={styles.screenWidthLabel}>
         Screen width:
       </Text>
-      <Select
+      <SelectField
         aria-label="Screen width"
         value={value}
-        onChange={nextValue => onChange(Number(nextValue))}
-        maxHeight={420}
+        onChange={onChange}
         renderValue={() => <ScreenWidthValue width={value} />}
-        buttonProps={{
-          style: {
-            minHeight: 36,
-            minWidth: 132,
-          },
-        }}
-        listProps={{
-          style: {
-            width: 176,
-          },
-        }}
-      >
-        {SCREEN_WIDTH_BUCKETS.map(width => {
+        style={{ minHeight: 36, minWidth: 132 }}
+        popupProps={{ style: { width: 176, maxHeight: 'min(420px, var(--available-height))' } }}
+        options={SCREEN_WIDTH_BUCKETS.map(width => {
           const bucket = bucketsByWidth.get(width);
 
-          return (
-            <ListItem key={width} id={width} isDisabled={!bucket}>
+          return {
+            value: width,
+            disabled: !bucket,
+            label: (
               <Row alignItems="center" justifyContent="space-between" gap="2">
                 <ScreenWidthValue width={width} />
                 {bucket && (
@@ -590,10 +555,10 @@ function ScreenWidthSelect({
                   </Text>
                 )}
               </Row>
-            </ListItem>
-          );
+            ),
+          };
         })}
-      </Select>
+      />
     </Row>
   );
 }

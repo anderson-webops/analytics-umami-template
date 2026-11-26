@@ -4,16 +4,15 @@ import {
   Form,
   FormField,
   FormSubmitButton,
-  ListItem,
   Loading,
   Row,
-  Select,
   Text,
   TextField,
 } from '@umami/react-zen';
 import { useBoardQuery, useMessages, useNavigation, useUpdateQuery } from '@/components/hooks';
 import { LinkSelect } from '@/components/input/LinkSelect';
 import { PixelSelect } from '@/components/input/PixelSelect';
+import { SelectField } from '@/components/input/SelectField';
 import { WebsiteSelect } from '@/components/input/WebsiteSelect';
 import {
   BOARD_TYPES,
@@ -138,12 +137,16 @@ export function BoardEditForm({
                 {boardId ? (
                   <Text>{boardTypeLabel}</Text>
                 ) : (
-                  <Select value={type} onChange={handleTypeChange}>
-                    <ListItem id={BOARD_TYPES.mixed}>{t(labels.open)}</ListItem>
-                    <ListItem id={BOARD_TYPES.website}>{t(labels.website)}</ListItem>
-                    <ListItem id={BOARD_TYPES.pixel}>{t(labels.pixel)}</ListItem>
-                    <ListItem id={BOARD_TYPES.link}>{t(labels.link)}</ListItem>
-                  </Select>
+                  <SelectField
+                    value={type}
+                    onChange={handleTypeChange}
+                    options={[
+                      { value: BOARD_TYPES.mixed, label: t(labels.open) },
+                      { value: BOARD_TYPES.website, label: t(labels.website) },
+                      { value: BOARD_TYPES.pixel, label: t(labels.pixel) },
+                      { value: BOARD_TYPES.link, label: t(labels.link) },
+                    ]}
+                  />
                 )}
               </Box>
             </FormField>
@@ -180,11 +183,11 @@ export function BoardEditForm({
             )}
             <Row justifyContent="flex-end" paddingTop="3" gap="3">
               {onClose && (
-                <Button isDisabled={isPending} onPress={onClose}>
+                <Button disabled={isPending} onClick={onClose}>
                   {t(labels.cancel)}
                 </Button>
               )}
-              <FormSubmitButton isDisabled={isPending}>{t(labels.save)}</FormSubmitButton>
+              <FormSubmitButton disabled={isPending}>{t(labels.save)}</FormSubmitButton>
             </Row>
           </>
         );

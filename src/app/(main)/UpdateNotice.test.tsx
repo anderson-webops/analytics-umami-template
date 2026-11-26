@@ -11,8 +11,8 @@ vi.mock('@umami/react-zen', () => ({
   AlertTitle: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Column: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Row: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  Button: ({ children, onPress }: { children: ReactNode; onPress: () => void }) => (
-    <button type="button" onClick={onPress}>
+  Button: ({ children, onClick }: { children: ReactNode; onClick: () => void }) => (
+    <button type="button" onClick={onClick}>
       {children}
     </button>
   ),

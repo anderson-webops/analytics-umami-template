@@ -12,6 +12,8 @@ export interface ConfirmationFormProps {
   onClose?: () => void;
 }
 
+const variants = { primary: 'default', quiet: 'ghost', danger: 'destructive' } as const;
+
 export function ConfirmationForm({
   message,
   buttonLabel,
@@ -27,12 +29,13 @@ export function ConfirmationForm({
     <Form onSubmit={onConfirm} error={getErrorMessage(error)}>
       {message && <Box marginY="4">{message}</Box>}
       <FormButtons>
-        <Button onPress={onClose}>{t(labels.cancel)}</Button>
+        <Button type="button" onClick={onClose}>
+          {t(labels.cancel)}
+        </Button>
         <FormSubmitButton
           data-test="button-confirm"
-          isLoading={isLoading}
-          variant={buttonVariant}
-          isDisabled={false}
+          loading={isLoading}
+          variant={buttonVariant ? variants[buttonVariant] : undefined}
         >
           {buttonLabel || t(labels.ok)}
         </FormSubmitButton>

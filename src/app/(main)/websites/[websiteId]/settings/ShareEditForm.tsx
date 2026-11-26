@@ -1,6 +1,5 @@
 import {
   Button,
-  Checkbox,
   Column,
   Form,
   FormField,
@@ -10,12 +9,13 @@ import {
   ListSeparator,
   Loading,
   Row,
-  Switch,
   Text,
   TextField,
 } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { useApi, useConfig, useMessages, useModified } from '@/components/hooks';
+import { LabeledCheckbox } from '@/components/input/LabeledCheckbox';
+import { LabeledSwitch } from '@/components/input/LabeledSwitch';
 import { ThemeModeSelector } from '@/components/input/ThemeModeSelector';
 import { SHARE_NAV_ITEMS } from './constants';
 
@@ -130,7 +130,7 @@ export function ShareEditForm({
             {url && (
               <Column gap="1">
                 <Label>{t(labels.shareUrl)}</Label>
-                <TextField value={url} isReadOnly allowCopy />
+                <TextField value={url} readOnly allowCopy />
               </Column>
             )}
             <FormField label={t(labels.name)} name="name" rules={{ required: t(labels.required) }}>
@@ -138,12 +138,18 @@ export function ShareEditForm({
             </FormField>
             <Grid columns={{ base: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }} gap="3">
               <FormField label={t(labels.filters)} name="allowFilter">
-                <Switch
-                  isSelected={watch('allowFilter')}
-                  onChange={value => setValue('allowFilter', value, { shouldDirty: true })}
-                >
-                  {t(labels.filtersEnabled)}
-                </Switch>
+                {({ field, controlProps }) => (
+                  <LabeledSwitch
+                    {...controlProps}
+                    checked={!!field.value}
+                    disabled={field.disabled}
+                    onCheckedChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
+                  >
+                    {t(labels.filtersEnabled)}
+                  </LabeledSwitch>
+                )}
               </FormField>
               <FormField label={t(labels.theme)} name="theme">
                 <ThemeModeSelector
@@ -161,7 +167,18 @@ export function ShareEditForm({
                   <Column gap="1">
                     {section.items.map(item => (
                       <FormField key={item.id} name={item.id}>
-                        <Checkbox>{t((labels as any)[item.label])}</Checkbox>
+                        {({ field, controlProps }) => (
+                          <LabeledCheckbox
+                            {...controlProps}
+                            checked={!!field.value}
+                            disabled={field.disabled}
+                            onCheckedChange={field.onChange}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                          >
+                            {t((labels as any)[item.label])}
+                          </LabeledCheckbox>
+                        )}
                       </FormField>
                     ))}
                   </Column>
@@ -170,13 +187,13 @@ export function ShareEditForm({
             </Grid>
             <Row justifyContent="flex-end" paddingTop="3" gap="3">
               {onClose && (
-                <Button isDisabled={isPending} onPress={onClose}>
+                <Button disabled={isPending} onClick={onClose}>
                   {t(labels.cancel)}
                 </Button>
               )}
               <FormSubmitButton
-                variant="primary"
-                isDisabled={isPending || !hasSelection || !values.name}
+                variant="default"
+                disabled={isPending || !hasSelection || !values.name}
               >
                 {t(labels.save)}
               </FormSubmitButton>

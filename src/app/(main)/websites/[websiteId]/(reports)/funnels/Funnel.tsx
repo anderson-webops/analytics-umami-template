@@ -1,4 +1,4 @@
-import { Box, Column, Grid, Icon, ProgressBar, Row, Text } from '@umami/react-zen';
+import { Box, Column, Grid, Icon, Progress, Row, Text } from '@umami/react-zen';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useFunnelQuery, useMessages, useNavigation, useOperatorLabels } from '@/components/hooks';
 import { File, User } from '@/components/icons';
@@ -70,7 +70,7 @@ export function Funnel({ id, name, type, parameters, websiteId, allowEdit = true
                 <Column alignItems="center" position="relative">
                   <Row
                     borderRadius="full"
-                    backgroundColor="surface-sunken"
+                    backgroundColor="muted"
                     width="40px"
                     height="40px"
                     justifyContent="center"
@@ -84,7 +84,7 @@ export function Funnel({ id, name, type, parameters, websiteId, allowEdit = true
                   {index > 0 && (
                     <Box
                       position="absolute"
-                      backgroundColor="surface-sunken"
+                      backgroundColor="muted"
                       width="2px"
                       height="120px"
                       top="-100%"
@@ -129,7 +129,7 @@ export function Funnel({ id, name, type, parameters, websiteId, allowEdit = true
                     </Row>
                   </Row>
                   <Row alignItems="center" gap="6">
-                    <ProgressBar
+                    <Progress
                       value={visitors || 0}
                       min={0}
                       max={previous || 1}

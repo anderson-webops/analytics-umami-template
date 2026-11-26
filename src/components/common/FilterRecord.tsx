@@ -1,19 +1,10 @@
-import {
-  Button,
-  Column,
-  Grid,
-  Icon,
-  Label,
-  ListItem,
-  Loading,
-  Select,
-  TextField,
-} from '@umami/react-zen';
+import { Button, Column, Grid, Icon, Label, Loading, TextField } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { Empty } from '@/components/common/Empty';
 import { MultiSelect, MultiSelectItem } from '@/components/common/MultiSelect';
 import { useFilters, useFormat, useWebsiteValuesQuery } from '@/components/hooks';
 import { X } from '@/components/icons';
+import { SelectField } from '@/components/input/SelectField';
 import { isSearchOperator } from '@/lib/params';
 
 export interface FilterRecordProps {
@@ -88,20 +79,18 @@ export function FilterRecord({
       <Label>{fields.find(f => f.name === name)?.label}</Label>
       <Grid columns="1fr auto" gap>
         <Grid columns={{ base: '1fr', md: '200px 1fr' }} gap>
-          <Select value={operator} onChange={handleSelectOperator}>
-            {operators
+          <SelectField
+            value={operator}
+            onChange={handleSelectOperator}
+            options={operators
               .filter(({ type }) => type === 'string')
-              .map(({ name, label }: any) => (
-                <ListItem key={name} id={name}>
-                  {label}
-                </ListItem>
-              ))}
-          </Select>
+              .map(({ name, label }) => ({ value: name, label }))}
+          />
           {isSearch && (
             <TextField
               value={selected[0] || ''}
               defaultValue={selected[0] || ''}
-              onChange={handleSelectValue}
+              onValueChange={handleSelectValue}
             />
           )}
           {!isSearch && (
@@ -125,7 +114,7 @@ export function FilterRecord({
           )}
         </Grid>
         <Column justifyContent="flex-start">
-          <Button onPress={() => onRemove?.(name)}>
+          <Button onClick={() => onRemove?.(name)}>
             <Icon>
               <X />
             </Icon>

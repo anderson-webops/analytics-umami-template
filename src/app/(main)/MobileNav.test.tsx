@@ -1,6 +1,6 @@
-import type { DialogRenderProps } from '@umami/react-zen';
 import type { ReactNode } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { MobileMenuRenderProps } from '@/components/input/MobileMenuButton';
 import { render, screen } from '@/test/render';
 import { MobileNav } from './MobileNav';
 
@@ -12,7 +12,7 @@ vi.mock('@/components/hooks', async importOriginal => {
 });
 
 vi.mock('@/components/input/MobileMenuButton', () => ({
-  MobileMenuButton: ({ children }: { children: (props: DialogRenderProps) => ReactNode }) => (
+  MobileMenuButton: ({ children }: { children: (props: MobileMenuRenderProps) => ReactNode }) => (
     <div>{children({ close: () => null })}</div>
   ),
 }));

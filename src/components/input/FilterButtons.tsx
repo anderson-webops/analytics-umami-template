@@ -11,8 +11,8 @@ export function FilterButtons({ items, value, onChange }: FilterButtonsProps) {
     <Box>
       <ToggleGroup
         value={[value]}
-        onChange={e => {
-          const nextValue = e[0];
+        onValueChange={values => {
+          const nextValue = values[0];
 
           if (nextValue) {
             onChange?.(nextValue);
@@ -20,7 +20,7 @@ export function FilterButtons({ items, value, onChange }: FilterButtonsProps) {
         }}
       >
         {items.map(({ id, label }) => (
-          <ToggleGroupItem key={id} id={id}>
+          <ToggleGroupItem key={id} value={id}>
             {label}
           </ToggleGroupItem>
         ))}

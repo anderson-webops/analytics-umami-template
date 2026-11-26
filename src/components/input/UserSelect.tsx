@@ -1,19 +1,18 @@
-import { ListItem, Select, type SelectProps } from '@umami/react-zen';
 import { useMemo, useState } from 'react';
-import { Empty } from '@/components/common/Empty';
 import { useMessages, useTeamMembersQuery, useUsersQuery } from '@/components/hooks';
+import { SearchableSelect, type SearchableSelectTriggerProps } from './SearchableSelect';
 
 export function UserSelect({
   teamId,
-  onChange,
+  value,
   ...props
 }: {
   teamId?: string;
-} & SelectProps) {
-  const { t, messages } = useMessages();
+  value?: string | null;
+} & SearchableSelectTriggerProps) {
+  const { t, labels } = useMessages();
   const { data: users, isLoading: usersLoading } = useUsersQuery();
   const { data: teamMembers, isLoading: teamMembersLoading } = useTeamMembersQuery(teamId);
-  const [username, setUsername] = useState<string>();
   const [search, setSearch] = useState('');
 
   const listItems = useMemo(() => {
@@ -27,39 +26,21 @@ export function UserSelect({
     return users.data.filter(({ id }) => !teamMemberIds.includes(id));
   }, [users, teamMembers, teamId]);
 
-  const handleSearch = (value: string) => {
-    setSearch(value);
-  };
-
-  const handleOpenChange = () => {
-    setSearch('');
-  };
-
-  const handleChange = (id: string) => {
-    setUsername(listItems.find(item => item.id === id)?.username);
-    onChange(id);
-  };
+  const selected = listItems.find(item => item.id === value);
+  const query = search.trim().toLowerCase();
 
   return (
-    <Select
+    <SearchableSelect
+      aria-label={t(labels.user)}
       {...props}
-      value={username}
-      isLoading={usersLoading || (teamId && teamMembersLoading)}
-      allowSearch={true}
-      searchValue={search}
-      onSearch={handleSearch}
-      onChange={value => handleChange(value as string)}
-      onOpenChange={handleOpenChange}
-      maxHeight={480}
-      listProps={{
-        renderEmptyState: () => <Empty message={t(messages.noResultsFound)} />,
-      }}
-    >
-      {listItems.map(({ id, username }) => (
-        <ListItem key={id} id={id}>
-          {username}
-        </ListItem>
-      ))}
-    </Select>
+      value={value ?? null}
+      isLoading={usersLoading || (!!teamId && teamMembersLoading)}
+      search={search}
+      onSearch={setSearch}
+      renderValue={() => selected?.username ?? props.placeholder ?? t(labels.user)}
+      options={listItems
+        .filter(item => item.username.toLowerCase().includes(query))
+        .map(({ id, username }) => ({ id, label: username }))}
+    />
   );
 }

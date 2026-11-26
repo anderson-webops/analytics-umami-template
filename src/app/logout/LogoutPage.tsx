@@ -13,11 +13,11 @@ export function LogoutPage() {
         alignItems="center"
         justifyContent="center"
         height="100vh"
-        backgroundColor="surface-raised"
+        backgroundColor="card"
         gap="6"
       >
         <Heading>{t(labels.logout)}</Heading>
-        <Button variant="primary" onPress={logout}>
+        <Button variant="default" onClick={logout}>
           {t(labels.logout)}
         </Button>
       </Column>

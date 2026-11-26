@@ -1,5 +1,5 @@
 'use client';
-import { Column, Grid, ListItem, Loading, Select, useDebounce } from '@umami/react-zen';
+import { Column, Grid, Loading, useDebounce } from '@umami/react-zen';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { BarChart } from '@/components/charts/BarChart';
@@ -11,6 +11,7 @@ import { useDateParameters } from '@/components/hooks/useDateParameters';
 import { useLocale } from '@/components/hooks/useLocale';
 import { useMessages } from '@/components/hooks/useMessages';
 import { useNavigation } from '@/components/hooks/useNavigation';
+import { SelectField } from '@/components/input/SelectField';
 import { MetricCard } from '@/components/metrics/MetricCard';
 import { MetricsBar } from '@/components/metrics/MetricsBar';
 import { renderDateLabels } from '@/lib/charts';
@@ -69,18 +70,18 @@ export function ErrorFilters({ websiteId, issueId }: { websiteId: string; issueI
       alignItems="end"
     >
       {!issueId && (
-        <Select
+        <SelectField
           label={t('status')}
           value={query.status || ''}
           onChange={value => applyFilter('status', value)}
-        >
-          <ListItem id="">{t('allStatuses')}</ListItem>
-          {['unresolved', 'resolved', 'ignored'].map(status => (
-            <ListItem key={status} id={status}>
-              {t(status)}
-            </ListItem>
-          ))}
-        </Select>
+          options={[
+            { value: '', label: t('allStatuses') },
+            ...['unresolved', 'resolved', 'ignored'].map(status => ({
+              value: status,
+              label: t(status),
+            })),
+          ]}
+        />
       )}
       {VALUE_FIELDS.map(key => (
         <ErrorValueFilter
@@ -126,6 +127,7 @@ function ErrorValueFilter({
 
   return (
     <ComboBox
+      items={items}
       label={t(type)}
       placeholder={t('all')}
       value={value}
@@ -142,13 +144,7 @@ function ErrorValueFilter({
           <Empty message={tm(messages.noResultsFound)} />
         )
       }
-    >
-      {items.map(item => (
-        <ListItem key={item} id={item}>
-          {item}
-        </ListItem>
-      ))}
-    </ComboBox>
+    />
   );
 }
 

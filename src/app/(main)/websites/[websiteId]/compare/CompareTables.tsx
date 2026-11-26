@@ -1,8 +1,9 @@
-import { Column, Grid, Heading, ListItem, Row, Select } from '@umami/react-zen';
+import { Column, Grid, Heading, Row } from '@umami/react-zen';
 import { useState } from 'react';
 import { DateDisplay } from '@/components/common/DateDisplay';
 import { Panel } from '@/components/common/Panel';
 import { useDateRange, useMessages, useNavigation, useTimezone } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { ChangeLabel } from '@/components/metrics/ChangeLabel';
 import { MetricsTable } from '@/components/metrics/MetricsTable';
 import { formatNumber } from '@/lib/format';
@@ -152,19 +153,13 @@ export function CompareTables({ websiteId }: { websiteId: string }) {
   return (
     <>
       <Row width="300px">
-        <Select
+        <SelectField
           label={t(labels.compare)}
           value={view}
           onChange={handleChange}
-          maxHeight={480}
-          listProps={{ style: { width: 200 } }}
-        >
-          {items.map(({ id, label }) => (
-            <ListItem key={id} id={id}>
-              {label}
-            </ListItem>
-          ))}
-        </Select>
+          popupProps={{ style: { width: 200, maxHeight: 'min(480px, var(--available-height))' } }}
+          options={items.map(({ id, label }) => ({ value: id, label }))}
+        />
       </Row>
       <Panel minHeight="300px">
         <Grid columns={{ base: '1fr', lg: '1fr 1fr' }} gap="6" height="100%">

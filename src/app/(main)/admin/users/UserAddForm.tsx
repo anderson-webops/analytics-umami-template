@@ -4,12 +4,11 @@ import {
   FormButtons,
   FormField,
   FormSubmitButton,
-  ListItem,
   PasswordField,
-  Select,
   TextField,
 } from '@umami/react-zen';
 import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { ROLES } from '@/lib/constants';
 
 export function UserAddForm({ onSave, onClose }) {
@@ -45,23 +44,20 @@ export function UserAddForm({ onSave, onClose }) {
         <PasswordField autoComplete="new-password" data-test="input-password" />
       </FormField>
       <FormField label={t(labels.role)} name="role" rules={{ required: t(labels.required) }}>
-        <Select data-test="dropdown-role">
-          <ListItem id={ROLES.viewOnly} data-test="dropdown-item-viewOnly">
-            {t(labels.viewOnly)}
-          </ListItem>
-          <ListItem id={ROLES.user} data-test="dropdown-item-user">
-            {t(labels.user)}
-          </ListItem>
-          <ListItem id={ROLES.admin} data-test="dropdown-item-admin">
-            {t(labels.admin)}
-          </ListItem>
-        </Select>
+        <SelectField
+          data-test="dropdown-role"
+          options={[
+            { value: ROLES.viewOnly, label: t(labels.viewOnly), testId: 'dropdown-item-viewOnly' },
+            { value: ROLES.user, label: t(labels.user), testId: 'dropdown-item-user' },
+            { value: ROLES.admin, label: t(labels.admin), testId: 'dropdown-item-admin' },
+          ]}
+        />
       </FormField>
       <FormButtons>
-        <Button isDisabled={isPending} onPress={onClose}>
+        <Button disabled={isPending} onClick={onClose}>
           {t(labels.cancel)}
         </Button>
-        <FormSubmitButton variant="primary" data-test="button-submit" isDisabled={false}>
+        <FormSubmitButton variant="default" data-test="button-submit" disabled={false}>
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>

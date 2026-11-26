@@ -1,6 +1,7 @@
-import { Button, Dialog, Icon, Modal, Row, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Button, Icon, Row, Text } from '@umami/react-zen';
 import { useState } from 'react';
 import { SegmentEditForm } from '@/app/(main)/websites/[websiteId]/segments/SegmentEditForm';
+import { AppTooltip } from '@/components/common/AppTooltip';
 import { ControlledDialog } from '@/components/common/ControlledDialog';
 import {
   useFilters,
@@ -99,7 +100,7 @@ export function FilterBar({ websiteId }: { websiteId?: string }) {
       alignItems="center"
       justifyContent="space-between"
       padding="2"
-      backgroundColor="surface-sunken"
+      backgroundColor="muted"
       wrap="wrap"
     >
       <Row alignItems="center" gap="2" wrap="wrap" width={{ base: '100%', md: 'auto' }}>
@@ -179,62 +180,54 @@ export function FilterBar({ websiteId }: { websiteId?: string }) {
       </Row>
       <Row alignItems="center">
         {canSaveSegment && (
-          <TooltipTrigger delay={0}>
+          <AppTooltip
+            delay={0}
+            trigger={
+              <Button
+                variant="ghost"
+                className="border-0 hover:bg-transparent active:bg-transparent"
+                aria-label={t(labels.saveSegment)}
+                onClick={() => setShowSaveSegment(true)}
+              >
+                <Icon>
+                  <Bookmark />
+                </Icon>
+              </Button>
+            }
+          >
+            <Text>{t(labels.saveSegment)}</Text>
+          </AppTooltip>
+        )}
+        <ControlledDialog
+          open={showSaveSegment}
+          onOpenChange={setShowSaveSegment}
+          title={t(labels.segment)}
+          fullscreen={isMobile}
+          style={{ width: '800px', minHeight: 300, padding: '32px' }}
+        >
+          <SegmentEditForm
+            websiteId={websiteId}
+            onClose={() => setShowSaveSegment(false)}
+            filters={filters}
+            sessionPropertyFilters={sessionPropertyFilters}
+          />
+        </ControlledDialog>
+        <AppTooltip
+          delay={0}
+          trigger={
             <Button
-              variant="zero"
-              aria-label={t(labels.saveSegment)}
-              onPress={() => setShowSaveSegment(true)}
+              variant="ghost"
+              className="border-0 hover:bg-transparent active:bg-transparent"
+              onClick={handleResetFilter}
             >
               <Icon>
-                <Bookmark />
+                <X />
               </Icon>
             </Button>
-            <Tooltip>
-              <Text>{t(labels.saveSegment)}</Text>
-            </Tooltip>
-          </TooltipTrigger>
-        )}
-        {/* Controlled rather than a DialogTrigger: TooltipTrigger does not forward the trigger's click handler. */}
-        <ControlledDialog>
-          <Modal
-            placement={isMobile ? 'fullscreen' : 'center'}
-            isOpen={showSaveSegment}
-            onOpenChange={setShowSaveSegment}
-          >
-            <Dialog
-              title={t(labels.segment)}
-              style={{
-                width: isMobile ? '100%' : '800px',
-                height: isMobile ? '100%' : undefined,
-                minHeight: 300,
-                maxHeight: isMobile ? '100%' : 'calc(100dvh - 40px)',
-                overflowY: 'auto',
-                padding: '32px',
-              }}
-            >
-              {({ close }) => {
-                return (
-                  <SegmentEditForm
-                    websiteId={websiteId}
-                    onClose={close}
-                    filters={filters}
-                    sessionPropertyFilters={sessionPropertyFilters}
-                  />
-                );
-              }}
-            </Dialog>
-          </Modal>
-        </ControlledDialog>
-        <TooltipTrigger delay={0}>
-          <Button variant="zero" onPress={handleResetFilter}>
-            <Icon>
-              <X />
-            </Icon>
-          </Button>
-          <Tooltip>
-            <Text>{t(labels.clearAll)}</Text>
-          </Tooltip>
-        </TooltipTrigger>
+          }
+        >
+          <Text>{t(labels.clearAll)}</Text>
+        </AppTooltip>
       </Row>
     </Row>
   );

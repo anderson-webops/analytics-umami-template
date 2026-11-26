@@ -24,12 +24,7 @@ export function WebsiteEditForm({ websiteId, onSave }: { websiteId: string; onSa
   return (
     <Form onSubmit={handleSubmit} error={getErrorMessage(error)} values={website}>
       <FormField name="id" label={t(labels.websiteId)}>
-        <TextField
-          data-test="text-field-websiteId"
-          value={website?.id ?? ''}
-          isReadOnly
-          allowCopy
-        />
+        <TextField data-test="text-field-websiteId" value={website?.id ?? ''} readOnly allowCopy />
       </FormField>
       <FormField
         label={t(labels.name)}
@@ -54,7 +49,7 @@ export function WebsiteEditForm({ websiteId, onSave }: { websiteId: string; onSa
         <TextField />
       </FormField>
       <FormButtons>
-        <FormSubmitButton data-test="button-submit" variant="primary">
+        <FormSubmitButton data-test="button-submit" variant="default">
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>

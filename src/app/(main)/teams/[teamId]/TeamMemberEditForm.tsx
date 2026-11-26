@@ -1,13 +1,6 @@
-import {
-  Button,
-  Form,
-  FormButtons,
-  FormField,
-  FormSubmitButton,
-  ListItem,
-  Select,
-} from '@umami/react-zen';
+import { Button, Form, FormButtons, FormField, FormSubmitButton } from '@umami/react-zen';
 import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { SelectField } from '@/components/input/SelectField';
 import { ROLES } from '@/lib/constants';
 
 export function TeamMemberEditForm({
@@ -38,18 +31,20 @@ export function TeamMemberEditForm({
   return (
     <Form onSubmit={handleSubmit} error={getErrorMessage(error)} defaultValues={{ role }}>
       <FormField name="role" rules={{ required: t(labels.required) }} label={t(labels.role)}>
-        <Select>
-          <ListItem id={ROLES.teamManager}>{t(labels.manager)}</ListItem>
-          <ListItem id={ROLES.teamMember}>{t(labels.member)}</ListItem>
-          <ListItem id={ROLES.teamViewOnly}>{t(labels.viewOnly)}</ListItem>
-        </Select>
+        <SelectField
+          options={[
+            { value: ROLES.teamManager, label: t(labels.manager) },
+            { value: ROLES.teamMember, label: t(labels.member) },
+            { value: ROLES.teamViewOnly, label: t(labels.viewOnly) },
+          ]}
+        />
       </FormField>
 
       <FormButtons>
-        <Button isDisabled={isPending} onPress={onClose}>
+        <Button disabled={isPending} onClick={onClose}>
           {t(labels.cancel)}
         </Button>
-        <FormSubmitButton variant="primary" isDisabled={false}>
+        <FormSubmitButton variant="default" disabled={false}>
           {t(labels.save)}
         </FormSubmitButton>
       </FormButtons>
