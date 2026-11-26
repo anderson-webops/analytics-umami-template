@@ -44,6 +44,9 @@ jobs:
           node-version: 26.13.1
           package-manager-cache: false
 
+      - name: Isolate the pinned Node executable
+        run: bash scripts/prepare-github-node.sh
+
       - name: Check source deployment identity before building
         run: |
           EXPECTED_APP_ID="${GITHUB_REPOSITORY#*/}" node --input-type=module -e '

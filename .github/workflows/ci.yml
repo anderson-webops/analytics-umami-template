@@ -49,6 +49,9 @@ jobs:
           node-version: 26.13.1
           cache: pnpm
 
+      - name: Isolate the pinned Node executable
+        run: bash scripts/prepare-github-node.sh
+
       - name: Install locked dependencies
         run: |
           tool_bin="$(node scripts/build-toolchain.mjs --print-bin)"
@@ -123,6 +126,9 @@ jobs:
         with:
           node-version: 26.13.1
           cache: pnpm
+
+      - name: Isolate the pinned Node executable
+        run: bash scripts/prepare-github-node.sh
 
       - name: Install locked dependencies
         run: |
@@ -218,6 +224,9 @@ jobs:
           node-version: 26.13.1
           cache: pnpm
 
+      - name: Isolate the pinned Node executable
+        run: bash scripts/prepare-github-node.sh
+
       - name: Exercise bounded event-series queries
         run: |
           tool_bin="$(node scripts/build-toolchain.mjs --print-bin)"
@@ -284,6 +293,9 @@ jobs:
         with:
           node-version: 26.13.1
           cache: pnpm
+
+      - name: Isolate the pinned Node executable
+        run: bash scripts/prepare-github-node.sh
 
       - name: Exercise bounded event-series queries
         run: |
