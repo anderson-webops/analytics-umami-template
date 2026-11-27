@@ -157,7 +157,7 @@ function consumedIcons(source, filename) {
 
 test('the version-bound Zen dependency resolves the same modern Lucide as the application', async () => {
   const parent = JSON.parse(await fs.readFile(path.join(parentRoot, 'package.json'), 'utf8'));
-  assert.equal(parent.version, '1.0.6');
+  assert.equal(parent.version, '1.0.9');
   assert.equal(parent.dependencies['lucide-react'], '^0.555.0');
   assert.equal(
     parentRequire('lucide-react/package.json').version,
@@ -225,10 +225,10 @@ for (const filename of ['index.js', 'index.mjs']) {
     const exports = Object.keys(parent)
       .filter(name => name !== 'default')
       .sort();
-    assert.equal(exports.length, 434);
+    assert.equal(exports.length, 431);
     assert.equal(
       crypto.createHash('sha256').update(exports.join('\n')).digest('hex'),
-      '89c569fcba164aed510a3d015b3d3df3443c1de73ce9952869b4c5812ff65170',
+      '257b8c5d2d5067e01cb83e5c246d55397f2f1f32de4734d62cd3d55cc3a7ebc7',
     );
     const declarations = await fs.readFile(path.join(parentRoot, 'dist/index.d.ts'), 'utf8');
     assert.doesNotMatch(declarations, /lucide-react/);

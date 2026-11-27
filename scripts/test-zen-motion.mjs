@@ -30,7 +30,7 @@ async function packageMetadata(name, consumer = parentRequire) {
 
 test('the reviewed Zen parent uses the supported React19 animation major', async () => {
   const parent = JSON.parse(await fs.readFile(path.join(parentRoot, 'package.json'), 'utf8'));
-  assert.equal(parent.version, '1.0.6');
+  assert.equal(parent.version, '1.0.9');
   assert.equal(parent.dependencies['@react-spring/web'], '^9.7.5');
   const { metadata } = await packageMetadata('@react-spring/web');
   assert.equal(metadata.version, '10.1.2');
