@@ -4,11 +4,11 @@
   "private": true,
   "description": "An open-source web and product analytics platform.",
   "author": "Umami Software, Inc. <hello@umami.is>",
-  "packageManager": "pnpm@12.22.0",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=26.13.1 <27",
     "npm": ">=12.2.2 <13",
-    "pnpm": ">=12.22.0 <13"
+    "pnpm": ">=12.23.0 <13"
   },
   "license": "MIT",
   "homepage": "https://github.com/anderson-webops/analytics-umami-template",
