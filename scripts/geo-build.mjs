@@ -217,9 +217,9 @@ export async function extractGeoArchive(archivePath, destination) {
 
         return true;
       },
-      onReadEntry(entry) {
-        write = pipeline(entry, createWriteStream(destination, { flags: 'wx', mode: 0o600 }));
-        write.catch(() => {});
+      onEntry(entry) {
+        write = pipeline(entry.body, createWriteStream(destination, { flags: 'wx', mode: 0o600 }));
+        return write;
       },
     });
 

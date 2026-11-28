@@ -146,7 +146,7 @@ test('archive extraction accepts one regular City database and rejects duplicate
   const directory = await scratch();
   const first = path.join(directory, 'GeoLite2-City_20261006');
   const second = path.join(directory, 'GeoLite2-City_20261007');
-  const firstBytes = randomBytes(4096);
+  const firstBytes = randomBytes(256 * 1024);
   await fs.mkdir(first);
   await fs.mkdir(second);
   await fs.writeFile(path.join(first, 'GeoLite2-City.mmdb'), firstBytes);
