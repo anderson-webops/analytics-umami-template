@@ -100,6 +100,12 @@ export function validateAnalyticsReleaseIdentity(site, repository, tag) {
     site === 'analytics.example.com'
       ? 'anderson-webops/analytics-umami-template'
       : [
+            'analytics.agroindustriatorca.com',
+            'analytics.ballotclarity.jacobdanderson.net',
+            'analytics.ballotclarity.org',
+            'analytics.cofoundry.jacobdanderson.net',
+            'analytics.dvanderson.net',
+            'analytics.isthereconsensus.org',
             'analytics.avasan.org',
             'analytics.np-servicerequest.org',
             'analytics.mariettaviolinwithcarla.com',

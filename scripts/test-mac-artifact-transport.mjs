@@ -46,6 +46,12 @@ test('legacy transport signing fails before accessing any candidate input', asyn
 
 for (const [site, tag] of [
   ['analytics.example.com', 'v4.2.188'],
+  ['analytics.agroindustriatorca.com', 'v4.2.196'],
+  ['analytics.ballotclarity.jacobdanderson.net', 'v4.2.196'],
+  ['analytics.ballotclarity.org', 'v4.2.196'],
+  ['analytics.cofoundry.jacobdanderson.net', 'v4.2.196'],
+  ['analytics.dvanderson.net', 'v4.2.196'],
+  ['analytics.isthereconsensus.org', 'v4.2.196'],
   ['analytics.np-servicerequest.org', 'v4.2.188'],
   ['analytics.mariettaviolinwithcarla.com', 'v4.2.188'],
   ['analytics.retrozetrocomics.com', 'v4.2.188'],

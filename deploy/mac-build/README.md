@@ -66,11 +66,30 @@ Raw phase logs, metrics, source bundle and builder state stay in the local run
 directory. They are not release assets. A failed phase or unverified cleanup
 leaves signing blocked.
 
-## Independent signing and publication
+## Tag-to-draft release workflow
+
+After source checks pass, push the clean default branch and an annotated
+`vMAJOR.MINOR.PATCH` tag at that commit. Its version must match
+`package.json`. The installed Mac release task looks for that exact tag,
+qualifies the ARM64 bundle, signs it outside the build environment, and
+stages or fills an empty GitHub draft. Review its notes and publish the
+draft in GitHub when ready. The task never publishes or deploys the draft.
+
+The task runs from the owner-controlled `analytics-release-v1` installation
+while the Mac is signed in and Storage is mounted. It uses the existing
+GitHub session and enrolled signing key. Fork source never receives either.
+The task handles one release at a time. A failed or interrupted build keeps
+its run and worktree under the owning repository's ignored `.ai-work/`
+for review before retrying. Existing published releases and drafts with
+assets are preserved. Avasan uses its separate classroom acceptance path.
+
+## Artifact verification and publication
 
 The separately installed `scripts/trusted-analytics-signer.mjs` verifies an
-owner-only approval binding the exact main commit/tree, annotated tag, clean
-source, contract and independently reviewed acceptance. It copies bounded
+owner-only record binding the exact main commit/tree, annotated tag, clean
+source, contract and independently checked acceptance. The installed release
+task writes that exact-release record after the build and acceptance pass.
+The signer copies bounded
 unsigned assets to private intake and verifies inventory, contained links,
 native bindings, modes and configuration before using the existing enrolled
 Ed25519 key. Candidate code never receives that key or a publishing credential.

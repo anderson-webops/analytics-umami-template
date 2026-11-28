@@ -163,6 +163,12 @@ function fixture(site = 'analytics.np-servicerequest.org') {
 
 for (const site of [
   'analytics.example.com',
+  'analytics.agroindustriatorca.com',
+  'analytics.ballotclarity.jacobdanderson.net',
+  'analytics.ballotclarity.org',
+  'analytics.cofoundry.jacobdanderson.net',
+  'analytics.dvanderson.net',
+  'analytics.isthereconsensus.org',
   'analytics.np-servicerequest.org',
   'analytics.mariettaviolinwithcarla.com',
   'analytics.retrozetrocomics.com',
