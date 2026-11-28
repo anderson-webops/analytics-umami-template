@@ -84,8 +84,10 @@ The task handles one release at a time. A failed or interrupted build keeps
 its run and worktree under the owning repository's ignored `.ai-work/`
 for review before retrying. Existing published releases and drafts with
 assets are preserved. The installed `build-tag-draft.sh` can prepare
-Avasan's exact unsigned bundle on request. Avasan remains outside automatic
-draft staging and follows its separate classroom acceptance path.
+Avasan's exact unsigned bundle on request. Its isolated builder also
+records the private-classroom browser test with synthetic accounts before
+the regular sealed-runtime checks and export. Avasan remains outside
+automatic draft staging and retains its site-specific acceptance gates.
 
 ## Artifact verification and publication
 

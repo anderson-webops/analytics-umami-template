@@ -160,6 +160,17 @@ write_state building 0
       node /work/source/deploy/mac-build/public-environment.mjs "$RELEASE_CONFIG" run \
         bash /work/source/deploy/mac-build/container-phase.sh build
     '
+if [[ "$repository" = anderson-webops/analytics.avasan.org ]]; then
+  write_state classroom 0
+  "$node_bin" "$installed_root/deploy/mac-build/run-bounded.mjs" "$output/classroom.log" 3600 8388608 \
+    docker --context "$context" run --rm --init --network bridge --user 0:0 \
+      --security-opt no-new-privileges --log-driver local --log-opt max-size=8m --log-opt max-file=1 --log-opt compress=false \
+      "${common[@]}" --entrypoint /bin/bash "$image" -c '
+        set -euo pipefail
+        node /work/source/deploy/mac-build/public-environment.mjs "$RELEASE_CONFIG" run \
+          bash /work/source/deploy/mac-build/container-phase.sh classroom
+      '
+fi
 colima --profile "$profile" ssh -- sh -c \
   'if findmnt -rn -t virtiofs,9p,fuse.sshfs -o TARGET; then exit 1; fi; test -z "${SSH_AUTH_SOCK:-}"'
 write_state accepting 0
