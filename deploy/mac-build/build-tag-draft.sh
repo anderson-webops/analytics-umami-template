@@ -18,7 +18,6 @@ repo="$sites/$site"
 [[ "$(git -C "$repo" rev-parse --show-toplevel)" = "$repo" ]]
 github="anderson-webops/$site"
 [[ "$(git -C "$repo" remote get-url origin)" = "git@github.com:$github.git" ]]
-[[ "$site" != analytics.avasan.org ]] || { echo 'Avasan requires its classroom acceptance path.' >&2; exit 1; }
 
 source "$installed/deploy/mac-build/storage-env.sh"
 if [[ "$#" = 2 ]]; then
@@ -86,4 +85,9 @@ identity=$("$node" "$installed/deploy/mac-build/public-environment.mjs" "$config
     "$work" "$tag" "$configuration" "$run/unsigned" >"$run/builder.log" 2>&1
 )
 printf '0\n' >"$run/controller.exit"
+if [[ "$site" = analytics.avasan.org ]]; then
+  printf 'Avasan unsigned bundle: %s/unsigned/assets\n' "$run"
+  printf 'Classroom acceptance is required before signing or attaching the bundle.\n'
+  exit 0
+fi
 "$node" "$program/stage-signed-draft.mjs" "$work" "$tag" "$run"
