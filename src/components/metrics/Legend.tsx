@@ -21,11 +21,11 @@ export function Legend({
 
         return (
           <Row key={text} onClick={() => onClick(item)}>
-            <StatusLight color={color.alpha(color.alpha() + 0.2).toHex()}>
+            <StatusLight color={hidden ? undefined : color.alpha(color.alpha() + 0.2).toHex()}>
               <Text
                 size="sm"
                 truncate={true}
-                style={{ maxWidth: '300px', opacity: hidden ? 0.5 : undefined }}
+                style={{ maxWidth: '300px', textDecoration: hidden ? 'line-through' : undefined }}
               >
                 {text}
               </Text>
