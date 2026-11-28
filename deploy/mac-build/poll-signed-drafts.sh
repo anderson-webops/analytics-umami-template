@@ -26,8 +26,15 @@ for site in analytics.agroindustriatorca.com analytics.ballotclarity.jacobdander
   [[ "$tag" =~ ^v4\.[0-9]+\.[0-9]+$ ]] || continue
   [[ ! -e "$repo/.ai-work/runs/signed-draft-$tag-${main:0:12}" ]] || continue
   [[ ! -e "$HOME/Library/Application Support/AndersonArtifactBuilder/analytics-v1/releases/$site/$tag" ]] || continue
-  remote=$(git -C "$repo" ls-remote --tags origin "refs/tags/$tag^{}") || exit
-  [[ "${remote%%$'\t'*}" = "$main" ]] || continue
+  tag_readback=$(gh api --include "repos/$github/git/ref/tags/$tag" 2>&1) || {
+    if grep -q '^HTTP/[^ ]* 404 ' <<<"$tag_readback"; then continue; fi
+    printf '%s\n' "Could not verify release tag for $site." >&2
+    exit 1
+  }
+  tag_object=$(tail -n 1 <<<"$tag_readback" | jq -er '.object | select(.type=="tag") | .sha') || continue
+  tagged=$(gh api "repos/$github/git/tags/$tag_object") || exit
+  jq -e --arg main "$main" --arg tag "$tag" \
+    '.tag==$tag and .object.type=="commit" and .object.sha==$main' <<<"$tagged" >/dev/null || continue
   released=$(gh api --paginate "repos/$github/releases?per_page=100" --jq \
     '.[] | select(.draft == false or (.assets|length) > 0) | .tag_name') || exit
   if grep -Fxq "$tag" <<<"$released"; then

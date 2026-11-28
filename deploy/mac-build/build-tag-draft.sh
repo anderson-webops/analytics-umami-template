@@ -2,6 +2,7 @@
 set -euo pipefail
 umask 077
 export PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export GIT_TERMINAL_PROMPT=0
 
 sites='/Volumes/Storage/General Storage/Sites'
 installed="$HOME/Library/Application Support/AndersonArtifactBuilder/analytics-builder-v1"
@@ -34,7 +35,10 @@ gh api "repos/$github/git/tags/$tag_object" | jq -e --arg main "$main" --arg tag
 [[ ! -e "$signer/releases/$site/$tag" && ! -e "$signer/approvals/$site-$main.json" ]]
 gh api --paginate --slurp "repos/$github/releases?per_page=100" | jq -e --arg tag "$tag" \
   'flatten | map(select(.tag_name == $tag)) | length == 0 or (length == 1 and .[0].draft and (.[0].assets|length)==0)' >/dev/null
-git -C "$repo" fetch --no-tags origin refs/heads/main:refs/remotes/origin/main "refs/tags/$tag:refs/tags/$tag"
+git -C "$repo" -c credential.helper= \
+  -c 'credential.helper=!/opt/homebrew/bin/gh auth git-credential' \
+  -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 \
+  fetch --no-tags "https://github.com/$github.git" refs/heads/main:refs/remotes/origin/main "refs/tags/$tag:refs/tags/$tag"
 [[ "$(git -C "$repo" rev-parse "refs/tags/$tag")" = "$tag_object" ]]
 [[ "$(git -C "$repo" rev-parse refs/remotes/origin/main)" = "$main" ]]
 work_rel=".ai-work/worktrees/signed-draft-$tag-${main:0:12}"

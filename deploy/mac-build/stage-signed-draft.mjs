@@ -11,6 +11,8 @@ const [checkout, tag, run, ...extra] = process.argv.slice(2);
 assert(checkout && run && /^v\d+\.\d+\.\d+$/.test(tag) && extra.length === 0);
 const home = os.homedir();
 const root = path.join(home, 'Library/Application Support/AndersonArtifactBuilder');
+assert.equal(import.meta.dirname, path.join(root, 'analytics-release-v1'));
+assert.equal(process.version, 'v26.13.1');
 const installed = path.join(root, 'analytics-v1');
 const entry = path.join(installed, 'trusted-analytics-signer.mjs');
 const { validateAnalyticsReleaseIdentity } = await import(
