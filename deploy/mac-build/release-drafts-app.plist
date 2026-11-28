@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>net.jacobdanderson.analytics-release-draft-agent</string>
+  <key>CFBundleName</key>
+  <string>Analytics Release Drafts</string>
+  <key>CFBundleDisplayName</key>
+  <string>Analytics Release Drafts</string>
+  <key>CFBundleExecutable</key>
+  <string>ReleaseDraftAgent</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSRemovableVolumesUsageDescription</key>
+  <string>Builds and verifies your tagged Analytics releases using the Sites and Builder folders on Storage.</string>
+</dict>
+</plist>

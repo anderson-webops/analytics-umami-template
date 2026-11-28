@@ -76,8 +76,10 @@ stages or fills an empty GitHub draft. Review its notes and publish the
 draft in GitHub when ready. The task never publishes or deploys the draft.
 
 The task runs from the owner-controlled `analytics-release-v1` installation
-while the Mac is signed in and Storage is mounted. It uses the existing
-GitHub session and enrolled signing key. Fork source never receives either.
+while the Mac is signed in and Storage is mounted. Allow Storage access
+for the **Analytics Release Drafts** app when macOS requests it. The task
+uses the existing GitHub session and enrolled signing key. Fork source
+never receives either.
 The task handles one release at a time. A failed or interrupted build keeps
 its run and worktree under the owning repository's ignored `.ai-work/`
 for review before retrying. Existing published releases and drafts with
