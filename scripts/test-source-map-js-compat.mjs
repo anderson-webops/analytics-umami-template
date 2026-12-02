@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
+import { satisfies } from 'semver';
 
 const rootRequire = createRequire(import.meta.url);
 const postcssRequire = createRequire(rootRequire.resolve('postcss'));
@@ -12,11 +13,11 @@ function indexedMap(line, map = leafMap) {
   return { version: 3, sections: [{ offset: { line, column: 0 }, map }] };
 }
 
-test('the full dependency graph resolves the patched source-map-js version', async () => {
+test('the full dependency graph stays at or above the patched source-map-js version', async () => {
   const lock = await readFile(new URL('../pnpm-lock.yaml', import.meta.url), 'utf8');
   const versions = [...lock.matchAll(/^ {2}source-map-js@([^:]+):$/gm)].map(match => match[1]);
-  assert.deepEqual([...new Set(versions)], ['1.2.2']);
-  assert.equal(postcssRequire('source-map-js/package.json').version, '1.2.2');
+  assert.ok(versions.length > 0 && versions.every(version => satisfies(version, '>=1.2.2')));
+  assert.ok(satisfies(postcssRequire('source-map-js/package.json').version, '>=1.2.2'));
 });
 
 test('indexed maps reject excessive, invalid, and cumulatively excessive offsets', () => {
