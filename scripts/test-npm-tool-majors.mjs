@@ -37,7 +37,7 @@ const expectedVersions = {
   proggy: '5.0.0',
   'spdx-expression-parse': '5.0.0',
   'supports-color': '11.0.0',
-  yallist: '5.0.0',
+  tar: '8.0.5-webops.1',
 };
 
 async function fixture(context) {

@@ -14,8 +14,11 @@ The npm packaging derives from the reviewed `vitesse-nuxt-template` source
 archive and417 original CLI, documentation and license files. The reproducible
 npm archive changes packaging declarations only. The independent lock selects
 reviewed modern library majors, including Glob14, Minimatch11 and Minipass7.
-Three compatibility archives retain the modern libraries' implementation,
-exports, types and licenses while adding reviewed callable CommonJS bridges.
+Compatibility archives retain the modern libraries' implementation, ES module
+exports, types and licenses while adding reviewed CommonJS bridges.
+The tar 8 bridge adapts the npm toolchain's legacy stream callers; npm uses
+the unchanged tar 8 library to parse, extract and create archives. The
+compatibility-input lock independently audits the original tar 8 release.
 Original registry archives and their integrity records remain under `compat/`.
 Its minimum Node26.13.0 records the original input qualification; application,
 CI and toolchain execution require the selected Node26.13.1 runtime.
