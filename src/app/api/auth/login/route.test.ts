@@ -32,6 +32,7 @@ const mocks = vi.hoisted(() => ({
   verifyLoginCaptcha: vi.fn(),
   lookupLoginRecoveryCode: vi.fn(),
   consumeLoginRecoveryCode: vi.fn(),
+  hasConfirmedActiveLoginRecovery: vi.fn(),
 }));
 
 vi.mock('@/lib/load', () => ({
@@ -76,6 +77,7 @@ vi.mock('@/lib/login-captcha', () => ({
 vi.mock('@/lib/login-recovery', () => ({
   lookupLoginRecoveryCode: mocks.lookupLoginRecoveryCode,
   consumeLoginRecoveryCode: mocks.consumeLoginRecoveryCode,
+  hasConfirmedActiveLoginRecovery: mocks.hasConfirmedActiveLoginRecovery,
 }));
 
 vi.mock('@/queries/prisma/user', () => ({
@@ -160,6 +162,7 @@ beforeEach(() => {
   mocks.verifyLoginCaptcha.mockReset().mockResolvedValue('valid');
   mocks.lookupLoginRecoveryCode.mockReset().mockResolvedValue(null);
   mocks.consumeLoginRecoveryCode.mockReset().mockResolvedValue(null);
+  mocks.hasConfirmedActiveLoginRecovery.mockReset().mockResolvedValue(true);
 
   mocks.parseRequest.mockResolvedValue({
     body: { username: 'alice', password: 'secret' },
@@ -881,6 +884,56 @@ test('self-hosted enrolled login still requires a partial two-factor challenge',
   });
   expect(mocks.saveAuth).not.toHaveBeenCalled();
   expect(mocks.clearFailedLogins).not.toHaveBeenCalled();
+});
+
+test('an unprepared account cannot issue a partial token or session with only its password', async () => {
+  mocks.hasConfirmedActiveLoginRecovery.mockResolvedValue(false);
+
+  const response = await POST(loginRequest());
+
+  expect(response.status).toBe(401);
+  await expect(response.json()).resolves.toMatchObject({
+    error: { code: 'incorrect-username-password' },
+  });
+  expect(mocks.hasConfirmedActiveLoginRecovery).toHaveBeenCalledWith(
+    prisma.client,
+    'user-1',
+    'hashed-password',
+  );
+  expect(mocks.findTwoFactorAuth).not.toHaveBeenCalled();
+  expect(mocks.createSecureToken).not.toHaveBeenCalled();
+  expect(mocks.saveAuth).not.toHaveBeenCalled();
+});
+
+test('recovery-readiness storage failure cannot issue authentication', async () => {
+  mocks.hasConfirmedActiveLoginRecovery.mockRejectedValue(new Error('database unavailable'));
+
+  const response = await POST(loginRequest());
+
+  expect(response.status).toBe(503);
+  expect(mocks.findTwoFactorAuth).not.toHaveBeenCalled();
+  expect(mocks.createSecureToken).not.toHaveBeenCalled();
+});
+
+test('a pending owner code still reaches two-factor authentication before confirmation', async () => {
+  mocks.hasConfirmedActiveLoginRecovery.mockResolvedValue(false);
+  mocks.parseRequest.mockResolvedValue({
+    body: { username: 'alice', password: 'secret', recoveryCode: 'UR-RECOVERY-FIXTURE' },
+    error: undefined,
+  });
+  mocks.lookupLoginRecoveryCode.mockResolvedValue({
+    userId: 'user-1',
+    passwordHash: 'hashed-password',
+  });
+  mocks.consumeLoginRecoveryCode.mockResolvedValue('user-1');
+  mocks.createSecureToken.mockReturnValue('partial-fixture');
+
+  const response = await POST(loginRequest());
+
+  expect(response.status).toBe(200);
+  await expect(response.json()).resolves.toMatchObject({ requiresTwoFactor: true });
+  expect(mocks.hasConfirmedActiveLoginRecovery).not.toHaveBeenCalled();
+  expect(mocks.consumeLoginRecoveryCode).toHaveBeenCalledTimes(1);
 });
 
 test.each([false, true])(

@@ -6,6 +6,7 @@ import {
   generateLoginRecoveryCodes,
   getLoginRecoveryKeyFingerprint,
   getLoginRecoveryPreparationKeys,
+  hasConfirmedActiveLoginRecovery,
   persistLoginRecoveryCodes,
   prepareLoginRecoveryCodes,
   RecoveryPreparationError,
@@ -65,6 +66,16 @@ beforeEach(() => {
       }),
     },
     loginRecoveryCredential: {
+      count: vi.fn(
+        async ({ where }) =>
+          active.filter(
+            credential =>
+              credential.userId === where.userId &&
+              credential.passwordFingerprint === where.passwordFingerprint &&
+              credential.keyFingerprint === where.keyFingerprint &&
+              !credential.consumedAt,
+          ).length,
+      ),
       updateMany: vi.fn(async ({ where, data }) => {
         const credential = active.find(
           candidate =>
@@ -121,6 +132,21 @@ test('owner proof atomically replaces the set with seven unused codes and durabl
     proofDigest: credentials[0].digest,
   });
   for (const { code } of credentials) expect(settings.get(keys.confirmed)).not.toContain(code);
+});
+
+test('readiness requires confirmed current credentials with an unused code', async () => {
+  expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', password)).toBe(false);
+  await prepareLoginRecoveryCodes(transaction, 'owner', credentials);
+  expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', password)).toBe(false);
+  await confirmPreparedLoginRecoveryCodes(transaction, 'owner', credentials[0].code);
+  expect(await hasConfirmedActiveLoginRecovery(transaction, 'OWNER', password)).toBe(true);
+  expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', 'replacement-hash')).toBe(
+    false,
+  );
+  settings.set(getLoginRecoveryPreparationKeys('owner').confirmed, '{invalid');
+  expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', password)).toBe(false);
+  settings.delete(getLoginRecoveryPreparationKeys('owner').confirmed);
+  expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', password)).toBe(false);
 });
 
 test('lost confirmation response is safely repeatable without reactivating or restoring spent codes', async () => {

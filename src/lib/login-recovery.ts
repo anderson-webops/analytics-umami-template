@@ -62,6 +62,48 @@ export function getLoginRecoveryKeyFingerprint(): string {
     .digest('hex');
 }
 
+export async function hasConfirmedActiveLoginRecovery(
+  client: Prisma.TransactionClient,
+  userIdInput: string,
+  passwordHash: string,
+): Promise<boolean> {
+  const userId = userIdInput.toLowerCase();
+  const passwordFingerprint = hash(passwordHash);
+  const keyFingerprint = getLoginRecoveryKeyFingerprint();
+  const confirmed = await client.appSetting.findUnique({
+    where: { key: getLoginRecoveryPreparationKeys(userId).confirmed },
+    select: { value: true },
+  });
+  if (!confirmed) return false;
+
+  let receipt: unknown;
+  try {
+    receipt = JSON.parse(confirmed.value);
+  } catch {
+    return false;
+  }
+  if (
+    !receipt ||
+    typeof receipt !== 'object' ||
+    !('version' in receipt) ||
+    receipt.version !== 1 ||
+    !('userId' in receipt) ||
+    receipt.userId !== userId ||
+    !('passwordFingerprint' in receipt) ||
+    receipt.passwordFingerprint !== passwordFingerprint ||
+    !('keyFingerprint' in receipt) ||
+    receipt.keyFingerprint !== keyFingerprint
+  ) {
+    return false;
+  }
+
+  return (
+    (await client.loginRecoveryCredential.count({
+      where: { userId, passwordFingerprint, keyFingerprint, consumedAt: null },
+    })) > 0
+  );
+}
+
 function codeSignature(nonce: string): Buffer {
   return createHmac('sha256', secret())
     .update('umami-login-recovery:proof:v1\0')

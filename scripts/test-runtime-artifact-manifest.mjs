@@ -72,7 +72,11 @@ const eventTrustPaths = [
 const revenueDisablePath =
   'db/clickhouse/migrations/18_disable_unverified_revenue_materialization.sql';
 const attestedRevenuePath = 'prisma/migrations/40_add_attested_revenue_movement/migration.sql';
-const loginRecoveryPaths = [loginRecoveryMigration, 'runtime-scripts/issue-login-recovery.mjs'];
+const loginRecoveryPaths = [
+  loginRecoveryMigration,
+  'runtime-scripts/check-login-recovery-readiness.mjs',
+  'runtime-scripts/issue-login-recovery.mjs',
+];
 
 test('generated API client version matches the application release', async () => {
   const packageJson = JSON.parse(
@@ -150,7 +154,8 @@ async function createFixture() {
           capability !== 'event-claim-trust-tier-v1' &&
           capability !== 'unverified-revenue-materialization-disabled-v1' &&
           capability !== 'attested-revenue-ledger-v1' &&
-          capability !== 'protected-login-recovery-issuance-v1',
+          capability !== 'protected-login-recovery-issuance-v1' &&
+          capability !== 'confirmed-login-recovery-readiness-v1',
       ),
     },
   };
@@ -283,6 +288,7 @@ async function addAttestedRevenueFixture(root, contractPath) {
 async function addLoginRecoveryFixture(root, contractPath) {
   const contract = JSON.parse(await fs.readFile(contractPath, 'utf8'));
   contract.deployment.requiredAdapterCapabilities.push('protected-login-recovery-issuance-v1');
+  contract.deployment.requiredAdapterCapabilities.push('confirmed-login-recovery-readiness-v1');
   for (const file of loginRecoveryPaths) {
     const allowedRoot = file.split('/')[0];
     if (!contract.allowedRoots.includes(allowedRoot)) {
@@ -910,6 +916,11 @@ test('protected login recovery requires its migration, tool, and host capability
       'protected-login-recovery-issuance-v1',
     ),
   );
+  assert.ok(
+    trustedContract.deployment.requiredAdapterCapabilities.includes(
+      'confirmed-login-recovery-readiness-v1',
+    ),
+  );
 
   const { root, contractPath } = await createFixture();
   await addLoginRecoveryFixture(root, contractPath);
@@ -925,6 +936,17 @@ test('protected login recovery requires its migration, tool, and host capability
   );
 
   contract.deployment.requiredAdapterCapabilities.push('protected-login-recovery-issuance-v1');
+  contract.deployment.requiredAdapterCapabilities =
+    contract.deployment.requiredAdapterCapabilities.filter(
+      capability => capability !== 'confirmed-login-recovery-readiness-v1',
+    );
+  await fs.writeFile(contractPath, JSON.stringify(contract));
+  await assert.rejects(
+    createRuntimeManifest(root, { contractPath, source }),
+    /deployment compatibility contract/,
+  );
+
+  contract.deployment.requiredAdapterCapabilities.push('confirmed-login-recovery-readiness-v1');
   const requiredFiles = contract.requiredFiles;
   for (const missingFile of loginRecoveryPaths) {
     contract.requiredFiles = requiredFiles.filter(file => file !== missingFile);

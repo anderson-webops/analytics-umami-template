@@ -164,6 +164,10 @@ async function run() {
     path.resolve('scripts/issue-login-recovery.ts'),
     path.join(runtimeScriptsDirectory, 'issue-login-recovery.mjs'),
   );
+  await bundleRuntimeScript(
+    path.resolve('scripts/check-login-recovery-readiness.ts'),
+    path.join(runtimeScriptsDirectory, 'check-login-recovery-readiness.mjs'),
+  );
   await copyRuntimePath(
     path.resolve('scripts/start-runtime.mjs'),
     path.join(runtimeScriptsDirectory, 'start-production.mjs'),

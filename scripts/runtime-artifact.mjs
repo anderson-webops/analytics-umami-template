@@ -230,6 +230,7 @@ function validateDeploymentContract(deployment) {
     'unverified-revenue-materialization-disabled-v1',
     'attested-revenue-ledger-v1',
     'protected-login-recovery-issuance-v1',
+    'confirmed-login-recovery-readiness-v1',
   ]);
   const knownHostControls = new Set([
     'service-user',
@@ -423,6 +424,7 @@ async function readContract(contractPath = defaultContractPath) {
   ].filter(file => contract.requiredFiles.includes(file));
   const loginRecoveryFiles = [
     ...loginRecoveryMigrations,
+    'runtime-scripts/check-login-recovery-readiness.mjs',
     'runtime-scripts/issue-login-recovery.mjs',
   ];
   const loginRecoveryDeclared = loginRecoveryFiles.some(file =>
@@ -432,8 +434,13 @@ async function readContract(contractPath = defaultContractPath) {
     contract.deployment?.requiredAdapterCapabilities.includes(
       'protected-login-recovery-issuance-v1',
     ) ?? false;
+  const loginRecoveryReadinessCapability =
+    contract.deployment?.requiredAdapterCapabilities.includes(
+      'confirmed-login-recovery-readiness-v1',
+    ) ?? false;
   if (
     loginRecoveryDeclared !== loginRecoveryCapability ||
+    loginRecoveryCapability !== loginRecoveryReadinessCapability ||
     (loginRecoveryCapability && loginRecoveryMigrations.length !== 1) ||
     (loginRecoveryCapability &&
       !loginRecoveryFiles.every(file => contract.requiredFiles.includes(file)))

@@ -17,7 +17,11 @@ import {
   reserveLoginOverflowAttempt,
   reserveLoginPasswordWork,
 } from '@/lib/login-rate-limit';
-import { consumeLoginRecoveryCode, lookupLoginRecoveryCode } from '@/lib/login-recovery';
+import {
+  consumeLoginRecoveryCode,
+  hasConfirmedActiveLoginRecovery,
+  lookupLoginRecoveryCode,
+} from '@/lib/login-recovery';
 import {
   checkPassword,
   hasDefaultPassword,
@@ -215,6 +219,17 @@ export async function POST(request: Request) {
   const { id, role, createdAt, sessionGeneration } = user;
   const passwordChangeRequired = hasDefaultPassword(user);
   const authClient = '$primary' in prisma.client ? prisma.client.$primary() : prisma.client;
+  if (!recoveryMatch) {
+    let recoveryReady: boolean;
+    try {
+      recoveryReady = await hasConfirmedActiveLoginRecovery(authClient, id, user.password);
+    } catch {
+      return serviceUnavailable({ message: 'Login verification is temporarily unavailable' });
+    }
+    if (!recoveryReady) {
+      return unauthorized({ code: 'incorrect-username-password' });
+    }
+  }
   const twoFactor = await authClient.twoFactorAuth.findUnique({ where: { userId: id } });
 
   let passwordHash = user.password;

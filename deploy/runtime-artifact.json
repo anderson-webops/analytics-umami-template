@@ -52,6 +52,7 @@
     "public/recorder.js",
     "public/script.js",
     "runtime-scripts/artifact-smoke.mjs",
+    "runtime-scripts/check-login-recovery-readiness.mjs",
     "runtime-scripts/check-db.mjs",
     "runtime-scripts/check-env.mjs",
     "runtime-scripts/issue-login-recovery.mjs",
@@ -157,6 +158,7 @@
       "unverified-revenue-materialization-disabled-v1",
       "attested-revenue-ledger-v1",
       "protected-login-recovery-issuance-v1",
+      "confirmed-login-recovery-readiness-v1",
       "version-aware-readiness-v1"
     ],
     "probes": {
