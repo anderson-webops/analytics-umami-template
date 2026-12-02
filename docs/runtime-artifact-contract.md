@@ -269,7 +269,13 @@ ledger and schema to match the release. No pending migration is allowed to run
 after historical drift is detected. All supported migration commands use this
 gate. If `DIRECT_DATABASE_URL` is configured, the gate also proves it resolves
 to the same PostgreSQL cluster, database, and schema as `DATABASE_URL` before
-mutation. The artifact bundles `check-env.js` and
+mutation. Migration connections use an explicit numeric IPv4 or IPv6 address
+so the preflight and Prisma migration cannot resolve the same name to different
+targets. Runtime connections may keep DNS hostnames. A separately configured
+migration address must meet the existing transport policy; verified TLS on a
+non-private address requires a certificate valid for that address. Named
+container aliases require verified TLS and do not qualify as private hosts.
+The artifact bundles `check-env.js` and
 `check-db.js`; runtime startup passes `--verify-only`, verifies every included
 migration name and checksum plus required schema, active-administrator, role,
 and team-owner invariants. The launcher then replaces itself with `server.js`,

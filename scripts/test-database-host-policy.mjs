@@ -5,15 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { isPrivateDatabaseHost } from './database-host-policy.mjs';
 import { assertDatabaseTransport, DatabaseTransportError } from './database-transport.mjs';
 
-test('recognizes only explicit local database aliases', () => {
-  for (const hostname of ['localhost', 'db', 'postgres', 'host.docker.internal', 'DB']) {
-    assert.equal(isPrivateDatabaseHost(hostname), true, hostname);
-  }
+test('recognizes the local database hostname', () => {
+  assert.equal(isPrivateDatabaseHost('localhost'), true);
 });
 
 test('does not exempt arbitrary single-label or public hostnames from TLS', () => {
   for (const hostname of [
     'db-host',
+    'db',
+    'DB',
+    'postgres',
+    'host.docker.internal',
     'database',
     'metadata',
     'db.example.com',
@@ -342,6 +344,26 @@ test('production environment validation rejects insecure direct and replica URLs
       new RegExp(`${name} must not override or repeat PostgreSQL connection settings`),
     );
   }
+});
+
+test('migration requires an address-pinned target before any database connection', () => {
+  const checker = fileURLToPath(new URL('./check-db.js', import.meta.url));
+  const result = spawnSync(process.execPath, [checker, '--migrate-only'], {
+    env: {
+      PATH: process.env.PATH || '/usr/bin:/bin',
+      DOTENV_CONFIG_PATH: '/dev/null',
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://fixture:fixture@127.0.0.1/fixture',
+      DIRECT_DATABASE_URL:
+        'postgresql://fixture:fixture@migration.example.invalid/fixture?sslmode=verify-full',
+    },
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /Migration target must use a numeric IP address/);
+  assert.doesNotMatch(result.stdout, /Database connection successful|Database is up to date/);
 });
 
 test('guarded migration and startup paths reject unsafe database transport before connection', () => {

@@ -3,6 +3,7 @@ import 'dotenv/config';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import { isIP } from 'node:net';
 import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
@@ -120,7 +121,13 @@ async function initialize() {
   }
 
   databaseUrl = parseDatabaseUrl('DATABASE_URL', { required: true });
-  migrationUrl = parseDatabaseUrl('DIRECT_DATABASE_URL') || databaseUrl;
+  const directUrl = parseDatabaseUrl('DIRECT_DATABASE_URL');
+  migrationUrl = directUrl || databaseUrl;
+  if (!verifyOnly && !isIP(migrationUrl.hostname.replace(/^\[|\]$/g, ''))) {
+    throw new Error(
+      'Migration target must use a numeric IP address. Set an address-pinned DIRECT_DATABASE_URL when DATABASE_URL uses a hostname.',
+    );
+  }
   const schema = databaseUrl.searchParams.get('schema');
   const adapter = new PrismaPg(databaseConnectionOptions(databaseUrl), { schema });
 
