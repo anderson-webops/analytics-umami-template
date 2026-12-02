@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -37,7 +38,7 @@ const expectedVersions = {
   proggy: '5.0.0',
   'spdx-expression-parse': '5.0.0',
   'supports-color': '11.0.0',
-  tar: '8.0.5-webops.1',
+  tar: '8.0.5-webops.2',
 };
 
 async function fixture(context) {
@@ -82,6 +83,25 @@ function runNpm(directory, argumentsList) {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return result.stdout;
 }
+
+test('the locked npm CLI installs a local package archive with a fresh cache', async context => {
+  const source = await fixture(context);
+  const target = await fixture(context);
+  const sample = randomBytes(512 * 1024);
+  await writeFile(
+    path.join(target, 'package.json'),
+    JSON.stringify({ name: 'cold-install-host', version: '1.0.0', private: true }),
+  );
+  await writeFile(path.join(source, 'fixture.bin'), sample);
+  const archiveName = runNpm(source, ['pack', '--ignore-scripts']).trim();
+  assert.equal(archiveName, 'tool-compat-fixture-1.0.0.tgz');
+  const archive = path.join(source, archiveName);
+  runNpm(target, ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive]);
+  assert.deepEqual(
+    await readFile(path.join(target, 'node_modules/tool-compat-fixture/fixture.bin')),
+    sample,
+  );
+});
 
 test('the actual npm graph resolves all thirteen reviewed major versions without obsolete nested copies', async () => {
   const lock = JSON.parse(await readFile(path.join(prefix, 'package-lock.json'), 'utf8'));

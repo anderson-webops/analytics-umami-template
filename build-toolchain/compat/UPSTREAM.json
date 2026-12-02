@@ -37,6 +37,7 @@
     {
       "name": "tar",
       "version": "8.0.5",
+      "revision": 2,
       "integrity": "sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==",
       "exports": {
         "./package.json": "./package.json",

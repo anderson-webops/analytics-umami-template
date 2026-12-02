@@ -48,6 +48,8 @@ try {
   for (const input of inputs.packages) {
     assert.match(input.name, /^[a-z-]+$/);
     assert.match(input.version, /^\d+\.\d+\.\d+$/);
+    const revision = input.revision ?? 1;
+    assert.ok(Number.isSafeInteger(revision) && revision >= 1);
     const upstreamName = `${input.name}-${input.version}.tgz`;
     const upstreamPath = path.join(source, 'upstream', upstreamName);
     const upstream = await readFile(intake ? path.join(intake, upstreamName) : upstreamPath);
@@ -89,7 +91,7 @@ try {
     assert.equal(metadata.license, input.license);
     assert.ok((await readFile(path.join(payload, input.licenseFile))).length > 0);
     const originalModule = await readFile(path.join(payload, input.module));
-    metadata.version = `${input.version}-webops.1`;
+    metadata.version = `${input.version}-webops.${revision}`;
     metadata.private = true;
     metadata.main = './compat.cjs';
     metadata.types = './compat.d.cts';

@@ -17,7 +17,7 @@ function create(options, files) {
 function extract(options, files) {
   if (options.file || options.f || options.input !== undefined) return tar.extract(options, files);
   const input = new PassThrough();
-  const completed = tar.extract({ ...options, input }, files);
+  const completed = tar.extract({ ...options, input: input.iterator({ destroyOnReturn: false }) }, files);
   const stream = new Writable({
     write(chunk, encoding, done) {
       input.write(chunk, encoding, done);
@@ -31,7 +31,7 @@ function extract(options, files) {
       done(error);
     },
   });
-  completed.catch(error => stream.destroy(error));
+  completed.then(() => input.resume(), error => stream.destroy(error));
   stream.once('finish', () => stream.emit('end'));
   return stream;
 }

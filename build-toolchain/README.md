@@ -19,6 +19,9 @@ exports, types and licenses while adding reviewed CommonJS bridges.
 The tar 8 bridge adapts the npm toolchain's legacy stream callers; npm uses
 the unchanged tar 8 library to parse, extract and create archives. The
 compatibility-input lock independently audits the original tar 8 release.
+After extraction completes, the bridge drains the remaining input without
+closing the caller's stream early. The locked npm suite covers cold installs
+from local package archives.
 Original registry archives and their integrity records remain under `compat/`.
 Its minimum Node26.13.0 records the original input qualification; application,
 CI and toolchain execution require the selected Node26.13.1 runtime.
