@@ -15,9 +15,9 @@ const databaseUrl = new URL(process.env.DATABASE_URL || '');
 
 if (
   !['postgres:', 'postgresql:'].includes(databaseUrl.protocol) ||
-  !['127.0.0.1', 'localhost', '[::1]'].includes(databaseUrl.hostname)
+  !['127.0.0.1', '[::1]'].includes(databaseUrl.hostname)
 ) {
-  throw new Error('The migration bridge test requires an explicit loopback PostgreSQL database.');
+  throw new Error('The migration bridge test requires a numeric loopback PostgreSQL address.');
 }
 
 const repositoryRoot = path.resolve(import.meta.dirname, '..');
@@ -239,23 +239,32 @@ function runDatabaseCheck(
 async function runMigrationTargetIdentityScenario() {
   const primarySchema = `analytics_migration_primary_${crypto.randomBytes(4).toString('hex')}`;
   const directSchema = `analytics_migration_direct_${crypto.randomBytes(4).toString('hex')}`;
-  const primaryUrl = new URL(databaseUrl);
-  const equivalentUrl = new URL(databaseUrl);
+  const applicationUrl = new URL(databaseUrl);
+  const pinnedUrl = new URL(databaseUrl);
   const differentUrl = new URL(databaseUrl);
 
-  primaryUrl.searchParams.set('schema', primarySchema);
-  equivalentUrl.hostname = databaseUrl.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
-  equivalentUrl.searchParams.set('schema', primarySchema);
+  applicationUrl.hostname = 'localhost';
+  applicationUrl.searchParams.set('schema', primarySchema);
+  pinnedUrl.searchParams.set('schema', primarySchema);
   differentUrl.searchParams.set('schema', directSchema);
 
   await client.query(`CREATE SCHEMA ${quoteIdentifier(primarySchema)}`);
   await client.query(`CREATE SCHEMA ${quoteIdentifier(directSchema)}`);
 
   try {
-    runPrismaMigrate(primaryUrl.toString());
+    runPrismaMigrate(pinnedUrl.toString());
 
-    const equivalentResult = runDatabaseCheck(primaryUrl.toString(), {
-      directConnectionString: equivalentUrl.toString(),
+    const unpinnedResult = runDatabaseCheck(applicationUrl.toString(), {
+      args: ['--migrate-only'],
+    });
+    assert.notEqual(unpinnedResult.status, 0, 'A hostname migration target was accepted.');
+    assert.match(
+      `${unpinnedResult.stdout || ''}${unpinnedResult.stderr || ''}`,
+      /numeric IP address/,
+    );
+
+    const equivalentResult = runDatabaseCheck(applicationUrl.toString(), {
+      directConnectionString: pinnedUrl.toString(),
       args: ['--migrate-only'],
     });
     assert.equal(
@@ -264,7 +273,7 @@ async function runMigrationTargetIdentityScenario() {
       `Equivalent database endpoints were rejected.\n${equivalentResult.stdout || ''}${equivalentResult.stderr || ''}`,
     );
 
-    const mismatchedResult = runDatabaseCheck(primaryUrl.toString(), {
+    const mismatchedResult = runDatabaseCheck(applicationUrl.toString(), {
       directConnectionString: differentUrl.toString(),
       args: ['--migrate-only'],
     });
