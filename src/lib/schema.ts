@@ -10,6 +10,7 @@ import {
   ENTITY_TYPE,
   FIELD_LENGTH,
   FILTER_COLUMNS,
+  MAX_PAGE_SIZE,
   UNIT_TYPES,
 } from './constants';
 
@@ -174,7 +175,7 @@ export const annotationSchema = z
 
 export const pagingParams = {
   page: z.coerce.number().int().positive().max(10_000).optional(),
-  pageSize: z.coerce.number().int().positive().max(500).optional(),
+  pageSize: z.coerce.number().int().positive().max(MAX_PAGE_SIZE).optional(),
   maxResults: z.coerce.number().int().positive().max(10_000).optional(),
 };
 

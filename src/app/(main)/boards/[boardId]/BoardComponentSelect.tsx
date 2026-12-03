@@ -14,6 +14,7 @@ import {
   isBoardComponentSupported,
   isOpenBoardType,
 } from '@/lib/boards';
+import { MAX_PAGE_SIZE } from '@/lib/constants';
 import type { BoardComponentConfig } from '@/lib/types';
 import {
   type ComponentDefinition,
@@ -177,7 +178,7 @@ export function BoardComponentSelect({
       const entries = await Promise.all(
         types.map(async type => {
           const response = await get(`/websites/${resolvedEntityId}/${type}s`, {
-            pageSize: 1000,
+            pageSize: MAX_PAGE_SIZE,
           });
 
           return [type, response.data] as const;

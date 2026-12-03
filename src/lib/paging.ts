@@ -1,8 +1,7 @@
-import { DEFAULT_PAGE_SIZE } from '@/lib/constants';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/constants';
 import type { QueryFilters } from '@/lib/types';
 
 const MAX_PAGE = 10_000;
-const MAX_PAGE_SIZE = 500;
 const MAX_RESULTS = 10_000;
 const SAFE_ORDER_BY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 

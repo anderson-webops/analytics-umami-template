@@ -13,6 +13,7 @@ import {
 import { useWebsitePageviewsQuery } from '@/components/hooks/queries/useWebsitePageviewsQuery';
 import { PageviewsChart } from '@/components/metrics/PageviewsChart';
 import { type AnnotationRange, getAnnotationDateRangeValue } from '@/lib/annotations';
+import { MAX_PAGE_SIZE } from '@/lib/constants';
 import { alignCompareSeries, DATE_FUNCTIONS, minDate } from '@/lib/date';
 
 export function WebsiteChart({
@@ -37,7 +38,7 @@ export function WebsiteChart({
   const { router, updateParams } = useNavigation();
   const { data: annotationData } = useWebsiteAnnotationsQuery(
     websiteId,
-    { startAt, endAt, pageSize: 1000 },
+    { startAt, endAt, pageSize: MAX_PAGE_SIZE },
     { enabled: !!showAnnotations && !!websiteId },
   );
   const { data, isLoading, isFetching, error } = useWebsitePageviewsQuery({
