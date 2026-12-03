@@ -1,8 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 
-const integrationTest = process.env.POSTGRES_EVENT_SERIES_TEST_URL ? test : test.skip;
+const integrationEnabled = Boolean(process.env.POSTGRES_EVENT_SERIES_TEST_URL);
+const integrationTest = integrationEnabled ? test : test.skip;
+let getValues: typeof import('./getValues').getValues;
+
+if (integrationEnabled) {
+  beforeAll(async () => {
+    ({ getValues } = await import('./getValues'));
+  }, 20_000);
+}
 
 integrationTest(
   'PostgreSQL value discovery separates public pageviews from trusted custom events',
@@ -50,7 +58,6 @@ integrationTest(
         ]);
       }
 
-      const { getValues } = await import('./getValues');
       const eventNames = await getValues(websiteId, 'event_name', filters);
       expect(eventNames.map(({ value }) => value)).toEqual(['verified']);
 
