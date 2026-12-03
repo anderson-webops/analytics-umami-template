@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { confirmFixtureLoginRecovery } from './fixtures/login-recovery';
 import { type Auth, authHeaders, loginViaApi, umamiUser } from './helpers';
 
 const SECONDARY_USERNAME = 'security-secondary-admin';
@@ -73,6 +74,7 @@ test.describe('Authorization and role-transition security', () => {
     secondaryId = created.id;
 
     expect(create.status()).toBe(200);
+    await confirmFixtureLoginRecovery(secondaryId);
 
     const adminSession = await loginViaApi(request, SECONDARY_USERNAME, SECONDARY_PASSWORD);
     const demotion = await request.post(`/api/users/${secondaryId}`, {
@@ -135,6 +137,7 @@ test.describe('Authorization and role-transition security', () => {
 
       expect(response.status()).toBe(200);
       setId(body.id);
+      await confirmFixtureLoginRecovery(body.id);
     }
 
     const createTeam = await request.post('/api/teams', {

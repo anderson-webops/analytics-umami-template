@@ -90,13 +90,13 @@ jobs:
       postgres:
         image: postgres:15.18-alpine3.24@sha256:3d0f7584ed7d04e27fa050d6683a74746608faf21f202be78460d679cc56461f
         env:
-          POSTGRES_DB: umami
-          POSTGRES_USER: umami
+          POSTGRES_DB: umami_browser_e2e
+          POSTGRES_USER: umami_browser_e2e
           POSTGRES_PASSWORD: database-${{ github.run_id }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U umami -d umami"
+          --health-cmd "pg_isready -U umami_browser_e2e -d umami_browser_e2e"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -104,7 +104,7 @@ jobs:
     env:
       APP_SECRET: test-${{ github.sha }}
       DATABASE_TYPE: postgresql
-      DATABASE_URL: postgresql://umami:database-${{ github.run_id }}@127.0.0.1:5432/umami
+      DATABASE_URL: postgresql://umami_browser_e2e:database-${{ github.run_id }}@127.0.0.1:5432/umami_browser_e2e
       UMAMI_PASSWORD: Test-admin-${{ github.run_id }}-A9!
       UMAMI_USER: admin
       UMAMI_USER_ID: 41e2b680-648e-4b09-bcd7-3e2b10c06264
