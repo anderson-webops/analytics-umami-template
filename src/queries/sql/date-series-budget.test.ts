@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const filters = {
   startDate: new Date('2026-09-01T00:00:00Z'),
@@ -105,7 +105,7 @@ describe.each(['prisma', 'clickhouse'] as const)('%s date-series budget', backen
 });
 
 describe.each(['event', 'session'] as const)('%s date-series route', source => {
-  test('returns a bounded client error only for date-series overflow', async () => {
+  async function loadRoute() {
     vi.resetModules();
 
     const { DateSeriesLimitError } = await import('@/lib/date-series-budget');
@@ -134,6 +134,17 @@ describe.each(['event', 'session'] as const)('%s date-series route', source => {
       source === 'event'
         ? await import('@/app/api/websites/[websiteId]/event-data-pivot/date-series/route')
         : await import('@/app/api/websites/[websiteId]/session-data/date-series/route');
+    return { route, query, canView };
+  }
+
+  let fixture: Awaited<ReturnType<typeof loadRoute>>;
+
+  beforeEach(async () => {
+    fixture = await loadRoute();
+  }, 20_000);
+
+  test('returns a bounded client error only for date-series overflow', async () => {
+    const { route, query, canView } = fixture;
     const request = new Request('https://analytics.example.test/api/date-series');
     const context = { params: Promise.resolve({ websiteId: 'website-1' }) };
     const response = await route.GET(request, context);
