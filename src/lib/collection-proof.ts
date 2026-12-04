@@ -3,10 +3,15 @@ import {
   parseCollectionProvenancePolicies,
   parseCollectionServerKeys,
 } from '../../scripts/collection-key-config.mjs';
+import { type CollectorSignaturePurpose, verifyCollectionSignature } from './collection-signature';
 
 export type CollectionScope = 'event' | 'identity' | 'revenue' | 'recorder' | 'performance';
 
-type CollectionProvenanceMode = 'compatibility' | 'browser-origin' | 'backend-only';
+type CollectionProvenanceMode =
+  | 'compatibility'
+  | 'browser-origin'
+  | 'backend-only'
+  | 'signed-browser-origin';
 let provenanceCache:
   | { configured: string; modes: Map<string, CollectionProvenanceMode> | null }
   | undefined;
@@ -26,6 +31,7 @@ export type CollectionKeyBinding = {
   ownerType: 'user' | 'team';
   ownerId: string;
   generation: number;
+  signingPublicKey?: string;
 };
 
 type CollectionKey = Omit<CollectionKeyBinding, 'keyDigest'> & {
@@ -91,13 +97,19 @@ export function getBackendCollectionProof(
   websiteId: string,
   requiredScopes: CollectionScope[],
 ): string | null {
-  return getMatchingKey(request, websiteId, requiredScopes)?.sha256 ?? null;
+  const key = getMatchingKey(request, websiteId, requiredScopes);
+  return key &&
+    !key.signingPublicKey &&
+    getCollectionProvenanceMode(websiteId) !== 'signed-browser-origin'
+    ? key.sha256
+    : null;
 }
 
 export function getBackendCollectionRequest(
   request: Request,
   websiteId: string,
   requiredScopes: CollectionScope[],
+  purpose: CollectorSignaturePurpose,
 ): BackendCollectionRequest | null {
   const key = getMatchingKey(request, websiteId, requiredScopes);
   const requestId = request.headers.get('x-umami-request-id');
@@ -114,12 +126,30 @@ export function getBackendCollectionRequest(
     return null;
   }
 
+  const nonce = requestId.toLowerCase();
+  if (
+    (getCollectionProvenanceMode(websiteId) === 'signed-browser-origin' && !key.signingPublicKey) ||
+    (!key.signingPublicKey && request.headers.has('x-umami-signature')) ||
+    (key.signingPublicKey &&
+      !verifyCollectionSignature(
+        request,
+        websiteId,
+        purpose,
+        timestamp,
+        nonce,
+        key.signingPublicKey,
+      ))
+  ) {
+    return null;
+  }
+
   return {
     keyDigest: key.sha256,
     ownerType: key.ownerType,
     ownerId: key.ownerId,
     generation: key.generation,
-    requestId: requestId.toLowerCase(),
+    ...(key.signingPublicKey ? { signingPublicKey: key.signingPublicKey } : {}),
+    requestId: nonce,
   };
 }
 
@@ -128,12 +158,19 @@ export function hasActiveCollectionKey(
   binding: CollectionKeyBinding,
   scope: CollectionScope,
 ) {
+  if (
+    getCollectionProvenanceMode(websiteId) === 'signed-browser-origin' &&
+    !binding.signingPublicKey
+  ) {
+    return false;
+  }
   return getConfiguredKeys(websiteId).some(
     key =>
       key.sha256 === binding.keyDigest &&
       key.ownerType === binding.ownerType &&
       key.ownerId === binding.ownerId &&
       key.generation === binding.generation &&
+      key.signingPublicKey === binding.signingPublicKey &&
       key.scopes.includes(scope),
   );
 }

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createCacheToken, parseCacheToken } from '@/lib/cache-token';
 import { secret } from '@/lib/crypto';
@@ -149,6 +149,53 @@ test('permit expires and never accepts public cache or tampering', () => {
   vi.useFakeTimers();
   vi.setSystemTime(Date.now() + 61_000);
   expect(hasCollectionPermit(permit, cache, 'heatmap', 'https://example.com')).toBe(false);
+});
+
+test('switching to signed collection preserves only permits bound to the current signing key', () => {
+  const cache = setup();
+  const origin = 'https://example.com';
+  const legacy = createCollectionPermit(cache, 'record', BINDING, origin, 'example.com');
+  expect(hasCollectionPermit(legacy, cache, 'record', origin)).toBe(true);
+
+  vi.stubEnv(
+    'COLLECTION_PROVENANCE_JSON',
+    JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'signed-browser-origin' }]),
+  );
+  expect(hasCollectionPermit(legacy, cache, 'record', origin)).toBe(false);
+
+  function setSigningKey() {
+    const { x: signingPublicKey = '' } = generateKeyPairSync('ed25519').publicKey.export({
+      format: 'jwk',
+    });
+    vi.stubEnv(
+      'COLLECTION_SERVER_KEYS_JSON',
+      JSON.stringify({
+        [WEBSITE_ID]: [
+          {
+            sha256: DIGEST,
+            scopes: ['recorder'],
+            ownerType: 'user',
+            ownerId: OWNER_ID,
+            generation: 0,
+            signingPublicKey,
+          },
+        ],
+      }),
+    );
+    return signingPublicKey;
+  }
+
+  const signingPublicKey = setSigningKey();
+  const signed = createCollectionPermit(
+    cache,
+    'record',
+    { ...BINDING, signingPublicKey },
+    origin,
+    'example.com',
+  );
+  expect(hasCollectionPermit(signed, cache, 'record', origin)).toBe(true);
+  setSigningKey();
+  expect(hasCollectionPermit(signed, cache, 'record', origin)).toBe(false);
 });
 
 test('a domain change invalidates an otherwise valid recorder permit', () => {

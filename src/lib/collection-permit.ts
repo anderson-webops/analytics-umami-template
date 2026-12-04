@@ -27,6 +27,7 @@ interface CollectionPermit {
   ownerType: 'user' | 'team';
   ownerId: string;
   generation: number;
+  signingPublicKey?: string;
   consent: true;
   maskLevel: 'strict';
 }
@@ -54,6 +55,7 @@ export function createCollectionPermit(
     ownerType: binding.ownerType,
     ownerId: binding.ownerId,
     generation: binding.generation,
+    ...(binding.signingPublicKey ? { signingPublicKey: binding.signingPublicKey } : {}),
     consent: true,
     maskLevel: 'strict',
   };

@@ -43,7 +43,12 @@ export async function POST(request: Request) {
       return error();
     }
 
-    const backendRequest = getBackendCollectionRequest(request, body.website, ['recorder']);
+    const backendRequest = getBackendCollectionRequest(
+      request,
+      body.website,
+      ['recorder'],
+      'recording-permit',
+    );
     const cache = parseCacheToken(request.headers.get('x-umami-cache'), secret());
 
     if (

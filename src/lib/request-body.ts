@@ -1,7 +1,14 @@
+import { createHash } from 'node:crypto';
+
 const requestBodySizes = new WeakMap<Request, number>();
+const requestBodyDigests = new WeakMap<Request, string>();
 
 export function getRequestBodySize(request: Request): number | undefined {
   return requestBodySizes.get(request);
+}
+
+export function getRequestBodyDigest(request: Request): string | undefined {
+  return requestBodyDigests.get(request);
 }
 
 const DEFAULT_MAX_API_BODY_BYTES = 1024 * 1024;
@@ -82,6 +89,10 @@ export async function readRequestBodyBytes(request: Request, maxBodyBytes?: numb
 
 export async function getJsonBody(request: Request, maxBodyBytes?: number) {
   const bytes = await readRequestBodyBytes(request, maxBodyBytes);
+
+  if (request.headers.has('x-umami-signature')) {
+    requestBodyDigests.set(request, createHash('sha256').update(bytes).digest('hex'));
+  }
 
   try {
     const text = new TextDecoder().decode(bytes);

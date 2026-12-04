@@ -210,13 +210,16 @@ async function collectRequest(
     const requestOrigin = request.headers.get('origin');
     const provenanceMode = websiteId ? getCollectionProvenanceMode(websiteId) : null;
     const requiresProvenanceProof =
-      provenanceMode === 'backend-only' || (provenanceMode === 'browser-origin' && !requestOrigin);
+      provenanceMode === 'backend-only' ||
+      ((provenanceMode === 'browser-origin' || provenanceMode === 'signed-browser-origin') &&
+        !requestOrigin) ||
+      request.headers.has('x-umami-signature');
     const proofScopes: CollectionScope[] =
       requiresProvenanceProof && !requiredScopes.length ? ['event'] : requiredScopes;
 
     const backendRequest =
       proofScopes.length && websiteId
-        ? getBackendCollectionRequest(request, websiteId, proofScopes)
+        ? getBackendCollectionRequest(request, websiteId, proofScopes, 'collect')
         : null;
     const backendKeyDigest = backendRequest?.keyDigest;
 

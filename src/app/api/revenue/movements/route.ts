@@ -37,7 +37,12 @@ export async function POST(request: Request) {
       return noStore(error());
     }
 
-    const backendRequest = getBackendCollectionRequest(request, body.website, ['revenue']);
+    const backendRequest = getBackendCollectionRequest(
+      request,
+      body.website,
+      ['revenue'],
+      'revenue-movement',
+    );
 
     if (!backendRequest) {
       return noStore(forbidden({ message: 'Backend collection authorization required.' }));

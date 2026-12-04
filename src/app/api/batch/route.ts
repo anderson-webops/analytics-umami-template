@@ -4,7 +4,7 @@ import { getCollectionIpLimit, transferCollectionIpLimit } from '@/lib/collectio
 import { corsPreflight, withTrackingOrigin } from '@/lib/cors';
 import { uuid } from '@/lib/crypto';
 import { parseRequest } from '@/lib/request';
-import { json, serverError, tooManyRequests } from '@/lib/response';
+import { badRequest, json, serverError, tooManyRequests } from '@/lib/response';
 import { anyObjectParam } from '@/lib/schema';
 
 const MAX_BATCH_SIZE = 20;
@@ -25,6 +25,10 @@ export async function POST(request: Request) {
 
     if (collectionLimit.blocked) {
       return tooManyRequests(collectionLimit.retryAfter);
+    }
+
+    if (request.headers.has('x-umami-signature')) {
+      return badRequest({ message: 'Send signed collection requests individually.' });
     }
 
     const { body, error } = await parseRequest(request, schema, {
