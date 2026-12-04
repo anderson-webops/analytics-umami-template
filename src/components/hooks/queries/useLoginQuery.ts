@@ -19,5 +19,5 @@ export function useLoginQuery() {
     enabled: !user,
   });
 
-  return { user, setUser, ...query };
+  return { ...query, user, setUser, error: user ? null : query.error };
 }
