@@ -2358,6 +2358,47 @@ describe('identify collection', () => {
 });
 
 describe('performance collection', () => {
+  test('backend measurements require their own website credential and retain measurement budgets', async () => {
+    const event = {
+      type: 'performance',
+      payload: {
+        website: WEBSITE_ID,
+        hostname: 'example.com',
+        url: '/',
+        lcp: 950,
+        measurementSource: 'backend',
+      },
+    };
+    const headers = { authorization: `Bearer ${BACKEND_CREDENTIAL}` };
+    expect((await callPOST(event)).status).toBe(403);
+    expect((await callPOST(event, { headers })).status).toBe(403);
+    expect(reserveActiveCollectionBudgetMock).not.toHaveBeenCalled();
+    expect(saveEventMock).not.toHaveBeenCalled();
+
+    const keys = JSON.parse(process.env.COLLECTION_SERVER_KEYS_JSON ?? '{}');
+    keys[WEBSITE_ID][0].scopes = ['performance'];
+    vi.stubEnv('COLLECTION_SERVER_KEYS_JSON', JSON.stringify(keys));
+    const response = await callPOST(event, { headers });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ cache: null });
+    expect(reserveActiveCollectionBudgetMock).toHaveBeenCalledWith(
+      'website',
+      WEBSITE_ID,
+      expect.anything(),
+      expect.any(String),
+      'anonymous',
+      expect.objectContaining({ requestId: expect.any(String) }),
+      true,
+    );
+    expect(reserveBackendCollectionRequestMock).toHaveBeenCalledOnce();
+    expect(saveEventMock.mock.calls[0][0]).toMatchObject({
+      websiteId: WEBSITE_ID,
+      eventType: EVENT_TYPE.performance,
+      trustTier: COLLECTION_TRUST_TIER.backendAuthorized,
+      lcp: 950,
+    });
+  });
+
   test('saves a performance event with the web vitals metrics', async () => {
     await callPOST({
       type: 'performance',
@@ -2377,6 +2418,7 @@ describe('performance collection', () => {
     expect(saveEventMock.mock.calls[0][0]).toMatchObject({
       eventType: EVENT_TYPE.performance,
       urlPath: '/dashboard',
+      trustTier: COLLECTION_TRUST_TIER.unverified,
       lcp: 1200,
       inp: 50,
       cls: 0.05,

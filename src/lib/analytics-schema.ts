@@ -84,11 +84,14 @@ export const goalDefinitionSchema = z.object({
   parameters: goalParametersSchema,
 });
 
-export const performanceStatsQuerySchema = analyticsSchema({});
+const measurementSource = z.enum(['public', 'backend']).optional();
+export const performanceStatsQuerySchema = analyticsSchema({ measurementSource });
 export const performanceChartQuerySchema = analyticsSchema({
+  measurementSource,
   metric: z.enum(['lcp', 'inp', 'cls', 'fcp', 'ttfb']).optional(),
 });
 export const performanceMetricsQuerySchema = analyticsSchema({
+  measurementSource,
   metric: z.enum(['lcp', 'inp', 'cls', 'fcp', 'ttfb']).optional(),
   type: z.enum(['path', 'title', 'device', 'browser']),
   limit: z.coerce.number().int().min(1).max(500).optional(),

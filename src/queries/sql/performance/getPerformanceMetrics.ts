@@ -1,6 +1,7 @@
 import clickhouse from '@/lib/clickhouse';
 import { SESSION_COLUMNS } from '@/lib/constants';
 import { CLICKHOUSE, PRISMA, runQuery } from '@/lib/db';
+import { getMeasurementSource } from '@/lib/measurement-source';
 import prisma from '@/lib/prisma';
 import type { QueryFilters } from '@/lib/types';
 import type { PerformanceParameters } from './getPerformance';
@@ -57,13 +58,19 @@ async function relationalQuery(
     ${joinSessionQuery}
     where website_event.website_id = {{websiteId::uuid}}
       and website_event.event_type = 5
+      and website_event.trust_tier = {{measurementTier}}
       and website_event.created_at between {{startDate}} and {{endDate}}
       ${filterQuery}
     group by ${column}
     order by p75 desc
     ${limit ? `limit ${limit}` : ''}
     `,
-    { ...queryParams, startDate, endDate },
+    {
+      ...queryParams,
+      startDate,
+      endDate,
+      measurementTier: getMeasurementSource(parameters.measurementSource).tier,
+    },
   );
 }
 
@@ -91,12 +98,18 @@ async function clickhouseQuery(
     ${cohortQuery}
     where website_event.website_id = {websiteId:UUID}
       and website_event.event_type = 5
+      and website_event.trust_tier = {measurementTier:UInt8}
       and website_event.created_at between {startDate:DateTime64} and {endDate:DateTime64}
       ${filterQuery}
     group by ${column}
     order by p75 desc
     ${limit ? `limit ${limit}` : ''}
     `,
-    { ...queryParams, startDate, endDate },
+    {
+      ...queryParams,
+      startDate,
+      endDate,
+      measurementTier: getMeasurementSource(parameters.measurementSource).tier,
+    },
   );
 }

@@ -1,4 +1,4 @@
-const SCOPES = new Set(['event', 'identity', 'revenue', 'recorder']);
+const SCOPES = new Set(['event', 'identity', 'revenue', 'recorder', 'performance']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DIGEST = /^[0-9a-f]{64}$/;
 

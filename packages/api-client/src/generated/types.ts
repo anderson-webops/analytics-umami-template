@@ -9806,6 +9806,8 @@ export interface operations {
                 /** @description Preferred language reported by the visitor browser. */
                 language?: string;
                 lcp?: number;
+                /** @constant */
+                measurementSource?: 'backend';
                 /** @description Display name of the resource. */
                 name?: string;
                 /** @description Operating system used by the visitor. */
@@ -19061,6 +19063,7 @@ export interface operations {
         language?: string;
         /** @description Whether records must match all filters or any filter. */
         match?: 'all' | 'any';
+        measurementSource?: 'public' | 'backend';
         /** @description Numeric aggregation to calculate for the selected property. */
         metric?: 'lcp' | 'inp' | 'cls' | 'fcp' | 'ttfb';
         /** @description Operating system used by the visitor. */
@@ -19211,6 +19214,7 @@ export interface operations {
         limit?: number;
         /** @description Whether records must match all filters or any filter. */
         match?: 'all' | 'any';
+        measurementSource?: 'public' | 'backend';
         /** @description Numeric aggregation to calculate for the selected property. */
         metric?: 'lcp' | 'inp' | 'cls' | 'fcp' | 'ttfb';
         /** @description Operating system used by the visitor. */
@@ -19362,6 +19366,7 @@ export interface operations {
         language?: string;
         /** @description Whether records must match all filters or any filter. */
         match?: 'all' | 'any';
+        measurementSource?: 'public' | 'backend';
         /** @description Operating system used by the visitor. */
         os?: string;
         /** @description Filter by page URL path. */

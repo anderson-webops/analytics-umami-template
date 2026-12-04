@@ -4,7 +4,7 @@ import {
   parseCollectionServerKeys,
 } from '../../scripts/collection-key-config.mjs';
 
-export type CollectionScope = 'event' | 'identity' | 'revenue' | 'recorder';
+export type CollectionScope = 'event' | 'identity' | 'revenue' | 'recorder' | 'performance';
 
 type CollectionProvenanceMode = 'compatibility' | 'browser-origin' | 'backend-only';
 let provenanceCache:

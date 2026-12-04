@@ -1,8 +1,10 @@
+import type { MeasurementSource } from '@/lib/measurement-source';
 import type { QueryFilters } from '@/lib/types';
 import { getPerformanceChart } from './getPerformanceChart';
 import { getPerformanceStats } from './getPerformanceStats';
 
 export interface PerformanceParameters {
+  measurementSource?: MeasurementSource;
   startDate: Date;
   endDate: Date;
   unit: string;
@@ -24,11 +26,14 @@ export interface PerformanceResult {
 
 // Compatibility composition for the legacy report endpoint.
 export async function getPerformance(
-  ...args: [websiteId: string, parameters: PerformanceParameters, filters: QueryFilters]
+  websiteId: string,
+  parameters: PerformanceParameters,
+  filters: QueryFilters,
 ): Promise<PerformanceResult> {
+  const publicParameters = { ...parameters, measurementSource: 'public' as const };
   const [{ chart }, summary] = await Promise.all([
-    getPerformanceChart(...args),
-    getPerformanceStats(...args),
+    getPerformanceChart(websiteId, publicParameters, filters),
+    getPerformanceStats(websiteId, publicParameters, filters),
   ]);
   return { chart, summary };
 }

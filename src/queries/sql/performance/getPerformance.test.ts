@@ -46,6 +46,23 @@ describe.each(['prisma', 'clickhouse'])('%s performance datasets', backend => {
     mocks.backend = backend;
     mocks.rawQuery.mockReset().mockResolvedValue([]);
   });
+  test('each report selects one trust tier; legacy reports always select public data', async () => {
+    const selected = { ...parameters, measurementSource: 'backend' as const };
+    await getPerformanceChart('website', selected, {});
+    await getPerformanceStats('website', selected, {});
+    await getPerformanceMetrics('website', selected, {}, 'url_path');
+    await getPerformance('website', selected, {});
+    expect(mocks.rawQuery.mock.calls.map(([, bindings]) => bindings.measurementTier)).toEqual([
+      1, 1, 1, 0, 0,
+    ]);
+    for (const [sql] of mocks.rawQuery.mock.calls) {
+      expect(sql).toContain(
+        'website_event.trust_tier = ' +
+          (backend === 'prisma' ? '{{measurementTier}}' : '{measurementTier:UInt8}'),
+      );
+    }
+  });
+
   test('chart executes only the selected metric time series', async () => {
     expect(await getPerformanceChart('website', parameters, {})).toEqual({ chart: [] });
     expect(mocks.rawQuery).toHaveBeenCalledTimes(1);

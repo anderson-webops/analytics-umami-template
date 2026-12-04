@@ -79,6 +79,27 @@ test.each([
   },
 );
 
+test('backend performance data requires user access and identifies the selected dataset', async () => {
+  const shareToken = { websiteId: 'website-1' };
+  const query = { metric: 'inp', measurementSource: 'backend' };
+  vi.mocked(canViewWebsiteSection).mockImplementation(async auth =>
+    Boolean(auth?.user || auth?.shareToken),
+  );
+  parseRequestMock.mockResolvedValueOnce({ auth: { shareToken }, query } as any);
+  const denied = await getPerformanceChartRoute(new Request('https://example.test'), websiteParams);
+  expect(denied.status).toBe(401);
+  expect(getPerformanceChartMock).not.toHaveBeenCalled();
+  parseRequestMock.mockResolvedValueOnce({ auth: { user: { id: 'member' } }, query } as any);
+  const allowed = await getPerformanceChartRoute(
+    new Request('https://example.test'),
+    websiteParams,
+  );
+  expect(allowed.status).toBe(200);
+  expect(allowed.headers.get('Cache-Control')).toBe('private, no-store');
+  expect(allowed.headers.get('X-Metric-Provenance')).toBe('backend_authorized_measurements');
+  expect(getPerformanceChartMock.mock.calls[0][1].measurementSource).toBe('backend');
+});
+
 test('keeps validated funnel window despite untrusted filters', async () => {
   parseRequestMock.mockResolvedValue({
     auth: {},

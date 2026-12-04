@@ -48,6 +48,7 @@ const trackingSchema = z
         timestamp: timestampParam.optional(),
         id: z.string().max(50).optional(),
         sessionSeed: z.uuid().optional(),
+        measurementSource: z.literal('backend').optional(),
         salt: z.string().max(100).optional(),
         browser: z.string().max(20).optional(),
         os: z.string().max(20).optional(),
@@ -62,6 +63,14 @@ const trackingSchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
+    if (data.payload.measurementSource && data.type !== COLLECTION_TYPE.performance) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Measurement source applies only to performance observations.',
+        path: ['payload', 'measurementSource'],
+      });
+    }
+
     if (!data.payload.hostname) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

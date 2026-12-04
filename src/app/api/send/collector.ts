@@ -183,6 +183,9 @@ async function collectRequest(
     }
 
     const requiredScopes: CollectionScope[] = [];
+    const backendMeasurement =
+      type === COLLECTION_TYPE.performance && payload.measurementSource === 'backend';
+    if (backendMeasurement) requiredScopes.push('performance');
 
     if (type === COLLECTION_TYPE.identify || id !== undefined) {
       requiredScopes.push('identity');
@@ -313,7 +316,7 @@ async function collectRequest(
         sourceId,
         body,
         getIpAddress(request.headers) || 'unknown',
-        backendKeyDigest && requiredScopes.length ? 'backend' : 'anonymous',
+        backendKeyDigest && requiredScopes.length && !backendMeasurement ? 'backend' : 'anonymous',
         ...(backendRequest ? [backendRequest] : []),
         ...(backendRequest ? [!clickhouse.enabled] : []),
       );
@@ -598,7 +601,9 @@ async function collectRequest(
             urlPath,
             pageTitle: safeDecodeURIComponent(title),
             eventType: EVENT_TYPE.performance,
-            trustTier: COLLECTION_TRUST_TIER.unverified,
+            trustTier: backendMeasurement
+              ? COLLECTION_TRUST_TIER.backendAuthorized
+              : COLLECTION_TRUST_TIER.unverified,
             browser,
             os,
             device,
