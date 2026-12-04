@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getCollectionProvenanceMode } from '@/lib/collection-proof';
+import { getCollectionProvenanceMode, requiresSignedCollection } from '@/lib/collection-proof';
 import { corsPreflight } from '@/lib/cors';
 import { getRecorderConfig } from '@/lib/recorder';
 import { isAllowedTrackingHostname } from '@/lib/security';
@@ -67,7 +67,7 @@ export async function GET(
     'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
     'Cross-Origin-Resource-Policy': 'cross-origin',
     Vary: 'Origin',
-    ...(getCollectionProvenanceMode(websiteId.toLowerCase()) === 'signed-browser-origin'
+    ...(requiresSignedCollection(getCollectionProvenanceMode(websiteId.toLowerCase()))
       ? {
           'Access-Control-Expose-Headers': REPLAY_GRAMMAR_HEADER,
           [REPLAY_GRAMMAR_HEADER]: REPLAY_GRAMMAR_VERSION,

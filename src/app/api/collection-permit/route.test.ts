@@ -1,10 +1,11 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createCacheToken, parseCacheToken } from '@/lib/cache-token';
 import { hasCollectionPermit } from '@/lib/collection-permit';
 import { CollectionRequestReplayError } from '@/lib/collection-proof';
 import { secret } from '@/lib/crypto';
 import { parseRequest } from '@/lib/request';
+import { getJsonBody } from '@/lib/request-body';
 import {
   getWebsite,
   reserveBackendCollectionRequest,
@@ -27,13 +28,14 @@ const OTHER_WEBSITE_ID = '22222222-2222-4222-8222-222222222222';
 const CREDENTIAL = 'a'.repeat(43);
 const DIGEST = createHash('sha256').update(CREDENTIAL).digest('hex');
 
-function cacheHeader(collectionGeneration?: number) {
+function cacheHeader(collectionGeneration?: number, bootstrapOrigin?: string) {
   return createCacheToken(
     {
       websiteId: WEBSITE_ID,
       sessionId: '33333333-3333-4333-8333-333333333333',
       visitId: '44444444-4444-4444-8444-444444444444',
       collectionGeneration,
+      bootstrapOrigin,
       iat: Math.floor(Date.now() / 1000),
       identityHash: 'a'.repeat(128),
       sessionSalt: 'b'.repeat(128),
@@ -110,6 +112,74 @@ test('only a backend credential can mint a session-and-feature-bound permit', as
   expect(vi.mocked(withActiveCollectionSource).mock.invocationCallOrder[0]).toBeLessThan(
     vi.mocked(getWebsite).mock.invocationCallOrder[0],
   );
+});
+
+test('strict permit issuance verifies both producer signature and the bootstrap origin', async () => {
+  vi.stubEnv(
+    'COLLECTION_PROVENANCE_JSON',
+    JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'signed-backend-only' }]),
+  );
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  vi.stubEnv(
+    'COLLECTION_SERVER_KEYS_JSON',
+    JSON.stringify({
+      [WEBSITE_ID]: [
+        {
+          sha256: DIGEST,
+          scopes: ['recorder'],
+          ownerType: 'user',
+          ownerId: '44444444-4444-4444-8444-444444444444',
+          generation: 0,
+          signingPublicKey: publicKey.export({ format: 'jwk' }).x,
+        },
+      ],
+    }),
+  );
+  const origin = 'https://example.com';
+  const body = JSON.stringify({ website: WEBSITE_ID, feature: 'heatmap', origin, consent: true });
+  const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+  vi.mocked(parseRequest).mockImplementation(async (request, schema) => ({
+    body: schema.parse(await getJsonBody(request)),
+  }));
+
+  function submit(cache: string) {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const nonce = randomUUID();
+    const message = JSON.stringify([
+      'umami-collector-ed25519-v1',
+      WEBSITE_ID,
+      'recording-permit',
+      timestamp,
+      nonce,
+      digest(body),
+      digest(cache),
+    ]);
+    return POST(
+      new Request('http://localhost/api/collection-permit', {
+        method: 'POST',
+        body,
+        headers: {
+          authorization: `Bearer ${CREDENTIAL}`,
+          'x-umami-cache': cache,
+          'x-umami-request-timestamp': timestamp,
+          'x-umami-request-id': nonce,
+          'x-umami-signature': sign(null, Buffer.from(message), privateKey).toString('base64url'),
+        },
+      }),
+    );
+  }
+
+  expect((await submit(cacheHeader(0))).status).toBe(403);
+  expect((await submit(cacheHeader(0, 'https://www.example.com'))).status).toBe(403);
+  expect(reserveBackendCollectionRequest).not.toHaveBeenCalled();
+  const scoped = cacheHeader(0, origin);
+  const response = await submit(scoped);
+  expect(response.status).toBe(200);
+  expect(reserveBackendCollectionRequest).toHaveBeenCalledOnce();
+  const parsed = parseCacheToken(scoped, secret());
+  if (!parsed) throw new Error('Expected a valid synthetic bootstrap cache.');
+  const { permit } = await response.json();
+  expect(hasCollectionPermit(permit, parsed, 'heatmap', origin)).toBe(true);
 });
 
 test('a changed domain cannot mint a recorder permit or consume its request ID', async () => {

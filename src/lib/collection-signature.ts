@@ -1,7 +1,11 @@
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { getRequestBodyDigest } from './request-body';
 
-export type CollectorSignaturePurpose = 'collect' | 'recording-permit' | 'revenue-movement';
+export type CollectorSignaturePurpose =
+  | 'collect'
+  | 'browser-session'
+  | 'recording-permit'
+  | 'revenue-movement';
 
 export function verifyCollectionSignature(
   request: Request,
@@ -20,12 +24,17 @@ export function verifyCollectionSignature(
     const signatureBytes = Buffer.from(signature, 'base64url');
     if (signatureBytes.toString('base64url') !== signature) return false;
 
-    const cacheDigest =
+    const contextHeader =
       purpose === 'recording-permit'
-        ? createHash('sha256')
-            .update(request.headers.get('x-umami-cache') ?? '')
-            .digest('hex')
-        : '';
+        ? 'x-umami-cache'
+        : purpose === 'browser-session'
+          ? 'origin'
+          : null;
+    const contextDigest = contextHeader
+      ? createHash('sha256')
+          .update(request.headers.get(contextHeader) ?? '')
+          .digest('hex')
+      : '';
     const message = JSON.stringify([
       'umami-collector-ed25519-v1',
       websiteId,
@@ -33,7 +42,7 @@ export function verifyCollectionSignature(
       timestamp,
       nonce,
       bodyDigest,
-      cacheDigest,
+      contextDigest,
     ]);
     const key = createPublicKey({
       key: { kty: 'OKP', crv: 'Ed25519', x: publicKey },

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { type CacheToken, parseCacheToken } from '@/lib/cache-token';
+import { type CacheToken, matchesCollectionCacheOrigin, parseCacheToken } from '@/lib/cache-token';
 import clickhouse from '@/lib/clickhouse';
 import {
   CollectionBudgetExceededError,
@@ -7,7 +7,7 @@ import {
 } from '@/lib/collection-budget';
 import { getCollectionClientKeys } from '@/lib/collection-client-key';
 import { hasCollectionPermit } from '@/lib/collection-permit';
-import { getCollectionProvenanceMode } from '@/lib/collection-proof';
+import { getCollectionProvenanceMode, requiresSignedCollection } from '@/lib/collection-proof';
 import {
   getCollectionIpLimit,
   getCollectionSourceStatus,
@@ -164,6 +164,7 @@ export async function POST(request: Request) {
     const cacheHeader = request.headers.get('x-umami-cache');
     const cache: CacheToken | null = cacheHeader ? parseCacheToken(cacheHeader, secret()) : null;
     const permit = request.headers.get('x-umami-permit');
+    const requestOrigin = request.headers.get('origin');
     const batchVersion = request.headers.get('x-umami-record-batch');
     if (batchVersion && batchVersion !== '1') {
       return withCorsHeaders(badRequest({ message: 'Unsupported replay batch version.' }));
@@ -174,7 +175,12 @@ export async function POST(request: Request) {
       !!cache.websiteId &&
       !!cache.sessionId &&
       !!cache.visitId &&
-      hasCollectionPermit(permit, cache, 'record', request.headers.get('origin'));
+      matchesCollectionCacheOrigin(
+        cache,
+        requestOrigin,
+        getCollectionProvenanceMode(cache.websiteId) === 'signed-backend-only',
+      ) &&
+      hasCollectionPermit(permit, cache, 'record', requestOrigin);
     if (hasLargeBodyPermit) {
       if (activeReplayBatches >= MAX_CONCURRENT_REPLAY_BATCHES) {
         return withCorsHeaders(tooManyRequests(1));
@@ -245,11 +251,16 @@ export async function POST(request: Request) {
     }
 
     const feature = body.type === 'record' ? 'record' : 'heatmap';
+    const provenanceMode = getCollectionProvenanceMode(websiteId);
+    const strictBootstrap = provenanceMode === 'signed-backend-only';
 
-    if (!hasCollectionPermit(permit, cache, feature, request.headers.get('origin'))) {
+    if (
+      !matchesCollectionCacheOrigin(cache, requestOrigin, strictBootstrap) ||
+      !hasCollectionPermit(permit, cache, feature, requestOrigin)
+    ) {
       return withCorsHeaders(forbidden({ message: 'Recording permission required.' }));
     }
-    const requireReplayGrammar = getCollectionProvenanceMode(websiteId) === 'signed-browser-origin';
+    const requireReplayGrammar = requiresSignedCollection(provenanceMode);
 
     const sourceStatus = await getCollectionSourceStatus(websiteId);
 

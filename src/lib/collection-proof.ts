@@ -11,7 +11,8 @@ type CollectionProvenanceMode =
   | 'compatibility'
   | 'browser-origin'
   | 'backend-only'
-  | 'signed-browser-origin';
+  | 'signed-browser-origin'
+  | 'signed-backend-only';
 let provenanceCache:
   | { configured: string; modes: Map<string, CollectionProvenanceMode> | null }
   | undefined;
@@ -24,6 +25,10 @@ export function getCollectionProvenanceMode(websiteId: string): CollectionProven
   }
   if (!provenanceCache.modes) throw new Error('Invalid collection provenance configuration.');
   return provenanceCache.modes.get(websiteId) ?? 'browser-origin';
+}
+
+export function requiresSignedCollection(mode: CollectionProvenanceMode | null) {
+  return mode === 'signed-browser-origin' || mode === 'signed-backend-only';
 }
 
 export type CollectionKeyBinding = {
@@ -100,7 +105,7 @@ export function getBackendCollectionProof(
   const key = getMatchingKey(request, websiteId, requiredScopes);
   return key &&
     !key.signingPublicKey &&
-    getCollectionProvenanceMode(websiteId) !== 'signed-browser-origin'
+    !requiresSignedCollection(getCollectionProvenanceMode(websiteId))
     ? key.sha256
     : null;
 }
@@ -128,7 +133,7 @@ export function getBackendCollectionRequest(
 
   const nonce = requestId.toLowerCase();
   if (
-    (getCollectionProvenanceMode(websiteId) === 'signed-browser-origin' && !key.signingPublicKey) ||
+    (requiresSignedCollection(getCollectionProvenanceMode(websiteId)) && !key.signingPublicKey) ||
     (!key.signingPublicKey && request.headers.has('x-umami-signature')) ||
     (key.signingPublicKey &&
       !verifyCollectionSignature(
@@ -159,7 +164,7 @@ export function hasActiveCollectionKey(
   scope: CollectionScope,
 ) {
   if (
-    getCollectionProvenanceMode(websiteId) === 'signed-browser-origin' &&
+    requiresSignedCollection(getCollectionProvenanceMode(websiteId)) &&
     !binding.signingPublicKey
   ) {
     return false;

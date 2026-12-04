@@ -1,7 +1,15 @@
 import { z } from 'zod';
-import { hasCurrentCacheGeneration, parseCacheToken } from '@/lib/cache-token';
+import {
+  hasCurrentCacheGeneration,
+  matchesCollectionCacheOrigin,
+  parseCacheToken,
+} from '@/lib/cache-token';
 import { createCollectionPermit } from '@/lib/collection-permit';
-import { CollectionRequestReplayError, getBackendCollectionRequest } from '@/lib/collection-proof';
+import {
+  CollectionRequestReplayError,
+  getBackendCollectionRequest,
+  getCollectionProvenanceMode,
+} from '@/lib/collection-proof';
 import { getCollectionIpLimit } from '@/lib/collection-rate-limit';
 import { secret } from '@/lib/crypto';
 import { getRecorderConfig } from '@/lib/recorder';
@@ -50,13 +58,15 @@ export async function POST(request: Request) {
       'recording-permit',
     );
     const cache = parseCacheToken(request.headers.get('x-umami-cache'), secret());
+    const strictBootstrap = getCollectionProvenanceMode(body.website) === 'signed-backend-only';
 
     if (
       !backendRequest ||
       !cache ||
       cache.websiteId !== body.website ||
       !cache.sessionId ||
-      !cache.visitId
+      !cache.visitId ||
+      !matchesCollectionCacheOrigin(cache, body.origin, strictBootstrap)
     ) {
       return forbidden({ message: 'Recording authorization required.' });
     }

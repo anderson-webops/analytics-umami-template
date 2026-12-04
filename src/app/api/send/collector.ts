@@ -209,8 +209,15 @@ async function collectRequest(
 
     const requestOrigin = request.headers.get('origin');
     const provenanceMode = websiteId ? getCollectionProvenanceMode(websiteId) : null;
+    const browserSessionBootstrap =
+      provenanceMode === 'signed-backend-only' &&
+      type === COLLECTION_TYPE.event &&
+      requiredScopes.length === 0 &&
+      !!sessionSeed &&
+      !!requestOrigin;
     const requiresProvenanceProof =
       provenanceMode === 'backend-only' ||
+      provenanceMode === 'signed-backend-only' ||
       ((provenanceMode === 'browser-origin' || provenanceMode === 'signed-browser-origin') &&
         !requestOrigin) ||
       request.headers.has('x-umami-signature');
@@ -219,7 +226,12 @@ async function collectRequest(
 
     const backendRequest =
       proofScopes.length && websiteId
-        ? getBackendCollectionRequest(request, websiteId, proofScopes, 'collect')
+        ? getBackendCollectionRequest(
+            request,
+            websiteId,
+            proofScopes,
+            browserSessionBootstrap ? 'browser-session' : 'collect',
+          )
         : null;
     const backendKeyDigest = backendRequest?.keyDigest;
 
@@ -239,6 +251,7 @@ async function collectRequest(
 
         if (
           result?.type === CACHE_TOKEN_TYPE &&
+          !result.bootstrapOrigin &&
           typeof result.websiteId === 'string' &&
           result.websiteId.toLowerCase() === websiteId
         ) {
@@ -719,8 +732,9 @@ async function collectRequest(
       }
     }
 
+    const bootstrapOrigin = browserSessionBootstrap && backendRequest ? allowedOrigin : null;
     const token =
-      websiteId && !backendKeyDigest
+      websiteId && (!backendKeyDigest || bootstrapOrigin)
         ? createCacheToken(
             {
               websiteId,
@@ -731,9 +745,10 @@ async function collectRequest(
               identityHash,
               sessionSalt,
               sessionLinkId,
+              ...(bootstrapOrigin ? { bootstrapOrigin } : {}),
             },
             secret(),
-            getCacheTokenTtlSeconds(),
+            bootstrapOrigin ? Math.min(getCacheTokenTtlSeconds(), 300) : getCacheTokenTtlSeconds(),
           )
         : null;
     return withTrackingOrigin(

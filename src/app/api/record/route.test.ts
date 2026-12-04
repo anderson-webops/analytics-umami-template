@@ -297,6 +297,48 @@ test.each([false, true])(
   },
 );
 
+test('strict recording rejects an unbound cache or wrong origin before accepting a permit', async () => {
+  const { websiteId, visitId } = prepareReplayRequest();
+  vi.stubEnv(
+    'COLLECTION_PROVENANCE_JSON',
+    JSON.stringify([{ websiteId, mode: 'signed-backend-only' }]),
+  );
+  const cache = {
+    type: 'cache',
+    version: 2,
+    websiteId,
+    sessionId: '22222222-2222-4222-8222-222222222222',
+    visitId,
+    iat: Math.floor(Date.now() / 1000),
+    identityHash: hash(''),
+    sessionSalt: hash('synthetic-month'),
+  };
+  const request = () =>
+    new Request('http://localhost/api/record', {
+      method: 'POST',
+      headers: {
+        origin: 'https://example.com',
+        'x-umami-cache': 'synthetic-cache',
+        'x-umami-permit': 'synthetic-permit',
+        'x-umami-record-batch': '1',
+      },
+    });
+  vi.mocked(parseToken)
+    .mockReturnValueOnce(cache)
+    .mockReturnValueOnce({
+      ...cache,
+      bootstrapOrigin: 'https://www.example.com',
+    });
+
+  expect((await POST(request())).status).toBe(403);
+  expect((await POST(request())).status).toBe(403);
+  expect(
+    parseRequestMock.mock.calls.every(([, , options]) => options?.maxBodyBytes === 1024 * 1024),
+  ).toBe(true);
+  expect(hasCollectionPermit).not.toHaveBeenCalled();
+  expect(reserveReplayBudget).not.toHaveBeenCalled();
+});
+
 test.each(['record', 'heatmap'])(
   '%s requires recorder admission before accepting an empty event batch',
   async type => {

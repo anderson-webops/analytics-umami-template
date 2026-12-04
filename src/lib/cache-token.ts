@@ -14,6 +14,7 @@ export interface CacheToken {
   sessionId: string;
   visitId: string;
   collectionGeneration?: number;
+  bootstrapOrigin?: string;
   iat: number;
   identityHash: string;
   sessionSalt: string;
@@ -98,6 +99,10 @@ export function parseCacheToken(
     typeof payload.visitId !== 'string' ||
     (payload.collectionGeneration !== undefined &&
       (!Number.isSafeInteger(payload.collectionGeneration) || payload.collectionGeneration < 0)) ||
+    (payload.bootstrapOrigin !== undefined &&
+      (typeof payload.bootstrapOrigin !== 'string' ||
+        payload.bootstrapOrigin.length > 253 ||
+        !payload.bootstrapOrigin.startsWith('https://'))) ||
     typeof payload.iat !== 'number' ||
     typeof payload.identityHash !== 'string' ||
     !/^[0-9a-f]{128}$/.test(payload.identityHash) ||
@@ -117,4 +122,14 @@ export function hasCurrentCacheGeneration(cache: CacheToken, currentGeneration: 
     currentGeneration >= 0 &&
     (cache.collectionGeneration ?? 0) === currentGeneration
   );
+}
+
+export function matchesCollectionCacheOrigin(
+  cache: CacheToken,
+  origin: string | null,
+  requiresBoundCache: boolean,
+): boolean {
+  return cache.bootstrapOrigin === undefined
+    ? !requiresBoundCache
+    : cache.bootstrapOrigin === origin;
 }

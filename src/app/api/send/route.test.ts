@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Set a deterministic secret before anything reads it so that real crypto/jwt
@@ -17,6 +17,7 @@ import { getClientInfo, hasBlockedIp } from '@/lib/detect';
 import { createToken, parseToken } from '@/lib/jwt';
 import { fetchWebsite } from '@/lib/load';
 import { parseRequest } from '@/lib/request';
+import { getJsonBody } from '@/lib/request-body';
 import {
   reserveActiveCollectionBudget,
   reserveBackendCollectionRequest,
@@ -625,6 +626,7 @@ describe('website lookup', () => {
     ['browser-origin', 'https://example.com', 'https://another.example/page', 400],
     ['browser-origin', 'http://example.com', undefined, 400],
     ['backend-only', 'https://example.com', undefined, 403],
+    ['signed-backend-only', 'https://example.com', undefined, 403],
   ] as const)(
     '%s collection with origin %s and referer %s returns %s',
     async (mode, origin, referer, status) => {
@@ -675,6 +677,86 @@ describe('website lookup', () => {
       });
     },
   );
+
+  test('strict mode issues a short browser cache only under a signed origin-bound bootstrap', async () => {
+    vi.stubEnv(
+      'COLLECTION_PROVENANCE_JSON',
+      JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'signed-backend-only' }]),
+    );
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+    const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+    vi.stubEnv(
+      'COLLECTION_SERVER_KEYS_JSON',
+      JSON.stringify({
+        [WEBSITE_ID]: [
+          {
+            sha256: digest(BACKEND_CREDENTIAL),
+            scopes: ['event'],
+            ownerType: 'user',
+            ownerId: '44444444-4444-4444-8444-444444444444',
+            generation: 0,
+            signingPublicKey: publicKey.export({ format: 'jwk' }).x,
+          },
+        ],
+      }),
+    );
+    const origin = 'https://example.com';
+    const body = JSON.stringify({
+      type: 'event',
+      payload: {
+        website: WEBSITE_ID,
+        hostname: 'example.com',
+        url: '/',
+        sessionSeed: randomUUID(),
+      },
+    });
+    parseRequestMock.mockImplementation(async (request, schema) => ({
+      body: schema.parse(await getJsonBody(request)),
+    }));
+
+    function submit(purpose: string, sentOrigin?: string) {
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const nonce = randomUUID();
+      const message = JSON.stringify([
+        'umami-collector-ed25519-v1',
+        WEBSITE_ID,
+        purpose,
+        timestamp,
+        nonce,
+        digest(body),
+        purpose === 'browser-session' ? digest(origin) : '',
+      ]);
+      return POST(
+        new Request('http://localhost/api/send', {
+          method: 'POST',
+          body,
+          headers: {
+            authorization: `Bearer ${BACKEND_CREDENTIAL}`,
+            'x-umami-request-timestamp': timestamp,
+            'x-umami-request-id': nonce,
+            'x-umami-signature': sign(null, Buffer.from(message), privateKey).toString('base64url'),
+            ...(sentOrigin ? { origin: sentOrigin } : {}),
+          },
+        }),
+      );
+    }
+
+    expect((await submit('browser-session', 'https://www.example.com')).status).toBe(403);
+    expect((await submit('collect', origin)).status).toBe(403);
+    expect(saveEventMock).not.toHaveBeenCalled();
+
+    const response = await submit('browser-session', origin);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    const cache = await readCache(response);
+    expect(cache.bootstrapOrigin).toBe(origin);
+    expect(Number(Reflect.get(cache, 'exp')) - cache.iat).toBeLessThanOrEqual(300);
+    expect(saveEventMock.mock.calls[0][0]).toMatchObject({
+      trustTier: COLLECTION_TRUST_TIER.unverified,
+    });
+    expect(reserveBackendCollectionRequestMock).toHaveBeenCalledOnce();
+    expect(await (await submit('collect')).json()).toEqual({ cache: null });
+  });
 
   test('normalizes UUID spelling before source lookup and persistent budget accounting', async () => {
     await callPOST({ type: 'event', payload: { website: WEBSITE_ID, url: '/' } });

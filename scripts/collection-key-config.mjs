@@ -30,9 +30,13 @@ export function parseCollectionProvenancePolicies(configured) {
       Object.keys(rule).length !== 2 ||
       typeof rule.websiteId !== 'string' ||
       !UUID.test(rule.websiteId) ||
-      !['compatibility', 'browser-origin', 'backend-only', 'signed-browser-origin'].includes(
-        rule.mode,
-      ) ||
+      ![
+        'compatibility',
+        'browser-origin',
+        'backend-only',
+        'signed-browser-origin',
+        'signed-backend-only',
+      ].includes(rule.mode) ||
       modes.has(rule.websiteId)
     ) {
       return null;
