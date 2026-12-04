@@ -43,7 +43,7 @@ test.describe('Errors', () => {
     range = { startAt: Date.now() - 3600000, endAt: Date.now() + 3600000 };
 
     // A real browser user agent, so the browser is parsed for the values endpoints.
-    const browser = api.with({ 'user-agent': persona.userAgent });
+    const browser = api.with({ 'user-agent': persona.userAgent, origin: 'https://example.com' });
 
     // Two occurrences of one issue and one of another.
     const first = await browser.post('/api/send', errorPayload(websiteId));

@@ -306,7 +306,15 @@ describe('guarded error ingestion', () => {
     },
   );
 
-  test('requires a matching source hostname for a non-browser caller', async () => {
+  test('requires explicit compatibility and a matching hostname for an originless error', async () => {
+    vi.stubEnv('COLLECTION_PROVENANCE_JSON', undefined);
+    expect(
+      (await POST(request(errorPayload({ hostname: 'example.com' }), { origin: null }))).status,
+    ).toBe(403);
+    vi.stubEnv(
+      'COLLECTION_PROVENANCE_JSON',
+      JSON.stringify([{ websiteId: WEBSITE, mode: 'compatibility' }]),
+    );
     expect((await POST(request(errorPayload(), { origin: null }))).status).toBe(400);
     expect(
       (await POST(request(errorPayload({ hostname: 'example.com' }), { origin: null }))).status,

@@ -208,7 +208,7 @@ async function collectRequest(
     }
 
     const requestOrigin = request.headers.get('origin');
-    const provenanceMode = websiteId ? getCollectionProvenanceMode(websiteId) : 'compatibility';
+    const provenanceMode = websiteId ? getCollectionProvenanceMode(websiteId) : null;
     const requiresProvenanceProof =
       provenanceMode === 'backend-only' || (provenanceMode === 'browser-origin' && !requestOrigin);
     const proofScopes: CollectionScope[] =

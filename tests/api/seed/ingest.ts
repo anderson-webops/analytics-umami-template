@@ -2,8 +2,15 @@ import type { ApiClient } from '../client';
 import { CACHE_HEADER } from '../helpers/constants';
 import { getTestBackendCollectionHeaders } from './collection-keys';
 import type { Dataset, RecordPayload, SendPayload } from './dataset';
+import { SEED_IDS, SEED_WEBSITES } from './ids';
 
 const BATCH_LIMIT = 20;
+
+function fixtureOrigin(website: unknown): string {
+  if (website === SEED_IDS.website) return `https://${SEED_WEBSITES.primary.domain}`;
+  if (website === SEED_IDS.website2) return `https://${SEED_WEBSITES.secondary.domain}`;
+  throw new Error('The fixture has no configured browser origin.');
+}
 
 function chunk<T>(items: T[], size: number) {
   const chunks: T[][] = [];
@@ -22,7 +29,9 @@ async function send(api: ApiClient, event: SendPayload, cache?: string) {
   const response = await api.post('/api/send', event, {
     headers: {
       ...(cache ? { [CACHE_HEADER]: cache } : {}),
-      ...(authenticated ? getTestBackendCollectionHeaders(websiteId) : {}),
+      ...(authenticated
+        ? getTestBackendCollectionHeaders(websiteId)
+        : { origin: fixtureOrigin(websiteId) }),
       ...(typeof userAgent === 'string' ? { 'user-agent': userAgent } : {}),
     },
   });
@@ -97,7 +106,7 @@ export async function ingestDataset(api: ApiClient, dataset: Dataset): Promise<v
     }
   }
 
-  const publicBatch: SendPayload[] = [];
+  const publicBatches = new Map<string, SendPayload[]>();
   const backendBatches = new Map<string, SendPayload[]>();
 
   for (const event of dataset.batch) {
@@ -109,7 +118,10 @@ export async function ingestDataset(api: ApiClient, dataset: Dataset): Promise<v
         (event.payload.name !== undefined || event.payload.id !== undefined));
 
     if (!needsBackend) {
-      publicBatch.push(event);
+      const origin = fixtureOrigin(websiteId);
+      const items = publicBatches.get(origin) ?? [];
+      items.push(event);
+      publicBatches.set(origin, items);
     } else if (typeof websiteId === 'string') {
       const items = backendBatches.get(websiteId) ?? [];
       items.push(event);
@@ -119,11 +131,11 @@ export async function ingestDataset(api: ApiClient, dataset: Dataset): Promise<v
     }
   }
 
-  async function sendBatch(items: SendPayload[], websiteId?: string) {
+  async function sendBatch(items: SendPayload[], collectionHeaders: Record<string, string>) {
     const userAgent = items[0]?.payload.userAgent;
     const response = await api.post('/api/batch', items, {
       headers: {
-        ...(websiteId ? getTestBackendCollectionHeaders(websiteId) : {}),
+        ...collectionHeaders,
         ...(typeof userAgent === 'string' ? { 'user-agent': userAgent } : {}),
       },
     });
@@ -141,13 +153,15 @@ export async function ingestDataset(api: ApiClient, dataset: Dataset): Promise<v
     }
   }
 
-  for (const items of chunk(publicBatch, BATCH_LIMIT)) {
-    await sendBatch(items);
+  for (const [origin, events] of publicBatches) {
+    for (const items of chunk(events, BATCH_LIMIT)) {
+      await sendBatch(items, { origin });
+    }
   }
 
   for (const [websiteId, events] of backendBatches) {
     for (const items of chunk(events, BATCH_LIMIT)) {
-      await sendBatch(items, websiteId);
+      await sendBatch(items, getTestBackendCollectionHeaders(websiteId));
     }
   }
 

@@ -193,6 +193,10 @@ function makeCacheToken(overrides: Record<string, any> = {}, ttlSeconds = 3600) 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv(
+    'COLLECTION_PROVENANCE_JSON',
+    JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'compatibility' }]),
+  );
+  vi.stubEnv(
     'COLLECTION_SERVER_KEYS_JSON',
     JSON.stringify({
       [WEBSITE_ID]: [
@@ -612,6 +616,9 @@ describe('website lookup', () => {
   });
 
   test.each([
+    [undefined, undefined, undefined, 403],
+    [undefined, 'https://example.com', undefined, 200],
+    [undefined, 'https://another.example', undefined, 400],
     ['browser-origin', undefined, undefined, 403],
     ['browser-origin', 'https://example.com', undefined, 200],
     ['browser-origin', 'https://example.com', 'https://example.com/page', 200],
@@ -621,7 +628,10 @@ describe('website lookup', () => {
   ] as const)(
     '%s collection with origin %s and referer %s returns %s',
     async (mode, origin, referer, status) => {
-      vi.stubEnv('COLLECTION_PROVENANCE_JSON', JSON.stringify([{ websiteId: WEBSITE_ID, mode }]));
+      vi.stubEnv(
+        'COLLECTION_PROVENANCE_JSON',
+        mode ? JSON.stringify([{ websiteId: WEBSITE_ID, mode }]) : undefined,
+      );
       const headers: Record<string, string> = {};
       if (origin) headers.origin = origin;
       if (referer) headers.referer = referer;
@@ -633,6 +643,7 @@ describe('website lookup', () => {
       if (status === 200) {
         expect(saveEventMock).toHaveBeenCalledOnce();
       } else {
+        expect((await response.json()).cache).toBeUndefined();
         expect(reserveActiveCollectionBudgetMock).not.toHaveBeenCalled();
         expect(saveEventMock).not.toHaveBeenCalled();
       }
@@ -1542,15 +1553,42 @@ describe('anonymous authoritative collection boundary', () => {
   );
 
   test('batch preserves ordinary anonymous pageviews', async () => {
-    const response = await callBatch([
-      { type: 'event', payload: { website: WEBSITE_ID, hostname: 'example.com', url: '/' } },
-    ]);
+    vi.stubEnv('COLLECTION_PROVENANCE_JSON', undefined);
+    const response = await callBatch(
+      [{ type: 'event', payload: { website: WEBSITE_ID, hostname: 'example.com', url: '/' } }],
+      { Origin: 'https://example.com' },
+    );
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ size: 1, processed: 1, errors: 0 });
     expect(saveEventMock).toHaveBeenCalledOnce();
     expect(saveEventMock.mock.calls[0][0].distinctId).toBeUndefined();
     expect(saveEventMock.mock.calls[0][0].trustTier).toBe(COLLECTION_TRUST_TIER.unverified);
+  });
+
+  test('legacy compatibility applies only to the listed website in an originless batch', async () => {
+    const unlistedWebsiteId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const response = await callBatch(
+      [unlistedWebsiteId, WEBSITE_ID].map(website => ({
+        type: 'event',
+        payload: { website, hostname: 'example.com', url: '/' },
+      })),
+    );
+
+    expect(await response.json()).toMatchObject({
+      size: 2,
+      processed: 1,
+      errors: 1,
+      details: [{ index: 0 }],
+    });
+    expect(saveEventMock).toHaveBeenCalledOnce();
+    expect(reserveActiveCollectionBudgetMock).toHaveBeenCalledWith(
+      'website',
+      WEBSITE_ID,
+      expect.anything(),
+      expect.any(String),
+      'anonymous',
+    );
   });
 
   test.each([

@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
   getBackendCollectionProof,
   getBackendCollectionRequest,
+  getCollectionProvenanceMode,
   hasActiveCollectionKey,
   matchesCollectionOwner,
 } from './collection-proof';
@@ -34,6 +35,21 @@ function configure(scopes: string[]) {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
+});
+
+test('only an explicit website policy permits compatibility collection', () => {
+  vi.stubEnv('COLLECTION_PROVENANCE_JSON', undefined);
+  expect(getCollectionProvenanceMode(WEBSITE_ID)).toBe('browser-origin');
+
+  vi.stubEnv(
+    'COLLECTION_PROVENANCE_JSON',
+    JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'compatibility' }]),
+  );
+  expect(getCollectionProvenanceMode(WEBSITE_ID)).toBe('compatibility');
+  expect(getCollectionProvenanceMode(OTHER_WEBSITE_ID)).toBe('browser-origin');
+
+  vi.stubEnv('COLLECTION_PROVENANCE_JSON', '[]');
+  expect(getCollectionProvenanceMode(WEBSITE_ID)).toBe('browser-origin');
 });
 
 test('accepts only a matching website, credential, and complete scope set', () => {

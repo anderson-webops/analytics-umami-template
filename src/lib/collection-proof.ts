@@ -13,12 +13,12 @@ let provenanceCache:
 
 export function getCollectionProvenanceMode(websiteId: string): CollectionProvenanceMode {
   const configured = process.env.COLLECTION_PROVENANCE_JSON;
-  if (configured === undefined) return 'compatibility';
+  if (configured === undefined) return 'browser-origin';
   if (provenanceCache?.configured !== configured) {
     provenanceCache = { configured, modes: parseCollectionProvenancePolicies(configured) };
   }
   if (!provenanceCache.modes) throw new Error('Invalid collection provenance configuration.');
-  return provenanceCache.modes.get(websiteId) ?? 'compatibility';
+  return provenanceCache.modes.get(websiteId) ?? 'browser-origin';
 }
 
 export type CollectionKeyBinding = {

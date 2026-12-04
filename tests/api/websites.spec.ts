@@ -361,7 +361,7 @@ test.describe('Websites', () => {
     api,
     user,
   }) => {
-    await api.post('/api/send', {
+    await api.with({ origin: `https://${HOSTNAME}` }).post('/api/send', {
       type: 'event',
       payload: { website: websiteId, hostname: HOSTNAME, url: '/reset', ip: '10.0.9.3' },
     });

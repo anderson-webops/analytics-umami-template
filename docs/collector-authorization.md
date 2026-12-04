@@ -32,10 +32,13 @@ The performance stats, chart and metrics APIs default to public measurements. An
 
 ## Website provenance
 
-`COLLECTION_PROVENANCE_JSON` is an optional list of records with a lowercase `websiteId` UUID and a `mode`. Each website may appear once. Unlisted websites retain `compatibility`, the default behavior described above.
+`COLLECTION_PROVENANCE_JSON` is an optional list of records with a lowercase `websiteId` UUID and a `mode`. Each website may appear once. Unlisted websites use `browser-origin`. Originless anonymous collection requires an explicit `compatibility` record for that website.
 
 - `browser-origin`: public telemetry requires a matching HTTPS `Origin`. If the browser supplies a `Referer`, it must have that same origin. Without an Origin, the website backend must supply a scoped credential, fresh timestamp and request ID.
 - `backend-only`: every website submission requires that backend proof, including ordinary pageviews from an allowed origin. This mode is for sites that forward measurements through their own backend. The browser never receives a server credential.
+- `compatibility`: preserves originless anonymous collection for the listed legacy website only. The same per-client, source, owner and shared limits apply, and anonymous telemetry stays unverified. This mode never authorizes advanced writes or recorder intake.
+
+Inventory originless producers before adopting this release. Move verified server integrations to scoped credentials, and retain temporary compatibility only for identified legacy producers. A browser Origin check is not server authentication and does not make public pageviews trusted.
 
 These policies apply to each website submission in both single and batch collection. Plain measurements that require proof use the event scope, retain the anonymous spending limits and unverified reporting tier, and return no browser cache token. Identity, custom events, revenue and recorder authorization keep their existing independent requirements. Invalid policy configuration fails startup.
 

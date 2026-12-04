@@ -283,7 +283,7 @@ test.describe('Sessions', () => {
       websiteId = website.id;
       hostname = website.domain;
 
-      const sent = await api.post('/api/send', {
+      const sent = await api.with({ origin: `https://${hostname}` }).post('/api/send', {
         type: 'event',
         payload: {
           website: websiteId,

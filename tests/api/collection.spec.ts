@@ -1,5 +1,5 @@
 import type { ApiClient } from './client';
-import { expect, test } from './fixtures';
+import { test as apiTest, expect } from './fixtures';
 import { CACHE_HEADER, UNKNOWN_UUID } from './helpers/constants';
 import { dateRange } from './helpers/dates';
 import { uniqueName } from './helpers/entities';
@@ -9,6 +9,9 @@ import { SEED_WEBSITES } from './seed/ids';
 
 const persona = PERSONAS[0];
 const origin = `https://${HOSTNAME}`;
+const test = apiTest.extend({
+  api: async ({ api }, use) => use(api.with({ origin })),
+});
 
 async function recordingHeaders(
   api: ApiClient,
@@ -70,6 +73,12 @@ test.describe('Collection', () => {
   });
 
   test('POST /api/send records a pageview and returns a cache token', async ({ api, seed }) => {
+    const originless = await api.post('/api/send', pageview(seed.website.id), {
+      headers: { origin: '' },
+    });
+    expect(originless.status).toBe(403);
+    expect(originless.body.cache).toBeUndefined();
+
     const response = await api.post('/api/send', pageview(seed.website.id));
 
     expect(response.status).toBe(200);
@@ -432,6 +441,7 @@ test.describe('Collection', () => {
     const visit = await api.post(
       '/api/send',
       pageview(seed.website2.id, { hostname: SEED_WEBSITES.secondary.domain }),
+      { headers: { origin: `https://${SEED_WEBSITES.secondary.domain}` } },
     );
     expect(visit.status).toBe(200);
     const permit = await api.post(
