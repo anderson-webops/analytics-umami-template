@@ -9,6 +9,7 @@ export interface ApiRequestOptions {
   data?: unknown;
   params?: Record<string, string | number | boolean | undefined>;
   headers?: Record<string, string>;
+  maxRedirects?: number;
 }
 
 export interface ApiResponse<T = any> {
@@ -92,6 +93,7 @@ export class ApiClient {
         data: options.data,
         params: params as Record<string, string | number | boolean>,
         headers,
+        maxRedirects: options.maxRedirects,
       })
       .catch(failure => {
         throw redactRequestFailure(failure);

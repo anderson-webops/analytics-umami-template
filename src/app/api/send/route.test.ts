@@ -32,6 +32,7 @@ import {
   updateSession,
 } from '@/queries/sql';
 import { OPTIONS, POST } from './route';
+import { recordSlugHit } from './slug-hit';
 
 vi.mock('@/lib/clickhouse', () => ({ default: { enabled: false } }));
 
@@ -150,6 +151,13 @@ function callPOST(
       },
     }),
   );
+}
+
+function callSlugHit(kind: 'link' | 'pixel', id: string) {
+  parseRequestMock.mockImplementationOnce(async (request, schema) => ({
+    body: schema.parse(await request.json()),
+  }));
+  return recordSlugHit(new Request('http://localhost/fixture'), { kind, id });
 }
 
 async function readCache(response: Response) {
@@ -393,25 +401,21 @@ describe('schema validation', () => {
     ).toBe(true);
   });
 
-  test('requires exactly one of website, link, or pixel', async () => {
+  test('requires a website on the public collection contract', async () => {
     const schema = await getSchema();
 
-    // zero set -> invalid
     expect(schema.safeParse({ type: 'event', payload: {} }).success).toBe(false);
-    // one set -> valid
     expect(
       schema.safeParse({
         type: 'event',
         payload: { website: WEBSITE_ID, hostname: 'example.com' },
       }).success,
     ).toBe(true);
-    expect(schema.safeParse({ type: 'event', payload: { link: LINK_ID } }).success).toBe(true);
-    expect(schema.safeParse({ type: 'event', payload: { pixel: PIXEL_ID } }).success).toBe(true);
-    // two set -> invalid
+    expect(schema.safeParse({ type: 'event', payload: { link: LINK_ID } }).success).toBe(false);
+    expect(schema.safeParse({ type: 'event', payload: { pixel: PIXEL_ID } }).success).toBe(false);
     expect(
       schema.safeParse({ type: 'event', payload: { website: WEBSITE_ID, link: LINK_ID } }).success,
     ).toBe(false);
-    // all three set -> invalid
     expect(
       schema.safeParse({
         type: 'event',
@@ -620,7 +624,7 @@ describe('website lookup', () => {
   });
 
   test('does not look up a website for link events', async () => {
-    await callPOST({ type: 'event', payload: { link: LINK_ID, url: '/' } });
+    await callSlugHit('link', LINK_ID);
 
     expect(fetchWebsiteMock).not.toHaveBeenCalled();
   });
@@ -650,15 +654,21 @@ describe('session creation', () => {
 
 describe('eventType selection ladder', () => {
   test('link events use the linkEvent type', async () => {
-    await callPOST({ type: 'event', payload: { link: LINK_ID, url: '/' } });
+    await callSlugHit('link', LINK_ID);
 
-    expect(saveEventMock.mock.calls[0][0]).toMatchObject({ eventType: EVENT_TYPE.linkEvent });
+    expect(saveEventMock.mock.calls[0][0]).toMatchObject({
+      eventType: EVENT_TYPE.linkEvent,
+      websiteId: LINK_ID,
+    });
   });
 
   test('pixel events use the pixelEvent type', async () => {
-    await callPOST({ type: 'event', payload: { pixel: PIXEL_ID, url: '/' } });
+    await callSlugHit('pixel', PIXEL_ID);
 
-    expect(saveEventMock.mock.calls[0][0]).toMatchObject({ eventType: EVENT_TYPE.pixelEvent });
+    expect(saveEventMock.mock.calls[0][0]).toMatchObject({
+      eventType: EVENT_TYPE.pixelEvent,
+      websiteId: PIXEL_ID,
+    });
   });
 
   test.each([
@@ -674,10 +684,7 @@ describe('eventType selection ladder', () => {
     reserveActiveCollectionBudgetMock.mockResolvedValueOnce(admission);
     withActiveCollectionSourceMock.mockRejectedValueOnce(new Error('COLLECTION_SOURCE_CHANGED'));
 
-    const response = await callPOST({
-      type: 'event',
-      payload: { [source.sourceType]: source.sourceId, url: '/' },
-    });
+    const response = await callSlugHit(source.sourceType, source.sourceId);
 
     expect(response.status).toBe(409);
     expect(withActiveCollectionSourceMock).toHaveBeenCalledWith(
@@ -1241,8 +1248,8 @@ describe('cache token handling', () => {
   });
 
   test('preserves established link-event identity without issuing replay tokens', async () => {
-    const first = await callPOST({ type: 'event', payload: { link: LINK_ID, url: '/' } });
-    const second = await callPOST({ type: 'event', payload: { link: LINK_ID, url: '/' } });
+    const first = await callSlugHit('link', LINK_ID);
+    const second = await callSlugHit('link', LINK_ID);
 
     expect(await first.json()).toEqual({ cache: null });
     expect(await second.json()).toEqual({ cache: null });
@@ -1376,16 +1383,16 @@ describe('collector response privacy', () => {
   });
 
   test.each([{ link: LINK_ID }, { pixel: PIXEL_ID }])(
-    'link and pixel events retain public CORS without a website session token: %s',
+    'direct collection rejects non-website subjects before storage: %s',
     async source => {
       const response = await callPOST(
         { type: 'event', payload: { ...source, url: '/' } },
         { headers: { Origin: 'https://unrelated.example' } },
       );
 
-      expect(response.status).toBe(200);
-      expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
-      await expect(response.json()).resolves.toEqual({ cache: null });
+      expect(response.status).toBe(400);
+      expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+      expect(saveEventMock).not.toHaveBeenCalled();
     },
   );
 
@@ -1472,8 +1479,6 @@ describe('anonymous authoritative collection boundary', () => {
   test.each([
     ['pageview', { type: 'event', payload: { website: WEBSITE_ID, url: '/' } }],
     ['performance', { type: 'performance', payload: { website: WEBSITE_ID, url: '/' } }],
-    ['link', { type: 'event', payload: { link: LINK_ID, url: '/' } }],
-    ['pixel', { type: 'event', payload: { pixel: PIXEL_ID, url: '/' } }],
   ])('rejects anonymous backdating of %s observations', async (_name, event) => {
     const response = await callPOST({
       ...event,

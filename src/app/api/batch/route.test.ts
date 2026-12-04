@@ -363,22 +363,21 @@ test('a batch does not grant an unrelated origin access to its cache token', asy
   expect(await response.json()).toMatchObject({ cache: 'cache' });
 });
 
-test('a link and pixel batch remains readable without exposing a session token', async () => {
+test('a batch of rejected subjects cannot open CORS or return a cache', async () => {
   vi.mocked(parseRequest).mockResolvedValue({
     body: [{ payload: { link: 'link-id' } }, { payload: { pixel: 'pixel-id' } }],
     error: undefined,
   } as any);
-  sendPost.mockImplementation(async () => Response.json({ cache: null }));
+  sendPost.mockImplementation(async () => Response.json({ error: 'bad-request' }, { status: 400 }));
 
   const response = await POST(batchRequest('https://unrelated.example'));
 
   expect(response.status).toBe(200);
-  expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
-  expect(await response.json()).toEqual({
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  expect(await response.json()).toMatchObject({
     size: 2,
-    processed: 2,
-    errors: 0,
-    details: [],
+    processed: 0,
+    errors: 2,
     cache: null,
   });
 });

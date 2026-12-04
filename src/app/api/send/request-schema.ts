@@ -29,18 +29,7 @@ const trackingSchema = z
     type: z.enum(['event', 'identify', 'performance']),
     payload: z
       .object({
-        website: z
-          .uuid()
-          .transform(value => value.toLowerCase())
-          .optional(),
-        link: z
-          .uuid()
-          .transform(value => value.toLowerCase())
-          .optional(),
-        pixel: z
-          .uuid()
-          .transform(value => value.toLowerCase())
-          .optional(),
+        website: z.uuid().transform(value => value.toLowerCase()),
         data: analyticsDataParam.optional(),
         hostname: domainParam.refine(value => value.length <= 253).optional(),
         language: z.string().max(35).optional(),
@@ -69,26 +58,11 @@ const trackingSchema = z
         fcp: z.number().nonnegative().max(60000).optional(),
         ttfb: z.number().nonnegative().max(60000).optional(),
       })
-      .strict()
-      .refine(
-        data => {
-          const keys = [data.website, data.link, data.pixel];
-          const count = keys.filter(Boolean).length;
-          return count === 1;
-        },
-        {
-          message: 'Exactly one of website, link, or pixel must be provided',
-          path: ['website'],
-        },
-      ),
+      .strict(),
   })
   .strict()
-  .refine(data => data.type === 'event' || !!data.payload.website, {
-    message: 'Identify and performance events require a website.',
-    path: ['payload', 'website'],
-  })
   .superRefine((data, ctx) => {
-    if (data.payload.website && !data.payload.hostname) {
+    if (!data.payload.hostname) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Website events require a hostname.',
@@ -157,3 +131,10 @@ const trackingSchema = z
   });
 
 export const collectionSchema = z.union([trackingSchema, errorCollectionSchema]);
+
+export const slugHitSchema = z
+  .object({
+    type: z.literal('event'),
+    payload: z.object({ url: urlOrPathParam, referrer: urlOrPathParam.optional() }).strict(),
+  })
+  .strict();

@@ -1,8 +1,8 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { POST } from '@/app/api/send/route';
-import { getCollectionIpLimit, transferCollectionIpLimit } from '@/lib/collection-rate-limit';
+import { recordSlugHit } from '@/app/api/send/slug-hit';
+import { getCollectionIpLimit } from '@/lib/collection-rate-limit';
 import { notFound, tooManyRequests } from '@/lib/response';
 import { httpUrlParam, routeSlugParam } from '@/lib/schema';
 import { findLink } from '@/queries/prisma';
@@ -31,30 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     return notFound();
   }
 
-  const payload = {
-    type: 'event',
-    payload: {
-      link: link.id,
-      url: request.url,
-      referrer: request.headers.get('referer') || undefined,
-    },
-  };
-
-  const headers = new Headers(request.headers);
-  headers.delete('authorization');
-  headers.delete('content-length');
-  headers.delete('cookie');
-  headers.delete('x-umami-cache');
-  headers.set('content-type', 'application/json');
-
-  const req = new Request(request.url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  transferCollectionIpLimit(request, req);
-  await POST(req).catch(() => undefined);
+  await recordSlugHit(request, { kind: 'link', id: link.id }).catch(() => undefined);
 
   const currentLink = await findLink({ where: { slug, deletedAt: null } });
   const redirectUrl = getRedirectUrl(currentLink?.url);

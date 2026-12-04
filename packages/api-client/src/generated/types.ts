@@ -9806,14 +9806,10 @@ export interface operations {
                 /** @description Preferred language reported by the visitor browser. */
                 language?: string;
                 lcp?: number;
-                /** Format: uuid */
-                link?: string;
                 /** @description Display name of the resource. */
                 name?: string;
                 /** @description Operating system used by the visitor. */
                 os?: string;
-                /** Format: uuid */
-                pixel?: string;
                 /** @description URL of the referring page. */
                 referrer?: string;
                 salt?: string;
@@ -9831,7 +9827,7 @@ export interface operations {
                 url?: string;
                 userAgent?: string;
                 /** Format: uuid */
-                website?: string;
+                website: string;
               };
               /** @enum {string} */
               type: 'event' | 'identify' | 'performance';

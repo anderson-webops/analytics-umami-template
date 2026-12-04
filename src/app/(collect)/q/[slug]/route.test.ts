@@ -1,10 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { POST } from '@/app/api/send/route';
+import { collectSubmission } from '@/app/api/send/collector';
 import { getCollectionIpLimit, transferCollectionIpLimit } from '@/lib/collection-rate-limit';
 import { findLink } from '@/queries/prisma';
 import { GET } from './route';
 
-vi.mock('@/app/api/send/route', () => ({ POST: vi.fn() }));
+vi.mock('@/app/api/send/collector', () => ({ collectSubmission: vi.fn() }));
 vi.mock('@/lib/collection-rate-limit', () => ({
   getCollectionIpLimit: vi.fn(),
   transferCollectionIpLimit: vi.fn(),
@@ -18,7 +18,7 @@ const originalLink = { id: 'link-1', slug, url: 'https://old.example/' };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(POST).mockResolvedValue(new Response(null, { status: 200 }) as never);
+  vi.mocked(collectSubmission).mockResolvedValue(new Response(null, { status: 200 }) as never);
   vi.mocked(getCollectionIpLimit).mockResolvedValue({ blocked: false, retryAfter: 60 });
 });
 
@@ -30,7 +30,7 @@ test('rejects a throttled link before resolving its slug', async () => {
   expect(response.status).toBe(429);
   expect(response.headers.get('Retry-After')).toBe('60');
   expect(findLink).not.toHaveBeenCalled();
-  expect(POST).not.toHaveBeenCalled();
+  expect(collectSubmission).not.toHaveBeenCalled();
 });
 
 test('rejects a throttled unknown slug without a database lookup', async () => {
@@ -53,16 +53,16 @@ test('redirects using the current primary record, not the URL read before event 
   expect(response.headers.get('location')).toBe('https://new.example/');
   expect(response.headers.get('cache-control')).toBe('no-store');
   expect(findLink).toHaveBeenCalledTimes(2);
-  expect(POST).toHaveBeenCalledTimes(1);
+  expect(collectSubmission).toHaveBeenCalledTimes(1);
   expect(transferCollectionIpLimit).toHaveBeenCalledWith(request, expect.any(Request));
   expect(vi.mocked(transferCollectionIpLimit).mock.invocationCallOrder[0]).toBeLessThan(
-    vi.mocked(POST).mock.invocationCallOrder[0],
+    vi.mocked(collectSubmission).mock.invocationCallOrder[0],
   );
 });
 
 test('preserves redirects when ingestion rejects an event after IP admission', async () => {
   vi.mocked(findLink).mockResolvedValue(originalLink as never);
-  vi.mocked(POST).mockResolvedValueOnce(new Response(null, { status: 429 }) as never);
+  vi.mocked(collectSubmission).mockResolvedValueOnce(new Response(null, { status: 429 }) as never);
 
   const response = await GET(request, context);
 
@@ -79,7 +79,7 @@ test('rejects a link deleted while event ingestion is pending', async () => {
   const response = await GET(request, context);
 
   expect(response.status).toBe(404);
-  expect(POST).toHaveBeenCalledTimes(1);
+  expect(collectSubmission).toHaveBeenCalledTimes(1);
 });
 
 test('rejects a slug reassigned to another link before redirect', async () => {
@@ -94,7 +94,7 @@ test('does not ingest an event for a deleted link', async () => {
   vi.mocked(findLink).mockResolvedValue(null);
 
   expect((await GET(request, context)).status).toBe(404);
-  expect(POST).not.toHaveBeenCalled();
+  expect(collectSubmission).not.toHaveBeenCalled();
 });
 
 test.each([
@@ -109,7 +109,7 @@ test.each([
   const response = await GET(request, context);
 
   expect(response.status).toBe(404);
-  expect(POST).not.toHaveBeenCalled();
+  expect(collectSubmission).not.toHaveBeenCalled();
 });
 
 test('a malformed slug is rejected before admission or database work', async () => {
@@ -135,7 +135,7 @@ test('normalizes an admitted legacy HTTP destination before setting the redirect
 
 test('ingestion failure still requires the current live link before redirecting', async () => {
   vi.mocked(findLink).mockResolvedValue(originalLink as never);
-  vi.mocked(POST).mockRejectedValueOnce(new Error('Synthetic telemetry failure'));
+  vi.mocked(collectSubmission).mockRejectedValueOnce(new Error('Synthetic telemetry failure'));
 
   const response = await GET(request, context);
 
@@ -147,7 +147,7 @@ test('an ingestion exception cannot revive a link removed before the final autho
   vi.mocked(findLink)
     .mockResolvedValueOnce(originalLink as never)
     .mockResolvedValueOnce(null);
-  vi.mocked(POST).mockRejectedValueOnce(new Error('Synthetic telemetry failure'));
+  vi.mocked(collectSubmission).mockRejectedValueOnce(new Error('Synthetic telemetry failure'));
 
   expect((await GET(request, context)).status).toBe(404);
 });
@@ -177,15 +177,16 @@ test('internal click ingestion excludes browser credentials while retaining prov
   });
 
   await GET(browserRequest, context);
-  const internal = vi.mocked(POST).mock.calls[0][0];
+  const [internal, target] = vi.mocked(collectSubmission).mock.calls[0];
+  expect(target).toEqual({ kind: 'link', id: originalLink.id });
 
   for (const name of ['authorization', 'cookie', 'content-length', 'x-umami-cache']) {
     expect(internal.headers.has(name)).toBe(false);
   }
   expect(internal.headers.get('origin')).toBe('https://analytics.example');
   expect(internal.headers.get('content-type')).toBe('application/json');
-  expect(await internal.json()).toMatchObject({
+  expect(await internal.json()).toEqual({
     type: 'event',
-    payload: { link: originalLink.id, url: request.url, referrer: 'https://referrer.example' },
+    payload: { url: request.url, referrer: 'https://referrer.example' },
   });
 });

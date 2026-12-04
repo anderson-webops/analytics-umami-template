@@ -45,16 +45,6 @@ export async function POST(request: Request) {
     let cacheOrigin: string | null = null;
     const websiteCaches = new Map<string, string>();
     const identicalItems = new Map<string, number>();
-    const linkOrPixelOnly = body.every(data => {
-      const payload = data.payload;
-
-      return (
-        payload &&
-        typeof payload === 'object' &&
-        !('website' in payload) &&
-        ('link' in payload || 'pixel' in payload)
-      );
-    });
 
     for (const data of body) {
       if (index > 0) {
@@ -142,7 +132,7 @@ export async function POST(request: Request) {
         details: errors,
         cache,
       }),
-      linkOrPixelOnly ? '*' : cacheOrigin,
+      cacheOrigin,
     );
   } catch (e) {
     return serverError(e);

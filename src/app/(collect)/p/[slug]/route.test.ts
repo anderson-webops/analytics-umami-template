@@ -1,11 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { POST } from '@/app/api/send/route';
+import { collectSubmission } from '@/app/api/send/collector';
 import { getCollectionIpLimit, transferCollectionIpLimit } from '@/lib/collection-rate-limit';
 import redis from '@/lib/redis';
 import { findPixel } from '@/queries/prisma';
 import { GET } from './route';
 
-vi.mock('@/app/api/send/route', () => ({ POST: vi.fn() }));
+vi.mock('@/app/api/send/collector', () => ({ collectSubmission: vi.fn() }));
 vi.mock('@/lib/collection-rate-limit', () => ({
   getCollectionIpLimit: vi.fn(),
   transferCollectionIpLimit: vi.fn(),
@@ -23,7 +23,7 @@ const pixel = { id: 'pixel-1', slug };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getCollectionIpLimit).mockResolvedValue({ blocked: false, retryAfter: 60 });
-  vi.mocked(POST).mockResolvedValue(new Response(null, { status: 200 }) as never);
+  vi.mocked(collectSubmission).mockResolvedValue(new Response(null, { status: 200 }) as never);
 });
 
 test('rejects throttled valid and unknown pixel slugs before cache or database access', async () => {
@@ -39,7 +39,7 @@ test('rejects throttled valid and unknown pixel slugs before cache or database a
   ).toBe(429);
   expect(redis.client.fetch).not.toHaveBeenCalled();
   expect(findPixel).not.toHaveBeenCalled();
-  expect(POST).not.toHaveBeenCalled();
+  expect(collectSubmission).not.toHaveBeenCalled();
 });
 
 test('transfers admitted collection capacity before returning the pixel', async () => {
@@ -49,15 +49,19 @@ test('transfers admitted collection capacity before returning the pixel', async 
 
   expect(response.status).toBe(200);
   expect(response.headers.get('Content-Type')).toBe('image/gif');
+  expect(collectSubmission).toHaveBeenCalledWith(expect.any(Request), {
+    kind: 'pixel',
+    id: pixel.id,
+  });
   expect(transferCollectionIpLimit).toHaveBeenCalledWith(request, expect.any(Request));
   expect(vi.mocked(transferCollectionIpLimit).mock.invocationCallOrder[0]).toBeLessThan(
-    vi.mocked(POST).mock.invocationCallOrder[0],
+    vi.mocked(collectSubmission).mock.invocationCallOrder[0],
   );
 });
 
 test('preserves the pixel response when ingestion rejects the event after IP admission', async () => {
   vi.mocked(findPixel).mockResolvedValue(pixel as never);
-  vi.mocked(POST).mockResolvedValueOnce(new Response(null, { status: 429 }) as never);
+  vi.mocked(collectSubmission).mockResolvedValueOnce(new Response(null, { status: 429 }) as never);
 
   expect((await GET(request, context)).status).toBe(200);
   expect(transferCollectionIpLimit).toHaveBeenCalledOnce();

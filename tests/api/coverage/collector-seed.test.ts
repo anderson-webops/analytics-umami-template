@@ -139,6 +139,10 @@ describe('collector seed identity', () => {
     const dataset = buildDataset();
     dataset.batch.push({
       type: 'event',
+      payload: { website: SEED_IDS.website, hostname: 'example.test', url: '/batch-pageview' },
+    });
+    dataset.batch.push({
+      type: 'event',
       payload: {
         website: SEED_IDS.website2,
         hostname: 'user.example.test',

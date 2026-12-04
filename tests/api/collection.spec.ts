@@ -146,18 +146,15 @@ test.describe('Collection', () => {
     expect(performance.status).toBe(200);
   });
 
-  test('POST /api/send accepts link and pixel sources', async ({ api, seed }) => {
-    const link = await api.post('/api/send', {
-      type: 'event',
-      payload: { link: seed.link.id, url: '/', userAgent: persona.userAgent, ip: '10.0.9.2' },
-    });
-    const pixel = await api.post('/api/send', {
-      type: 'event',
-      payload: { pixel: seed.pixel.id, url: '/', userAgent: persona.userAgent, ip: '10.0.9.2' },
-    });
+  test('public slug hits return their redirect and image', async ({ api, seed }) => {
+    const browser = api.with({ 'user-agent': persona.userAgent });
+    const link = await browser.get(`/q/${seed.link.slug}`, { maxRedirects: 0 });
+    const pixel = await browser.get(`/p/${seed.pixel.slug}`);
 
-    expect(link.status).toBe(200);
+    expect(link.status).toBe(307);
+    expect(link.headers.location).toBe(seed.link.url);
     expect(pixel.status).toBe(200);
+    expect(pixel.headers['content-type']).toBe('image/gif');
   });
 
   test('POST /api/send rejects an unknown website', async ({ api }) => {

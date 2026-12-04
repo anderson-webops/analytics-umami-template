@@ -1,9 +1,9 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { POST } from '@/app/api/send/route';
+import { recordSlugHit } from '@/app/api/send/slug-hit';
 import type { Pixel } from '@/generated/prisma/client';
-import { getCollectionIpLimit, transferCollectionIpLimit } from '@/lib/collection-rate-limit';
+import { getCollectionIpLimit } from '@/lib/collection-rate-limit';
 import redis from '@/lib/redis';
 import { notFound, tooManyRequests } from '@/lib/response';
 import { routeSlugParam } from '@/lib/schema';
@@ -56,30 +56,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     }
   }
 
-  const payload = {
-    type: 'event',
-    payload: {
-      pixel: pixel.id,
-      url: request.url,
-      referrer: request.headers.get('referer') || undefined,
-    },
-  };
-
-  const headers = new Headers(request.headers);
-  headers.delete('authorization');
-  headers.delete('content-length');
-  headers.delete('cookie');
-  headers.delete('x-umami-cache');
-  headers.set('content-type', 'application/json');
-
-  const req = new Request(request.url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  transferCollectionIpLimit(request, req);
-  await POST(req);
+  await recordSlugHit(request, { kind: 'pixel', id: pixel.id });
 
   return new NextResponse(image, {
     headers: {

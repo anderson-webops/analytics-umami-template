@@ -2,7 +2,7 @@ import type { ApiClient } from '../client';
 import { login } from '../helpers/auth';
 import { ADMIN_USER } from '../helpers/constants';
 import { assertStatus } from '../helpers/entities';
-import { buildDataset, CURRENCY, type Dataset, HOSTNAME } from './dataset';
+import { buildDataset, CURRENCY, type Dataset, HOSTNAME, PERSONAS } from './dataset';
 import { seedHistoricalRevenue } from './historical-revenue';
 import {
   SEED_IDS,
@@ -257,6 +257,11 @@ export async function seedEnvironment(api: ApiClient): Promise<SeedState> {
 
   const dataset = buildDataset();
   await ingestDataset(api, { ...dataset, legacyRevenue: [] });
+  for (const persona of PERSONAS.slice(0, 5)) {
+    const browser = api.with({ 'user-agent': persona.userAgent });
+    assertStatus(await browser.get(`/q/${link.slug}`, { maxRedirects: 0 }), 307, 'seed link hit');
+    assertStatus(await browser.get(`/p/${pixel.slug}`), 200, 'seed pixel hit');
+  }
   seedHistoricalRevenue(dataset, db);
   const { sessionId, eventId, replay } = await waitForAnalytics(admin, dataset);
 
