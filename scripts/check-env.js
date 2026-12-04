@@ -1,7 +1,10 @@
 /* eslint-disable no-console */
 import 'dotenv/config';
 import ipaddr from 'ipaddr.js';
-import { parseCollectionServerKeys } from './collection-key-config.mjs';
+import {
+  parseCollectionProvenancePolicies,
+  parseCollectionServerKeys,
+} from './collection-key-config.mjs';
 import { isPrivateDatabaseHost } from './database-host-policy.mjs';
 import { assertDatabaseTransport, DatabaseTransportError } from './database-transport.mjs';
 
@@ -517,6 +520,12 @@ checkHeaderName('CLIENT_IP_HEADER');
 checkIgnoredIps();
 checkUuid('UMAMI_SELF_TRACK');
 checkUuid('UMAMI_SELF_RECORD');
+if (
+  process.env.COLLECTION_PROVENANCE_JSON !== undefined &&
+  !parseCollectionProvenancePolicies(process.env.COLLECTION_PROVENANCE_JSON)
+) {
+  fail('COLLECTION_PROVENANCE_JSON must contain valid, unique website policy records.');
+}
 if (
   process.env.COLLECTION_SERVER_KEYS_JSON &&
   !parseCollectionServerKeys(process.env.COLLECTION_SERVER_KEYS_JSON)

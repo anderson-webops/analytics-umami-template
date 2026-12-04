@@ -11,6 +11,7 @@ import {
   CollectionRequestReplayError,
   type CollectionScope,
   getBackendCollectionRequest,
+  getCollectionProvenanceMode,
 } from '@/lib/collection-proof';
 import { getCollectionIpLimit, getCollectionSourceStatus } from '@/lib/collection-rate-limit';
 import { resolveCollectionSession } from '@/lib/collection-session';
@@ -44,7 +45,7 @@ import {
 } from '@/lib/response';
 import { hasRevenueField, isFinancialEventName } from '@/lib/revenue-provenance';
 import { getCacheTokenTtlSeconds, isAllowedTrackingHostname } from '@/lib/security';
-import { getAllowedTrackingOrigin } from '@/lib/tracking-origin';
+import { getAllowedTrackingOrigin, matchesHttpsTrackingContext } from '@/lib/tracking-origin';
 import { safeDecodeURI, safeDecodeURIComponent } from '@/lib/url';
 import {
   getLink,
@@ -203,13 +204,20 @@ async function collectRequest(
       return forbidden({ message: 'Verified revenue integration is not enabled.' });
     }
 
+    const requestOrigin = request.headers.get('origin');
+    const provenanceMode = websiteId ? getCollectionProvenanceMode(websiteId) : 'compatibility';
+    const requiresProvenanceProof =
+      provenanceMode === 'backend-only' || (provenanceMode === 'browser-origin' && !requestOrigin);
+    const proofScopes: CollectionScope[] =
+      requiresProvenanceProof && !requiredScopes.length ? ['event'] : requiredScopes;
+
     const backendRequest =
-      requiredScopes.length && websiteId
-        ? getBackendCollectionRequest(request, websiteId, requiredScopes)
+      proofScopes.length && websiteId
+        ? getBackendCollectionRequest(request, websiteId, proofScopes)
         : null;
     const backendKeyDigest = backendRequest?.keyDigest;
 
-    if (requiredScopes.length && !backendKeyDigest) {
+    if (proofScopes.length && !backendKeyDigest) {
       return forbidden({ message: 'Backend collection authorization required.' });
     }
 
@@ -242,12 +250,14 @@ async function collectRequest(
         return forbidden({ message: 'Website collection is blocked.' });
       }
 
-      const requestOrigin = request.headers.get('origin');
-
       if (requestOrigin) {
         allowedOrigin = getAllowedTrackingOrigin(requestOrigin, website.domain);
 
-        if (!allowedOrigin) {
+        if (
+          !allowedOrigin ||
+          (provenanceMode !== 'compatibility' &&
+            !matchesHttpsTrackingContext(allowedOrigin, request.headers.get('referer')))
+        ) {
           return badRequest({ message: 'Tracking source not found.' });
         }
         if (type === 'error') ingestion.origin = allowedOrigin;
@@ -303,7 +313,7 @@ async function collectRequest(
         sourceId,
         body,
         getIpAddress(request.headers) || 'unknown',
-        backendKeyDigest ? 'backend' : 'anonymous',
+        backendKeyDigest && requiredScopes.length ? 'backend' : 'anonymous',
         ...(backendRequest ? [backendRequest] : []),
         ...(backendRequest ? [!clickhouse.enabled] : []),
       );

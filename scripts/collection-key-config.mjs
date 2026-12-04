@@ -2,6 +2,35 @@ const SCOPES = new Set(['event', 'identity', 'revenue', 'recorder']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const DIGEST = /^[0-9a-f]{64}$/;
 
+export function parseCollectionProvenancePolicies(configured) {
+  if (typeof configured !== 'string' || !configured || configured.length > 16_384) return null;
+
+  let rules;
+  try {
+    rules = JSON.parse(configured);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(rules) || rules.length > 100) return null;
+
+  const modes = new Map();
+  for (const rule of rules) {
+    if (
+      !rule ||
+      typeof rule !== 'object' ||
+      Object.keys(rule).length !== 2 ||
+      typeof rule.websiteId !== 'string' ||
+      !UUID.test(rule.websiteId) ||
+      !['compatibility', 'browser-origin', 'backend-only'].includes(rule.mode) ||
+      modes.has(rule.websiteId)
+    ) {
+      return null;
+    }
+    modes.set(rule.websiteId, rule.mode);
+  }
+  return modes;
+}
+
 export function parseCollectionServerKeys(configured) {
   if (typeof configured !== 'string' || !configured || configured.length > 16_384) {
     return null;

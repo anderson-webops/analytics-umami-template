@@ -611,6 +611,60 @@ describe('website lookup', () => {
     );
   });
 
+  test.each([
+    ['browser-origin', undefined, undefined, 403],
+    ['browser-origin', 'https://example.com', undefined, 200],
+    ['browser-origin', 'https://example.com', 'https://example.com/page', 200],
+    ['browser-origin', 'https://example.com', 'https://another.example/page', 400],
+    ['browser-origin', 'http://example.com', undefined, 400],
+    ['backend-only', 'https://example.com', undefined, 403],
+  ] as const)(
+    '%s collection with origin %s and referer %s returns %s',
+    async (mode, origin, referer, status) => {
+      vi.stubEnv('COLLECTION_PROVENANCE_JSON', JSON.stringify([{ websiteId: WEBSITE_ID, mode }]));
+      const headers: Record<string, string> = {};
+      if (origin) headers.origin = origin;
+      if (referer) headers.referer = referer;
+      const response = await callPOST(
+        { type: 'event', payload: { website: WEBSITE_ID, url: '/' } },
+        { headers },
+      );
+      expect(response.status).toBe(status);
+      if (status === 200) {
+        expect(saveEventMock).toHaveBeenCalledOnce();
+      } else {
+        expect(reserveActiveCollectionBudgetMock).not.toHaveBeenCalled();
+        expect(saveEventMock).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  test.each(['browser-origin', 'backend-only'])(
+    '%s accepts an originless backend pageview without increasing its budget or issuing a browser token',
+    async mode => {
+      vi.stubEnv('COLLECTION_PROVENANCE_JSON', JSON.stringify([{ websiteId: WEBSITE_ID, mode }]));
+      const response = await callPOST(
+        { type: 'event', payload: { website: WEBSITE_ID, url: '/' } },
+        { headers: { authorization: `Bearer ${BACKEND_CREDENTIAL}` } },
+      );
+      expect(response.status).toBe(200);
+      expect((await response.json()).cache).toBeNull();
+      expect(reserveActiveCollectionBudgetMock).toHaveBeenCalledWith(
+        'website',
+        WEBSITE_ID,
+        expect.anything(),
+        expect.any(String),
+        'anonymous',
+        expect.objectContaining({ requestId: expect.any(String), keyDigest: expect.any(String) }),
+        true,
+      );
+      expect(saveEventMock.mock.calls[0][0]).toMatchObject({
+        websiteId: WEBSITE_ID,
+        trustTier: COLLECTION_TRUST_TIER.unverified,
+      });
+    },
+  );
+
   test('normalizes UUID spelling before source lookup and persistent budget accounting', async () => {
     await callPOST({ type: 'event', payload: { website: WEBSITE_ID, url: '/' } });
     const schema = parseRequestMock.mock.calls[0][1];
@@ -1442,6 +1496,29 @@ describe('anonymous authoritative collection boundary', () => {
       parseRequestMock.mockReset();
     }
   }
+
+  test('a mixed batch applies each website’s policy and stores only its eligible pageview', async () => {
+    const restrictedWebsiteId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    vi.stubEnv(
+      'COLLECTION_PROVENANCE_JSON',
+      JSON.stringify([{ websiteId: restrictedWebsiteId, mode: 'backend-only' }]),
+    );
+    const response = await callBatch(
+      [restrictedWebsiteId, WEBSITE_ID].map(website => ({
+        type: 'event',
+        payload: { website, hostname: 'example.com', url: '/' },
+      })),
+      { Origin: 'https://example.com' },
+    );
+    expect(await response.json()).toMatchObject({
+      size: 2,
+      processed: 1,
+      errors: 1,
+      details: [{ index: 0 }],
+    });
+    expect(saveEventMock).toHaveBeenCalledOnce();
+    expect(saveEventMock.mock.calls[0][0].websiteId).toBe(WEBSITE_ID);
+  });
 
   test.each([false, true])(
     'a repeated authorized event is rejected before another write in ClickHouse mode %s',

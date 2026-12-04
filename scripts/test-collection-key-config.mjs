@@ -5,7 +5,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { parseCollectionServerKeys } from './collection-key-config.mjs';
+import {
+  parseCollectionProvenancePolicies,
+  parseCollectionServerKeys,
+} from './collection-key-config.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const checkEnvScript = fileURLToPath(new URL('./check-env.js', import.meta.url));
@@ -57,7 +60,7 @@ const invalidConfigurations = [
   `${valid}${' '.repeat(16_385)}`,
 ];
 
-function checkStartup(script, configuration) {
+function checkStartup(script, configuration, provenance) {
   return spawnSync(process.execPath, [script], {
     cwd: repositoryRoot,
     env: {
@@ -70,6 +73,7 @@ function checkStartup(script, configuration) {
       DATABASE_URL:
         'postgresql://synthetic:synthetic-password-0000000000000000@localhost:5432/synthetic',
       ...(configuration === undefined ? {} : { COLLECTION_SERVER_KEYS_JSON: configuration }),
+      ...(provenance === undefined ? {} : { COLLECTION_PROVENANCE_JSON: provenance }),
     },
     encoding: 'utf8',
     timeout: 10_000,
@@ -107,6 +111,20 @@ test('source and bundled production startup reject invalid key configuration wit
     });
 
     for (const script of [checkEnvScript, bundledScript]) {
+      const rule = { websiteId: '11111111-1111-4111-8111-111111111111', mode: 'browser-origin' };
+      assert.equal(
+        parseCollectionProvenancePolicies(JSON.stringify([rule])).get(rule.websiteId),
+        rule.mode,
+      );
+      assert.equal(checkStartup(script, undefined, JSON.stringify([rule])).status, 0);
+      const invalidPolicy = checkStartup(
+        script,
+        undefined,
+        JSON.stringify([rule, { ...rule, mode: 'compatibility' }]),
+      );
+      assert.equal(invalidPolicy.status, 1);
+      assert.match(invalidPolicy.stderr, /COLLECTION_PROVENANCE_JSON must contain valid/);
+      assert.ok(!invalidPolicy.stderr.includes(rule.websiteId));
       assert.equal(checkStartup(script, undefined).status, 0);
       assert.equal(checkStartup(script, '').status, 0);
       assert.equal(checkStartup(script, valid).status, 0);

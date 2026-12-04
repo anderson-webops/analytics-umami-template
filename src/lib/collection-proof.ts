@@ -1,7 +1,25 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { parseCollectionServerKeys } from '../../scripts/collection-key-config.mjs';
+import {
+  parseCollectionProvenancePolicies,
+  parseCollectionServerKeys,
+} from '../../scripts/collection-key-config.mjs';
 
 export type CollectionScope = 'event' | 'identity' | 'revenue' | 'recorder';
+
+type CollectionProvenanceMode = 'compatibility' | 'browser-origin' | 'backend-only';
+let provenanceCache:
+  | { configured: string; modes: Map<string, CollectionProvenanceMode> | null }
+  | undefined;
+
+export function getCollectionProvenanceMode(websiteId: string): CollectionProvenanceMode {
+  const configured = process.env.COLLECTION_PROVENANCE_JSON;
+  if (configured === undefined) return 'compatibility';
+  if (provenanceCache?.configured !== configured) {
+    provenanceCache = { configured, modes: parseCollectionProvenancePolicies(configured) };
+  }
+  if (!provenanceCache.modes) throw new Error('Invalid collection provenance configuration.');
+  return provenanceCache.modes.get(websiteId) ?? 'compatibility';
+}
 
 export type CollectionKeyBinding = {
   keyDigest: string;

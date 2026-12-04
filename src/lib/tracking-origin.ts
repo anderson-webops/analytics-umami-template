@@ -1,5 +1,16 @@
 import { isAllowedTrackingHostname } from '@/lib/security';
 
+export function matchesHttpsTrackingContext(origin: string, referer: string | null): boolean {
+  if (!origin.startsWith('https://')) return false;
+  if (referer === null) return true;
+  try {
+    const url = new URL(referer);
+    return url.protocol === 'https:' && !url.username && !url.password && url.origin === origin;
+  } catch {
+    return false;
+  }
+}
+
 export function getAllowedTrackingOrigin(
   originHeader: string | null,
   configuredDomain: string | null | undefined,
