@@ -181,7 +181,18 @@ test.describe('Auth', () => {
 
     try {
       const token = await login(api, created);
-      const response = await api.bearer(token).post('/api/auth/logout');
+      const session = api.bearer(token);
+      const requestWithoutConfirmation = await session.post('/api/auth/logout');
+      expect(requestWithoutConfirmation.status).toBe(400);
+      expect((await session.get('/api/me')).status).toBe(200);
+
+      const confirmation = await session.get<{ confirmationToken: string }>('/api/auth/logout');
+      expect(confirmation.status).toBe(200);
+      expect((await session.get('/api/me')).status).toBe(200);
+
+      const response = await session.post('/api/auth/logout', {
+        confirmationToken: confirmation.body.confirmationToken,
+      });
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual({ ok: true });
@@ -192,6 +203,9 @@ test.describe('Auth', () => {
   });
 
   test('POST /api/auth/logout requires a session', async ({ api, apiKey }) => {
+    expect((await api.get('/api/auth/logout')).status).toBe(401);
+    expect((await apiKey.get('/api/auth/logout')).status).toBe(401);
+
     const anonymous = await api.post('/api/auth/logout');
     const viaApiKey = await apiKey.post('/api/auth/logout');
 

@@ -9,6 +9,7 @@ import { POST as initiateSetup } from '@/app/api/2fa/setup/initiate/route';
 import { POST as logoutSession } from '@/app/api/auth/logout/route';
 import { hash, secret } from '@/lib/crypto';
 import { createSecureToken } from '@/lib/jwt';
+import { createLogoutConfirmation } from '@/lib/logout-confirmation';
 import { hashPassword } from '@/lib/password';
 import { getPasswordVerificationBudgetKey } from '@/lib/password-verification-rate-limit';
 import prisma from '@/lib/prisma';
@@ -132,7 +133,11 @@ async function assertRevokedBeforeWrite(
     await blocker.query('BEGIN');
     await blocker.query("SELECT pg_advisory_xact_lock(hashtext('umami:user-mutations'))");
 
-    pendingLogout = logoutSession(request(fixture, '/api/auth/logout'));
+    pendingLogout = logoutSession(
+      request(fixture, '/api/auth/logout', {
+        confirmationToken: createLogoutConfirmation(fixture.sessionToken),
+      }),
+    );
     await waitForBlockedRequests(1);
     pendingMutation = operation(fixture);
     await waitForBlockedRequests(2);
@@ -189,7 +194,11 @@ try {
   const secondSessionToken = await createSecureToken({ authKey: secondAuthKey }, secret(), {
     expiresIn: 300,
   });
-  const logout = await logoutSession(request(retained, '/api/auth/logout'));
+  const logout = await logoutSession(
+    request(retained, '/api/auth/logout', {
+      confirmationToken: createLogoutConfirmation(retained.sessionToken),
+    }),
+  );
   assert.equal(logout.status, 200);
   assert.equal(await redis.client.get(retained.authKey), null);
   assert.ok(await redis.client.get(secondAuthKey));

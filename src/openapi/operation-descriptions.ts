@@ -82,10 +82,15 @@ export const operationDescriptions: Record<string, OperationDescription> = {
     description:
       'Authenticates a self-hosted user with a username and password. When Turnstile is configured, a fresh captchaToken is required before password verification. Enabled two-factor authentication requires a short-lived partial token; users required to enroll receive a setup-only session until they confirm a factor.',
   },
+  'GET /api/auth/logout': {
+    summary: 'Get a logout confirmation',
+    description:
+      'Returns a short-lived confirmation token for the current session without logging it out. Use the same session credential on the logout POST.',
+  },
   'POST /api/auth/logout': {
     summary: 'Log out',
     description:
-      'Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.',
+      'Requires a fresh confirmation token from GET /api/auth/logout. Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.',
   },
   'POST /api/auth/sso': {
     summary: 'Create a single sign-on token',

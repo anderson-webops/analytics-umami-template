@@ -277,11 +277,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Get a logout confirmation
+     * @description Returns a short-lived confirmation token for the current session without logging it out. Use the same session credential on the logout POST.
+     */
+    get: operations['getLogoutConfirmation'];
     put?: never;
     /**
      * Log out
-     * @description Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.
+     * @description Requires a fresh confirmation token from GET /api/auth/logout. Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.
      */
     post: operations['logout'];
     delete?: never;
@@ -5334,7 +5338,7 @@ export interface operations {
       };
     };
   };
-  logout: {
+  getLogoutConfirmation: {
     parameters: {
       query?: never;
       header?: never;
@@ -5342,6 +5346,52 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description The operation completed successfully. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            confirmationToken: string;
+          };
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          confirmationToken: string;
+        };
+      };
+    };
     responses: {
       /** @description The operation completed successfully. */
       200: {
@@ -5358,6 +5408,24 @@ export interface operations {
           };
         };
       };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
       /** @description Unauthorized. */
       401: {
         headers: {
@@ -5370,6 +5438,24 @@ export interface operations {
            *         "code": "unauthorized",
            *         "message": "Unauthorized.",
            *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Forbidden. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "forbidden",
+           *         "message": "Forbidden.",
+           *         "status": 403
            *       }
            *     }
            */

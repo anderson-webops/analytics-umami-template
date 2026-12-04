@@ -10,6 +10,14 @@ test('opening the logout page preserves the session until confirmation', async (
   await expect(page.getByRole('main').getByRole('heading', { name: /^Logout$/i })).toBeVisible();
   expect((await page.context().request.get('/api/me')).status()).toBe(200);
 
+  const unconfirmed = await page.context().request.post('/api/auth/logout', {
+    headers: { Origin: new URL(page.url()).origin },
+    data: {},
+  });
+  expect(unconfirmed.status()).toBe(400);
+  expect(unconfirmed.headers()['set-cookie']).toBeUndefined();
+  expect((await page.context().request.get('/api/me')).status()).toBe(200);
+
   await page
     .getByRole('main')
     .getByRole('button', { name: /^Logout$/i })

@@ -42,6 +42,7 @@ const ENROLLMENT_REQUESTS = new Set([
   'POST /api/2fa/setup/confirm',
   'POST /api/2fa/setup/cancel',
   'POST /api/auth/verify',
+  'GET /api/auth/logout',
   'POST /api/auth/logout',
 ]);
 

@@ -17,6 +17,7 @@ export const OPERATION_ID_OVERRIDES: Record<string, string> = {
   'GET /api/me/websites': 'getMyWebsites',
 
   // Auth
+  'GET /api/auth/logout': 'getLogoutConfirmation',
   'POST /api/auth/logout': 'logout',
   'POST /api/auth/sso': 'sso',
   'GET /api/auth/subscription': 'getSubscription',

@@ -938,6 +938,14 @@ export const operations = {
     queryParams: [],
     hasBody: false,
   },
+  getLogoutConfirmation: {
+    operationId: 'getLogoutConfirmation',
+    method: 'get',
+    path: '/api/auth/logout',
+    pathParams: [],
+    queryParams: [],
+    hasBody: false,
+  },
   getMe: {
     operationId: 'getMe',
     method: 'get',
@@ -3274,7 +3282,7 @@ export const operations = {
     path: '/api/auth/logout',
     pathParams: [],
     queryParams: [],
-    hasBody: false,
+    hasBody: true,
   },
   postCollectionPermit: {
     operationId: 'postCollectionPermit',
@@ -4230,6 +4238,18 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'getLoginRecoveryCodeStatus'>> {
     return this.execute('getLoginRecoveryCodeStatus', input, options);
+  }
+
+  /**
+   * Get a logout confirmation
+   * Returns a short-lived confirmation token for the current session without logging it out. Use the same session credential on the logout POST.
+   * `GET /api/auth/logout`
+   */
+  getLogoutConfirmation(
+    input?: OperationInput<'getLogoutConfirmation'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getLogoutConfirmation'>> {
+    return this.execute('getLogoutConfirmation', input, options);
   }
 
   /**
@@ -5410,11 +5430,11 @@ export abstract class GeneratedUmamiClient {
 
   /**
    * Log out
-   * Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.
+   * Requires a fresh confirmation token from GET /api/auth/logout. Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.
    * `POST /api/auth/logout`
    */
   logout(
-    input?: OperationInput<'logout'>,
+    input: OperationInput<'logout'>,
     options?: RequestOptions,
   ): Promise<OperationOutput<'logout'>> {
     return this.execute('logout', input, options);

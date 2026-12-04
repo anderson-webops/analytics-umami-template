@@ -5,13 +5,14 @@ import { useApi } from './useApi';
 import { useMessages } from './useMessages';
 
 export function useLogout() {
-  const { post } = useApi();
+  const { get, post } = useApi();
   const { t, messages } = useMessages();
   const { toast } = useToast();
 
   return async () => {
     try {
-      await post('/auth/logout');
+      const { confirmationToken } = await get('/auth/logout');
+      await post('/auth/logout', { confirmationToken });
     } catch (error) {
       if ((error as { status?: number }).status !== 401) {
         toast(t(messages.error));

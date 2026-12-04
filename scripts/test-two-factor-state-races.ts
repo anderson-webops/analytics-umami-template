@@ -11,6 +11,7 @@ import { POST as logoutSession } from '@/app/api/auth/logout/route';
 import { checkAuth } from '@/lib/auth';
 import { hash, secret } from '@/lib/crypto';
 import { createSecureToken } from '@/lib/jwt';
+import { createLogoutConfirmation } from '@/lib/logout-confirmation';
 import { hashPassword } from '@/lib/password';
 import { getPasswordVerificationBudgetKey } from '@/lib/password-verification-rate-limit';
 import prisma from '@/lib/prisma';
@@ -191,7 +192,11 @@ async function assertLogoutPrecedesMutation(
     pending = operation(fixture);
     await waitForDatabaseLock(`${label} did not wait on credential mutation admission`);
 
-    const logout = await logoutSession(sessionRequest(fixture, '/api/auth/logout'));
+    const logout = await logoutSession(
+      sessionRequest(fixture, '/api/auth/logout', {
+        confirmationToken: createLogoutConfirmation(fixture.sessionToken),
+      }),
+    );
     assert.equal(logout.status, 200);
     await blocker.query('ROLLBACK');
 

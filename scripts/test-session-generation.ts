@@ -6,6 +6,7 @@ import { MAX_API_KEYS_PER_USER } from '@/lib/api-key-limits';
 import { checkAuth } from '@/lib/auth';
 import { hash, secret } from '@/lib/crypto';
 import { createSecureToken } from '@/lib/jwt';
+import { createLogoutConfirmation } from '@/lib/logout-confirmation';
 import { hashPassword } from '@/lib/password';
 import prisma from '@/lib/prisma';
 import type { Auth } from '@/lib/types';
@@ -576,7 +577,12 @@ try {
   const logoutRequest = () =>
     new Request('http://localhost/api/auth/logout', {
       method: 'POST',
-      headers: { origin: 'http://localhost', authorization: `Bearer ${copiedToken}` },
+      headers: {
+        origin: 'http://localhost',
+        authorization: `Bearer ${copiedToken}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ confirmationToken: createLogoutConfirmation(copiedToken) }),
     });
   assert.equal((await logoutSession(logoutRequest())).status, 200);
   assert.equal(await sessionRequest(copiedToken), null);

@@ -4,15 +4,15 @@ import type { ZodOpenApiOperationObject } from 'zod-openapi';
 import { defineOperation } from '@/openapi/operation';
 
 const operation1 = defineOperation({
-  method: 'post',
+  method: 'get',
   path: '/api/auth/logout',
   audience: 'public',
   auth: 'bearer',
   operation: {
-    operationId: 'logout',
-    summary: 'Log out',
+    operationId: 'getLogoutConfirmation',
+    summary: 'Get a logout confirmation',
     description:
-      'Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.',
+      'Returns a short-lived confirmation token for the current session without logging it out. Use the same session credential on the logout POST.',
     tags: ['Authentication'],
     responses: {
       '200': {
@@ -22,12 +22,11 @@ const operation1 = defineOperation({
             schema: {
               type: 'object',
               properties: {
-                ok: {
-                  const: true,
-                  description: 'Whether the operation succeeded.',
+                confirmationToken: {
+                  type: 'string',
                 },
               },
-              required: ['ok'],
+              required: ['confirmationToken'],
             },
           },
         },
@@ -53,4 +52,106 @@ const operation1 = defineOperation({
   } as ZodOpenApiOperationObject,
 });
 
-export const operations = [operation1] as const;
+const operation2 = defineOperation({
+  method: 'post',
+  path: '/api/auth/logout',
+  audience: 'public',
+  auth: 'bearer',
+  operation: {
+    operationId: 'logout',
+    summary: 'Log out',
+    description:
+      'Requires a fresh confirmation token from GET /api/auth/logout. Ends the current Redis-backed session or revokes all stateless sessions for the account when no stored session key is available.',
+    tags: ['Authentication'],
+    requestBody: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              confirmationToken: {
+                type: 'string',
+                minLength: 1,
+                maxLength: 78,
+              },
+            },
+            required: ['confirmationToken'],
+          },
+        },
+      },
+    },
+    responses: {
+      '200': {
+        description: 'The operation completed successfully.',
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                ok: {
+                  const: true,
+                  description: 'Whether the operation succeeded.',
+                },
+              },
+              required: ['ok'],
+            },
+          },
+        },
+      },
+      '400': {
+        description: 'Bad request.',
+        content: {
+          'application/json': {
+            example: {
+              error: {
+                message: 'Bad request.',
+                code: 'bad-request',
+                status: 400,
+              },
+            },
+            schema: {
+              $ref: '#/components/schemas/ApiError',
+            },
+          },
+        },
+      },
+      '401': {
+        description: 'Unauthorized.',
+        content: {
+          'application/json': {
+            example: {
+              error: {
+                message: 'Unauthorized.',
+                code: 'unauthorized',
+                status: 401,
+              },
+            },
+            schema: {
+              $ref: '#/components/schemas/ApiError',
+            },
+          },
+        },
+      },
+      '403': {
+        description: 'Forbidden.',
+        content: {
+          'application/json': {
+            example: {
+              error: {
+                message: 'Forbidden.',
+                code: 'forbidden',
+                status: 403,
+              },
+            },
+            schema: {
+              $ref: '#/components/schemas/ApiError',
+            },
+          },
+        },
+      },
+    },
+  } as ZodOpenApiOperationObject,
+});
+
+export const operations = [operation1, operation2] as const;
