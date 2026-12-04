@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { findWebsite } from '@/queries/prisma';
 import { GET, OPTIONS } from './route';
 
@@ -11,6 +11,10 @@ const WEBSITE_ID = '11111111-1111-4111-8111-111111111111';
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe('recorder config route CORS', () => {
@@ -62,5 +66,29 @@ describe('recorder config route CORS', () => {
 
     expect(response.status).toBe(404);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  test('advertises the protected replay format only for the configured website', async () => {
+    findWebsiteMock.mockResolvedValue({
+      id: WEBSITE_ID,
+      domain: 'example.com',
+      recorderEnabled: true,
+      replayConfig: { replayEnabled: true, maskLevel: 'strict' },
+    } as any);
+    const request = () =>
+      GET(
+        new Request(`http://localhost/api/websites/${WEBSITE_ID}/recorder`, {
+          headers: { Origin: 'https://example.com' },
+        }),
+        { params: Promise.resolve({ websiteId: WEBSITE_ID }) },
+      );
+    expect((await request()).headers.get('X-Umami-Replay-Grammar')).toBeNull();
+    vi.stubEnv(
+      'COLLECTION_PROVENANCE_JSON',
+      JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'signed-browser-origin' }]),
+    );
+    const response = await request();
+    expect(response.headers.get('X-Umami-Replay-Grammar')).toBe('rrweb-2.2-masked-v1');
+    expect(response.headers.get('Access-Control-Expose-Headers')).toBe('X-Umami-Replay-Grammar');
   });
 });

@@ -7,6 +7,7 @@ import {
 } from '@/lib/collection-budget';
 import { getCollectionClientKeys } from '@/lib/collection-client-key';
 import { hasCollectionPermit } from '@/lib/collection-permit';
+import { getCollectionProvenanceMode } from '@/lib/collection-proof';
 import {
   getCollectionIpLimit,
   getCollectionSourceStatus,
@@ -56,6 +57,7 @@ import { replayObjectParam, urlOrPathParam } from '@/lib/schema';
 import { getWebsite, withActiveCollectionSource } from '@/queries/prisma';
 import { saveReassembledRecordingFragments, saveRecording } from '@/queries/sql';
 import { saveHeatmapEvents } from '@/queries/sql/heatmap/saveHeatmapEvents';
+import { isMaskedReplayEvent } from '@/recorder/grammar';
 
 const MAX_RECORD_REQUEST_BYTES = MAX_REPLAY_BYTES + 2 * 1024 * 1024;
 const MAX_RECORD_EVENTS = 200;
@@ -247,6 +249,7 @@ export async function POST(request: Request) {
     if (!hasCollectionPermit(permit, cache, feature, request.headers.get('origin'))) {
       return withCorsHeaders(forbidden({ message: 'Recording permission required.' }));
     }
+    const requireReplayGrammar = getCollectionProvenanceMode(websiteId) === 'signed-browser-origin';
 
     const sourceStatus = await getCollectionSourceStatus(websiteId);
 
@@ -398,6 +401,15 @@ export async function POST(request: Request) {
               if (!replayEventParam.safeParse(completedReplayFragment.event).success) {
                 throw new ReplayBudgetExceededError();
               }
+            }
+
+            if (
+              requireReplayGrammar &&
+              (completedReplayFragment
+                ? !isMaskedReplayEvent(completedReplayFragment.event)
+                : !events.every(isMaskedReplayEvent))
+            ) {
+              throw new Error('UNSUPPORTED_REPLAY_EVENT');
             }
 
             let chargedBytes = 0;
@@ -742,6 +754,10 @@ export async function POST(request: Request) {
 
       if (error?.message === 'REPLAY_DISABLED') {
         return withCorsHeaders(json({ ok: false, reason: 'replay_disabled' }));
+      }
+
+      if (error?.message === 'UNSUPPORTED_REPLAY_EVENT') {
+        return withCorsHeaders(badRequest({ message: 'Unsupported replay event format.' }));
       }
 
       if (error?.message === 'HEATMAP_DISABLED') {

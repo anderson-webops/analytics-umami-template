@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { getCollectionProvenanceMode } from '@/lib/collection-proof';
 import { corsPreflight } from '@/lib/cors';
 import { getRecorderConfig } from '@/lib/recorder';
 import { isAllowedTrackingHostname } from '@/lib/security';
 import { findWebsite } from '@/queries/prisma';
+import { REPLAY_GRAMMAR_HEADER, REPLAY_GRAMMAR_VERSION } from '@/recorder/grammar';
 
 function getTrackingOrigin(request: Request): URL | null {
   const value = request.headers.get('origin') || request.headers.get('referer');
@@ -65,6 +67,12 @@ export async function GET(
     'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
     'Cross-Origin-Resource-Policy': 'cross-origin',
     Vary: 'Origin',
+    ...(getCollectionProvenanceMode(websiteId.toLowerCase()) === 'signed-browser-origin'
+      ? {
+          'Access-Control-Expose-Headers': REPLAY_GRAMMAR_HEADER,
+          [REPLAY_GRAMMAR_HEADER]: REPLAY_GRAMMAR_VERSION,
+        }
+      : {}),
   };
 
   if (!website.recorderEnabled) {

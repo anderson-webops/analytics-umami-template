@@ -240,6 +240,63 @@ function prepareReplayRequest(visitId?: string) {
   return { websiteId, visitId: visitId ?? '33333333-3333-4333-8333-333333333333', transaction };
 }
 
+test.each([false, true])(
+  'protected replay validates the event before storage (fragmented=%s)',
+  async fragmented => {
+    const { websiteId } = prepareReplayRequest();
+    vi.stubEnv(
+      'COLLECTION_PROVENANCE_JSON',
+      JSON.stringify([{ websiteId, mode: 'signed-browser-origin' }]),
+    );
+    const timestamp = Date.now();
+    const event = {
+      type: 2,
+      timestamp,
+      data: {
+        node: { type: 0, id: 1, childNodes: [] },
+        initialOffset: { top: 0, left: 0 },
+      },
+    };
+    const request = () =>
+      new Request('http://localhost/api/record', {
+        method: 'POST',
+        headers: {
+          'x-umami-cache': 'synthetic-cache',
+          'x-umami-permit': 'synthetic-permit',
+          ...(fragmented && { 'x-umami-record-batch': '1' }),
+        },
+      });
+    function submit(value: unknown) {
+      const serialized = JSON.stringify(value);
+      const boundary = Math.floor(serialized.length / 2);
+      const events = fragmented
+        ? [serialized.slice(0, boundary), serialized.slice(boundary)].map((part, index) => ({
+            type: 'umami:rrweb-event-fragment',
+            timestamp,
+            data: { id: 'synthetic-snapshot', index, total: 2, value: part },
+          }))
+        : [value];
+      parseRequestMock.mockResolvedValueOnce({
+        body: {
+          type: 'record',
+          payload: { website: websiteId, timestamp: Math.floor(timestamp / 1000), events },
+        },
+        error: undefined,
+      });
+      return POST(request());
+    }
+
+    expect(
+      (await submit({ ...event, data: { ...event.data, node: { type: 0, id: 1 } } })).status,
+    ).toBe(400);
+    expect(reserveReplayBudget).not.toHaveBeenCalled();
+    expect(saveRecording).not.toHaveBeenCalled();
+    expect(saveReassembledRecordingFragments).not.toHaveBeenCalled();
+    expect((await submit(event)).status).toBe(200);
+    expect(fragmented ? saveReassembledRecordingFragments : saveRecording).toHaveBeenCalledOnce();
+  },
+);
+
 test.each(['record', 'heatmap'])(
   '%s requires recorder admission before accepting an empty event batch',
   async type => {

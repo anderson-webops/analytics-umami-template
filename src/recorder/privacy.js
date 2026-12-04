@@ -85,9 +85,13 @@ const SAFE_TAGS = new Set([
   'hr',
 ]);
 
+export function isMaskedReplayTag(value) {
+  return typeof value === 'string' && SAFE_TAGS.has(value);
+}
+
 function maskValue(value, field) {
   if (field === 'tagName') {
-    return typeof value === 'string' && SAFE_TAGS.has(value.toLowerCase())
+    return typeof value === 'string' && isMaskedReplayTag(value.toLowerCase())
       ? value.toLowerCase()
       : 'div';
   }

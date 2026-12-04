@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { sanitizeReplayResourceEvents } from '../src/lib/replay-resources.server.ts';
+import { isMaskedReplayEvent } from '../src/recorder/grammar.js';
+import { maskStrictReplayEvents } from '../src/recorder/privacy.js';
 import { createReplayResourceRedactor } from '../src/recorder/resources.js';
+import { redactReplayNavigationEvent } from '../src/recorder/url.js';
 
 const rrwebScript = fileURLToPath(
   new URL('../node_modules/rrweb/dist/rrweb.umd.cjs', import.meta.url),
@@ -210,6 +213,47 @@ test('replay snapshots and later mutations cannot load viewer-browser resources'
     assert.deepEqual(safe.state, { className: 'layout', text: 'Replay content' });
     assert.deepEqual(clientSafe.requests, []);
     assert.deepEqual(clientSafe.state, { className: 'layout', text: 'Replay content' });
+  } finally {
+    await browser.close();
+  }
+});
+
+test('protected replay accepts core events from the bundled rrweb recorder', async () => {
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<!doctype html><main><button>Open</button><input></main>');
+    await page.addScriptTag({ path: rrwebScript });
+    const capture = await page.evaluate(async () => {
+      const captured = [];
+      const stop = window.rrweb.record({
+        emit: event => captured.push(event),
+        maskAllInputs: true,
+      });
+      document.querySelector('main').appendChild(document.createElement('p'));
+      const button = document.querySelector('button');
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 4, clientY: 5 }));
+      const input = document.querySelector('input');
+      input.value = 'synthetic';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      stop();
+      return captured;
+    });
+
+    const redact = createReplayResourceRedactor();
+    const masked = maskStrictReplayEvents(
+      capture.map(redactReplayNavigationEvent).map(redact).filter(Boolean),
+    );
+    for (const [type, source] of [[2], [4], [3, 0], [3, 2], [3, 5]]) {
+      const matching = masked.filter(event => event.type === type && event.data?.source === source);
+      assert.ok(matching.length, `Recorder did not emit ${type}/${source}`);
+      assert.ok(
+        matching.every(isMaskedReplayEvent),
+        `Recorder emitted unsupported ${type}/${source}`,
+      );
+    }
   } finally {
     await browser.close();
   }

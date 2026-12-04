@@ -1,4 +1,5 @@
 import { addCustomEvent, record } from 'rrweb';
+import { isMaskedReplayEvent, REPLAY_GRAMMAR_HEADER, REPLAY_GRAMMAR_VERSION } from './grammar.js';
 import { maskStrictReplayEvents } from './privacy.js';
 import { createReplayResourceRedactor } from './resources.js';
 import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
@@ -59,6 +60,7 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
   let sampleRate = 0.15;
   let heatmapSampleRate = 0.15;
   let maskLevel = 'moderate';
+  let requireReplayGrammar = false;
   let maxDuration = 300000;
   let blockSelector = '';
 
@@ -584,6 +586,7 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
         if (!event) return;
 
         event = maskStrictReplayEvents([event])[0];
+        if (requireReplayGrammar && !isMaskedReplayEvent(event)) return;
 
         if (Date.now() - replayStartTime > maxDuration) {
           stopReplay();
@@ -876,6 +879,8 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
 
       replayEnabled = data.replayEnabled === true;
       heatmapEnabled = data.heatmapEnabled === true;
+      requireReplayGrammar =
+        response.headers?.get(REPLAY_GRAMMAR_HEADER) === REPLAY_GRAMMAR_VERSION;
 
       if (typeof data.sampleRate === 'number') sampleRate = data.sampleRate;
       if (typeof data.heatmapSampleRate === 'number') heatmapSampleRate = data.heatmapSampleRate;
