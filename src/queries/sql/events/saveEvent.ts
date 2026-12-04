@@ -69,12 +69,16 @@ export interface SaveEventArgs {
 }
 
 export async function saveEvent(args: SaveEventArgs, transaction?: Prisma.TransactionClient) {
-  if (
-    (args.eventType === EVENT_TYPE.customEvent &&
-      args.trustTier !== COLLECTION_TRUST_TIER.backendAuthorized) ||
-    (args.eventType !== EVENT_TYPE.customEvent &&
-      args.trustTier !== COLLECTION_TRUST_TIER.unverified)
-  ) {
+  const publicObservation =
+    args.trustTier === COLLECTION_TRUST_TIER.unverified &&
+    args.eventType !== EVENT_TYPE.customEvent;
+  const backendObservation =
+    args.trustTier === COLLECTION_TRUST_TIER.backendAuthorized &&
+    (args.eventType === EVENT_TYPE.customEvent ||
+      (args.eventType === EVENT_TYPE.performance &&
+        args.eventName == null &&
+        args.eventData == null));
+  if (!publicObservation && !backendObservation) {
     throw new Error('Event collection provenance is invalid.');
   }
 

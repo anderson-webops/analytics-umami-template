@@ -136,6 +136,37 @@ test.each([false, true])('preserves property-free custom events with Kafka %s', 
 });
 
 describe('provenance guard', () => {
+  test('preserves the measurement tier and timing across the database write', async () => {
+    const create = vi.fn();
+    const measurement = {
+      websiteId: 'website-id',
+      sessionId: 'session-id',
+      visitId: 'visit-id',
+      urlPath: '/timing',
+      eventType: EVENT_TYPE.performance,
+      lcp: 120,
+    };
+    for (const trustTier of [
+      COLLECTION_TRUST_TIER.unverified,
+      COLLECTION_TRUST_TIER.backendAuthorized,
+    ]) {
+      await saveEvent({ ...measurement, trustTier }, { websiteEvent: { create } } as never);
+      expect(create).toHaveBeenLastCalledWith({
+        data: expect.objectContaining({ eventType: EVENT_TYPE.performance, trustTier, lcp: 120 }),
+      });
+    }
+    const authorized = { ...measurement, trustTier: COLLECTION_TRUST_TIER.backendAuthorized };
+    vi.stubEnv('CLICKHOUSE_URL', 'http://localhost:8123/umami');
+    await saveEvent(authorized);
+    expect(insertMock).toHaveBeenCalledWith('website_event', [
+      expect.objectContaining({ event_type: EVENT_TYPE.performance, trust_tier: 1, lcp: 120 }),
+    ]);
+    await expect(saveEvent({ ...authorized, eventData: { mode: 'fixture' } })).rejects.toThrow(
+      'Event collection provenance is invalid.',
+    );
+    expect(insertMock).toHaveBeenCalledTimes(1);
+  });
+
   test('stores a backend-timestamped pageview as an unverified observation', async () => {
     const createEvent = vi.fn();
     const timestamp = new Date('2026-10-20T12:00:00.000Z');
