@@ -24,13 +24,14 @@ export type ReservedCollectionSource = {
   collectionGeneration: number | null;
 };
 
-export async function reserveBackendCollectionRequest(
+async function reserveCollectionNonce(
   transaction: Prisma.TransactionClient,
   websiteId: string,
-  { requestId }: BackendCollectionRequest,
+  namespace: 'backend-collection-v1' | 'recorder-upload-v1',
+  nonce: string,
 ) {
   const requestKey = `nonce:${createHash('sha256')
-    .update(`backend-collection-v1\0${websiteId}\0${requestId}`)
+    .update(`${namespace}\0${websiteId}\0${nonce}`)
     .digest('hex')
     .slice(0, 58)}`;
   const rows = await transaction.$queryRaw<Array<{ requests: bigint }>>`
@@ -57,6 +58,22 @@ export async function reserveBackendCollectionRequest(
       LIMIT 64
     )
   `;
+}
+
+export function reserveBackendCollectionRequest(
+  transaction: Prisma.TransactionClient,
+  websiteId: string,
+  { requestId }: BackendCollectionRequest,
+) {
+  return reserveCollectionNonce(transaction, websiteId, 'backend-collection-v1', requestId);
+}
+
+export function reserveRecorderUpload(
+  transaction: Prisma.TransactionClient,
+  websiteId: string,
+  nonce: string,
+) {
+  return reserveCollectionNonce(transaction, websiteId, 'recorder-upload-v1', nonce);
 }
 
 async function acquireCollectionLock(

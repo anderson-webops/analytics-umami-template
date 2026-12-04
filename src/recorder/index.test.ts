@@ -13,6 +13,7 @@ test('recorder blocks private elements and redacts navigation before sending', a
   vi.stubGlobal('umami', { getSession: () => ({ cache: 'synthetic-session' }) });
   const fetchMock = vi.fn(async (url: RequestInfo | URL, _options?: RequestInit) => ({
     ok: true,
+    headers: new Headers({ 'X-Umami-Recorder-Sequence-Limit': '32' }),
     json: async () =>
       String(url).endsWith('/analytics-permit')
         ? { permit: 'synthetic-permit' }
@@ -90,6 +91,11 @@ test('recorder blocks private elements and redacts navigation before sending', a
       });
 
     expect(replayPayloads).toHaveLength(2);
+    expect(
+      fetchMock.mock.calls
+        .filter(([url]) => String(url).endsWith('/api/record'))
+        .map(([, options]) => new Headers(options?.headers).get('X-Umami-Record-Sequence')),
+    ).toEqual(['0', '1']);
     expect(replayPayloads[0].payload.events[0].data.href).toBe('');
     expect(replayPayloads[0].payload.events[1].data.payload).toEqual({});
     expect(replayPayloads[0].payload.events[2].data).toEqual({ id: 4, value: '' });

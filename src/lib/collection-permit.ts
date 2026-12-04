@@ -1,13 +1,16 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { type CacheToken, hasCurrentCacheGeneration } from '@/lib/cache-token';
 import {
   type CollectionKeyBinding,
+  getCollectionProvenanceMode,
   hasActiveCollectionKey,
   matchesCollectionOwner,
+  requiresSignedCollection,
 } from '@/lib/collection-proof';
 import { secret } from '@/lib/crypto';
 import { getAllowedTrackingOrigin } from '@/lib/tracking-origin';
+import { RECORDER_SEQUENCE_LIMIT } from '@/recorder/sequences';
 
 export type CollectionFeature = 'record' | 'heatmap';
 
@@ -30,6 +33,7 @@ interface CollectionPermit {
   signingPublicKey?: string;
   consent: true;
   maskLevel: 'strict';
+  uploadNonce?: string;
 }
 
 function signingKey() {
@@ -58,6 +62,9 @@ export function createCollectionPermit(
     ...(binding.signingPublicKey ? { signingPublicKey: binding.signingPublicKey } : {}),
     consent: true,
     maskLevel: 'strict',
+    ...(requiresSignedCollection(getCollectionProvenanceMode(cache.websiteId))
+      ? { uploadNonce: randomUUID() }
+      : {}),
   };
 
   return jwt.sign(payload, signingKey(), {
@@ -66,6 +73,34 @@ export function createCollectionPermit(
     issuer: ISSUER,
     expiresIn: MAX_PERMIT_SECONDS,
   });
+}
+
+export function getCollectionPermitUploadNonce(token: string | null, sequence: string | null) {
+  if (!token || token.length > 4096 || sequence === null || !/^(0|[1-9][0-9]?)$/.test(sequence)) {
+    return null;
+  }
+
+  if (Number(sequence) >= RECORDER_SEQUENCE_LIMIT) return null;
+
+  try {
+    const payload = jwt.verify(token, signingKey(), {
+      algorithms: ['HS256'],
+      audience: AUDIENCE,
+      issuer: ISSUER,
+    });
+    if (
+      !payload ||
+      typeof payload !== 'object' ||
+      payload.type !== 'collection-permit-v1' ||
+      typeof payload.uploadNonce !== 'string' ||
+      !/^[a-f0-9-]{36}$/.test(payload.uploadNonce)
+    ) {
+      return null;
+    }
+    return `${payload.uploadNonce}:${sequence}`;
+  } catch {
+    return null;
+  }
 }
 
 export function hasCollectionPermit(

@@ -2,7 +2,11 @@ import { createHash, generateKeyPairSync } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createCacheToken, parseCacheToken } from '@/lib/cache-token';
 import { secret } from '@/lib/crypto';
-import { createCollectionPermit, hasCollectionPermit } from './collection-permit';
+import {
+  createCollectionPermit,
+  getCollectionPermitUploadNonce,
+  hasCollectionPermit,
+} from './collection-permit';
 
 const WEBSITE_ID = '11111111-1111-4111-8111-111111111111';
 const CREDENTIAL = 'a'.repeat(43);
@@ -162,6 +166,7 @@ test('switching to signed collection preserves only permits bound to the current
     JSON.stringify([{ websiteId: WEBSITE_ID, mode: 'signed-browser-origin' }]),
   );
   expect(hasCollectionPermit(legacy, cache, 'record', origin)).toBe(false);
+  expect(getCollectionPermitUploadNonce(legacy, '0')).toBeNull();
 
   function setSigningKey() {
     const { x: signingPublicKey = '' } = generateKeyPairSync('ed25519').publicKey.export({
@@ -194,6 +199,16 @@ test('switching to signed collection preserves only permits bound to the current
     'example.com',
   );
   expect(hasCollectionPermit(signed, cache, 'record', origin)).toBe(true);
+  const firstNonce = getCollectionPermitUploadNonce(signed, '0');
+  expect(firstNonce).not.toBeNull();
+  expect(getCollectionPermitUploadNonce(signed, '0')).toBe(firstNonce);
+  expect(getCollectionPermitUploadNonce(signed, '1')).not.toBe(firstNonce);
+  expect(getCollectionPermitUploadNonce(signed, '00')).toBeNull();
+  expect(getCollectionPermitUploadNonce(signed, '32')).toBeNull();
+  vi.useFakeTimers();
+  vi.setSystemTime(Date.now() + 61_000);
+  expect(getCollectionPermitUploadNonce(signed, '0')).toBeNull();
+  vi.useRealTimers();
   setSigningKey();
   expect(hasCollectionPermit(signed, cache, 'record', origin)).toBe(false);
 });

@@ -5,6 +5,7 @@ import { getRecorderConfig } from '@/lib/recorder';
 import { isAllowedTrackingHostname } from '@/lib/security';
 import { findWebsite } from '@/queries/prisma';
 import { REPLAY_GRAMMAR_HEADER, REPLAY_GRAMMAR_VERSION } from '@/recorder/grammar';
+import { RECORDER_SEQUENCE_LIMIT, RECORDER_SEQUENCE_LIMIT_HEADER } from '@/recorder/sequences';
 
 function getTrackingOrigin(request: Request): URL | null {
   const value = request.headers.get('origin') || request.headers.get('referer');
@@ -69,8 +70,9 @@ export async function GET(
     Vary: 'Origin',
     ...(requiresSignedCollection(getCollectionProvenanceMode(websiteId.toLowerCase()))
       ? {
-          'Access-Control-Expose-Headers': REPLAY_GRAMMAR_HEADER,
+          'Access-Control-Expose-Headers': `${REPLAY_GRAMMAR_HEADER}, ${RECORDER_SEQUENCE_LIMIT_HEADER}`,
           [REPLAY_GRAMMAR_HEADER]: REPLAY_GRAMMAR_VERSION,
+          [RECORDER_SEQUENCE_LIMIT_HEADER]: String(RECORDER_SEQUENCE_LIMIT),
         }
       : {}),
   };

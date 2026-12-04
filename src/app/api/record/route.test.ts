@@ -5,7 +5,8 @@ import {
   reserveCollectionClientBudget,
 } from '@/lib/collection-budget';
 import { getCollectionClientKeys } from '@/lib/collection-client-key';
-import { hasCollectionPermit } from '@/lib/collection-permit';
+import { getCollectionPermitUploadNonce, hasCollectionPermit } from '@/lib/collection-permit';
+import { CollectionRequestReplayError } from '@/lib/collection-proof';
 import {
   getCollectionIpLimit,
   getCollectionSourceStatus,
@@ -23,7 +24,7 @@ import {
   reserveReplayBudget,
 } from '@/lib/replay-budget';
 import { parseRequest } from '@/lib/request';
-import { getWebsite, withActiveCollectionSource } from '@/queries/prisma';
+import { getWebsite, reserveRecorderUpload, withActiveCollectionSource } from '@/queries/prisma';
 import { saveReassembledRecordingFragments, saveRecording } from '@/queries/sql';
 import { saveHeatmapEvents } from '@/queries/sql/heatmap/saveHeatmapEvents';
 import { OPTIONS, POST } from './route';
@@ -49,7 +50,10 @@ vi.mock('@/lib/collection-budget', async importOriginal => ({
   reserveCollectionClientBudget: vi.fn(),
 }));
 
-vi.mock('@/lib/collection-permit', () => ({ hasCollectionPermit: vi.fn(() => true) }));
+vi.mock('@/lib/collection-permit', () => ({
+  getCollectionPermitUploadNonce: vi.fn(),
+  hasCollectionPermit: vi.fn(() => true),
+}));
 
 vi.mock('@/lib/collection-rate-limit', () => ({
   getCollectionIpLimit: vi.fn(),
@@ -86,6 +90,7 @@ vi.mock('@/lib/prisma', () => ({ default: { client: {} } }));
 
 vi.mock('@/queries/prisma', () => ({
   getWebsite: vi.fn(),
+  reserveRecorderUpload: vi.fn(),
   withActiveCollectionSource: vi.fn(),
 }));
 
@@ -241,13 +246,21 @@ function prepareReplayRequest(visitId?: string) {
 }
 
 test.each([false, true])(
-  'protected replay validates the event before storage (fragmented=%s)',
+  'protected replay consumes one sequence per valid upload (fragmented=%s)',
   async fragmented => {
     const { websiteId } = prepareReplayRequest();
     vi.stubEnv(
       'COLLECTION_PROVENANCE_JSON',
       JSON.stringify([{ websiteId, mode: 'signed-browser-origin' }]),
     );
+    const used = new Set<string>();
+    vi.mocked(getCollectionPermitUploadNonce).mockImplementation((_permit, sequence) =>
+      sequence === null ? null : `synthetic-permit:${sequence}`,
+    );
+    vi.mocked(reserveRecorderUpload).mockImplementation(async (_transaction, _website, nonce) => {
+      if (used.has(nonce)) throw new CollectionRequestReplayError();
+      used.add(nonce);
+    });
     const timestamp = Date.now();
     const event = {
       type: 2,
@@ -257,43 +270,48 @@ test.each([false, true])(
         initialOffset: { top: 0, left: 0 },
       },
     };
-    const request = () =>
+    const request = (sequence?: string) =>
       new Request('http://localhost/api/record', {
         method: 'POST',
         headers: {
           'x-umami-cache': 'synthetic-cache',
           'x-umami-permit': 'synthetic-permit',
+          ...(sequence === undefined ? {} : { 'x-umami-record-sequence': sequence }),
           ...(fragmented && { 'x-umami-record-batch': '1' }),
         },
       });
-    function submit(value: unknown) {
+    function submit(value: unknown, sequence?: string, offset = 0) {
       const serialized = JSON.stringify(value);
       const boundary = Math.floor(serialized.length / 2);
       const events = fragmented
         ? [serialized.slice(0, boundary), serialized.slice(boundary)].map((part, index) => ({
             type: 'umami:rrweb-event-fragment',
             timestamp,
-            data: { id: 'synthetic-snapshot', index, total: 2, value: part },
+            data: { id: `synthetic-snapshot-${offset}`, index, total: 2, value: part },
           }))
         : [value];
       parseRequestMock.mockResolvedValueOnce({
         body: {
           type: 'record',
-          payload: { website: websiteId, timestamp: Math.floor(timestamp / 1000), events },
+          payload: { website: websiteId, timestamp: Math.floor(timestamp / 1000) + offset, events },
         },
         error: undefined,
       });
-      return POST(request());
+      return POST(request(sequence));
     }
 
+    expect((await submit(event)).status).toBe(403);
     expect(
-      (await submit({ ...event, data: { ...event.data, node: { type: 0, id: 1 } } })).status,
+      (await submit({ ...event, data: { ...event.data, node: { type: 0, id: 1 } } }, '0')).status,
     ).toBe(400);
     expect(reserveReplayBudget).not.toHaveBeenCalled();
+    expect(reserveRecorderUpload).not.toHaveBeenCalled();
     expect(saveRecording).not.toHaveBeenCalled();
     expect(saveReassembledRecordingFragments).not.toHaveBeenCalled();
-    expect((await submit(event)).status).toBe(200);
-    expect(fragmented ? saveReassembledRecordingFragments : saveRecording).toHaveBeenCalledOnce();
+    expect((await submit(event, '0')).status).toBe(200);
+    expect((await submit(event, '0', 4)).status).toBe(409);
+    expect((await submit(event, '1', 4)).status).toBe(200);
+    expect(fragmented ? saveReassembledRecordingFragments : saveRecording).toHaveBeenCalledTimes(2);
   },
 );
 
@@ -303,6 +321,7 @@ test('strict recording rejects an unbound cache or wrong origin before accepting
     'COLLECTION_PROVENANCE_JSON',
     JSON.stringify([{ websiteId, mode: 'signed-backend-only' }]),
   );
+  vi.mocked(getCollectionPermitUploadNonce).mockReturnValue('synthetic-permit:0');
   const cache = {
     type: 'cache',
     version: 2,

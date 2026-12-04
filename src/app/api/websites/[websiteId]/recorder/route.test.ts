@@ -89,6 +89,12 @@ describe('recorder config route CORS', () => {
     );
     const response = await request();
     expect(response.headers.get('X-Umami-Replay-Grammar')).toBe('rrweb-2.2-masked-v1');
-    expect(response.headers.get('Access-Control-Expose-Headers')).toBe('X-Umami-Replay-Grammar');
+    expect(response.headers.get('X-Umami-Recorder-Sequence-Limit')).toBe('32');
+    expect(response.headers.get('Access-Control-Expose-Headers')).toContain(
+      'X-Umami-Replay-Grammar',
+    );
+    expect(response.headers.get('Access-Control-Expose-Headers')).toContain(
+      'X-Umami-Recorder-Sequence-Limit',
+    );
   });
 });

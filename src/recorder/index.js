@@ -2,6 +2,11 @@ import { addCustomEvent, record } from 'rrweb';
 import { isMaskedReplayEvent, REPLAY_GRAMMAR_HEADER, REPLAY_GRAMMAR_VERSION } from './grammar.js';
 import { maskStrictReplayEvents } from './privacy.js';
 import { createReplayResourceRedactor } from './resources.js';
+import {
+  RECORDER_SEQUENCE_HEADER,
+  RECORDER_SEQUENCE_LIMIT,
+  RECORDER_SEQUENCE_LIMIT_HEADER,
+} from './sequences.js';
 import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
 
 (window => {
@@ -61,6 +66,7 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
   let heatmapSampleRate = 0.15;
   let maskLevel = 'moderate';
   let requireReplayGrammar = false;
+  let uploadSequenceLimit = 0;
   let maxDuration = 300000;
   let blockSelector = '';
 
@@ -171,21 +177,12 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
     return true;
   };
 
-  const getPermit = async (type, cache) => {
-    if (!cache || !permitEndpoint || !/^\/(?!\/)[^\\]*$/.test(permitEndpoint)) {
-      revokeCapture(type);
-      return null;
-    }
-
-    const epoch = permitEpochs.get(type) || 0;
-    const cached = permits.get(type);
-    if (cached && cached.captureExpiresAt <= Date.now()) {
-      revokeCapture(type);
-      return null;
-    }
-    if (cached?.cache === cache && cached.expiresAt > Date.now()) return cached.token;
-
+  const pendingPermits = new Map();
+  const requestPermit = async (type, pending) => {
+    const { cache, epoch } = pending;
     const requestedAt = Date.now();
+    const isCurrent = () =>
+      (permitEpochs.get(type) || 0) === epoch && pendingPermits.get(type) === pending;
 
     try {
       const response = await fetch(new URL(permitEndpoint, window.location.origin), {
@@ -194,14 +191,14 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ website, cache, feature: type }),
       });
-      if ((permitEpochs.get(type) || 0) !== epoch) return null;
+      if (!isCurrent()) return null;
       if (!response.ok) {
         revokeCapture(type);
         return null;
       }
 
       const result = await response.json();
-      if ((permitEpochs.get(type) || 0) !== epoch) return null;
+      if (!isCurrent()) return null;
       if (
         typeof result?.permit !== 'string' ||
         result.permit.length > 4096 ||
@@ -212,11 +209,13 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
       }
 
       const captureExpiresAt = requestedAt + PERMIT_CAPTURE_DURATION;
+      const previous = permits.get(type);
       const permit = {
         token: result.permit,
         cache,
         expiresAt: Date.now() + PERMIT_REFRESH_INTERVAL,
         captureExpiresAt,
+        nextSequence: previous?.token === result.permit ? previous.nextSequence : 0,
       };
       const previousExpiryTimer = permitExpiryTimers.get(type);
       if (previousExpiryTimer) clearTimeout(previousExpiryTimer);
@@ -229,9 +228,55 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
       );
       return result.permit;
     } catch {
-      if ((permitEpochs.get(type) || 0) === epoch) revokeCapture(type);
+      if (isCurrent()) revokeCapture(type);
       return null;
     }
+  };
+
+  const getPermit = async (type, cache) => {
+    if (!cache || !permitEndpoint || !/^\/(?!\/)[^\\]*$/.test(permitEndpoint)) {
+      revokeCapture(type);
+      return null;
+    }
+
+    const epoch = permitEpochs.get(type) || 0;
+    const cached = permits.get(type);
+    if (cached && cached.captureExpiresAt <= Date.now()) {
+      revokeCapture(type);
+      return null;
+    }
+    if (
+      cached?.cache === cache &&
+      cached.expiresAt > Date.now() &&
+      (!uploadSequenceLimit || cached.nextSequence < uploadSequenceLimit)
+    ) {
+      return cached.token;
+    }
+
+    const existing = pendingPermits.get(type);
+    if (existing?.cache === cache && existing.epoch === epoch) return existing.result;
+    const pending = { cache, epoch, result: null };
+    pendingPermits.set(type, pending);
+    pending.result = requestPermit(type, pending);
+    try {
+      return await pending.result;
+    } finally {
+      if (pendingPermits.get(type) === pending) pendingPermits.delete(type);
+    }
+  };
+
+  const takeUploadGrant = async (type, cache) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const permit = await getPermit(type, cache);
+      if (!permit || !hasLiveCapturePermit(type)) return null;
+      const active = permits.get(type);
+      if (active?.cache !== cache) return null;
+      if (!uploadSequenceLimit) return { token: active.token };
+      if (active.nextSequence < uploadSequenceLimit) {
+        return { token: active.token, sequence: active.nextSequence++ };
+      }
+    }
+    return null;
   };
 
   const sendPayload = async (type, payload, useKeepalive = false) => {
@@ -239,8 +284,8 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
 
     if (!cache) return;
 
-    const permit = await getPermit(type, cache);
-    if (!permit || !hasLiveCapturePermit(type)) return;
+    const grant = await takeUploadGrant(type, cache);
+    if (!grant) return;
 
     const body = getPayloadBody(type, payload);
 
@@ -253,7 +298,10 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
       headers: {
         'Content-Type': 'application/json',
         'x-umami-cache': cache,
-        'x-umami-permit': permit,
+        'x-umami-permit': grant.token,
+        ...(grant.sequence === undefined
+          ? {}
+          : { [RECORDER_SEQUENCE_HEADER]: String(grant.sequence) }),
         ...(type === 'record' && payload.events?.some(event => event?.type === REPLAY_FRAGMENT_TYPE)
           ? { 'x-umami-record-batch': '1' }
           : {}),
@@ -881,6 +929,14 @@ import { getReplaySafeUrl, redactReplayNavigationEvent } from './url.js';
       heatmapEnabled = data.heatmapEnabled === true;
       requireReplayGrammar =
         response.headers?.get(REPLAY_GRAMMAR_HEADER) === REPLAY_GRAMMAR_VERSION;
+      const sequenceLimit = Number(response.headers?.get(RECORDER_SEQUENCE_LIMIT_HEADER));
+      if (
+        Number.isSafeInteger(sequenceLimit) &&
+        sequenceLimit > 0 &&
+        sequenceLimit <= RECORDER_SEQUENCE_LIMIT
+      ) {
+        uploadSequenceLimit = sequenceLimit;
+      }
 
       if (typeof data.sampleRate === 'number') sampleRate = data.sampleRate;
       if (typeof data.heatmapSampleRate === 'number') heatmapSampleRate = data.heatmapSampleRate;

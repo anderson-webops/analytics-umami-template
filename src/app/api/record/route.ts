@@ -6,8 +6,12 @@ import {
   reserveCollectionClientBudget,
 } from '@/lib/collection-budget';
 import { getCollectionClientKeys } from '@/lib/collection-client-key';
-import { hasCollectionPermit } from '@/lib/collection-permit';
-import { getCollectionProvenanceMode, requiresSignedCollection } from '@/lib/collection-proof';
+import { getCollectionPermitUploadNonce, hasCollectionPermit } from '@/lib/collection-permit';
+import {
+  CollectionRequestReplayError,
+  getCollectionProvenanceMode,
+  requiresSignedCollection,
+} from '@/lib/collection-proof';
 import {
   getCollectionIpLimit,
   getCollectionSourceStatus,
@@ -54,10 +58,11 @@ import {
   tooManyRequests,
 } from '@/lib/response';
 import { replayObjectParam, urlOrPathParam } from '@/lib/schema';
-import { getWebsite, withActiveCollectionSource } from '@/queries/prisma';
+import { getWebsite, reserveRecorderUpload, withActiveCollectionSource } from '@/queries/prisma';
 import { saveReassembledRecordingFragments, saveRecording } from '@/queries/sql';
 import { saveHeatmapEvents } from '@/queries/sql/heatmap/saveHeatmapEvents';
 import { isMaskedReplayEvent } from '@/recorder/grammar';
+import { RECORDER_SEQUENCE_HEADER } from '@/recorder/sequences';
 
 const MAX_RECORD_REQUEST_BYTES = MAX_REPLAY_BYTES + 2 * 1024 * 1024;
 const MAX_RECORD_EVENTS = 200;
@@ -147,8 +152,7 @@ const schema = z.discriminatedUnion('type', [
 
 export function OPTIONS() {
   return corsPreflight({
-    'Access-Control-Allow-Headers':
-      'Content-Type, x-umami-cache, x-umami-permit, x-umami-record-batch',
+    'Access-Control-Allow-Headers': `Content-Type, x-umami-cache, x-umami-permit, x-umami-record-batch, ${RECORDER_SEQUENCE_HEADER}`,
   });
 }
 
@@ -165,6 +169,11 @@ export async function POST(request: Request) {
     const cache: CacheToken | null = cacheHeader ? parseCacheToken(cacheHeader, secret()) : null;
     const permit = request.headers.get('x-umami-permit');
     const requestOrigin = request.headers.get('origin');
+    const sequence = request.headers.get(RECORDER_SEQUENCE_HEADER);
+    const modeFromCache = cache ? getCollectionProvenanceMode(cache.websiteId.toLowerCase()) : null;
+    const uploadNonce = requiresSignedCollection(modeFromCache)
+      ? getCollectionPermitUploadNonce(permit, sequence)
+      : null;
     const batchVersion = request.headers.get('x-umami-record-batch');
     if (batchVersion && batchVersion !== '1') {
       return withCorsHeaders(badRequest({ message: 'Unsupported replay batch version.' }));
@@ -175,11 +184,8 @@ export async function POST(request: Request) {
       !!cache.websiteId &&
       !!cache.sessionId &&
       !!cache.visitId &&
-      matchesCollectionCacheOrigin(
-        cache,
-        requestOrigin,
-        getCollectionProvenanceMode(cache.websiteId) === 'signed-backend-only',
-      ) &&
+      matchesCollectionCacheOrigin(cache, requestOrigin, modeFromCache === 'signed-backend-only') &&
+      (!requiresSignedCollection(modeFromCache) || !!uploadNonce) &&
       hasCollectionPermit(permit, cache, 'record', requestOrigin);
     if (hasLargeBodyPermit) {
       if (activeReplayBatches >= MAX_CONCURRENT_REPLAY_BATCHES) {
@@ -251,11 +257,12 @@ export async function POST(request: Request) {
     }
 
     const feature = body.type === 'record' ? 'record' : 'heatmap';
-    const provenanceMode = getCollectionProvenanceMode(websiteId);
+    const provenanceMode = modeFromCache;
     const strictBootstrap = provenanceMode === 'signed-backend-only';
 
     if (
       !matchesCollectionCacheOrigin(cache, requestOrigin, strictBootstrap) ||
+      (requiresSignedCollection(provenanceMode) && !uploadNonce) ||
       !hasCollectionPermit(permit, cache, feature, requestOrigin)
     ) {
       return withCorsHeaders(forbidden({ message: 'Recording permission required.' }));
@@ -423,6 +430,8 @@ export async function POST(request: Request) {
               throw new Error('UNSUPPORTED_REPLAY_EVENT');
             }
 
+            if (uploadNonce) await reserveRecorderUpload(transaction, websiteId, uploadNonce);
+
             let chargedBytes = 0;
             let reservedChunks = 0;
             const reservations = completedReplayFragment
@@ -548,6 +557,8 @@ export async function POST(request: Request) {
           if (events.length === 0) {
             return null;
           }
+
+          if (uploadNonce) await reserveRecorderUpload(transaction, websiteId, uploadNonce);
 
           const fallbackMs = (timestamp || Math.floor(Date.now() / 1000)) * 1000;
           const heatmapRows = events.map(event => ({
@@ -791,6 +802,10 @@ export async function POST(request: Request) {
 
       if (error instanceof ReplayWritePendingError) {
         return withCorsHeaders(conflict({ message: 'Replay write is pending reconciliation.' }));
+      }
+
+      if (error instanceof CollectionRequestReplayError) {
+        return withCorsHeaders(conflict({ message: 'Recorder upload sequence already used.' }));
       }
 
       if (error?.code === 'KAFKA_MESSAGE_TOO_LARGE') {
