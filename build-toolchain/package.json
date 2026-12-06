@@ -16,7 +16,7 @@
   },
   "overrides": {
     "glob": "14.0.6",
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "@npmcli/query": "6.0.0",
     "balanced-match": "5.0.0",
     "chalk": "6.0.1",
