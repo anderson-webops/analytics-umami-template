@@ -12,9 +12,9 @@ Source: [GeoNames](https://www.geonames.org/export/), licensed
 city names, converted subdivision codes and rounded coordinates. The December
 7, 2026 snapshot uses the following files from the GeoNames export dump:
 
-| Input | SHA-256 |
-| --- | --- |
-| `cities5000.zip` | `cee3f1264663dddf767b0e700b0562e23e60ee600cd3d58d47f35d8955ee62a1` |
+| Input                  | SHA-256                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `cities5000.zip`       | `cee3f1264663dddf767b0e700b0562e23e60ee600cd3d58d47f35d8955ee62a1` |
 | `admin1CodesASCII.txt` | `2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3` |
 
 After reviewing refreshed inputs, extract the city TSV and run
