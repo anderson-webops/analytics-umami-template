@@ -4,6 +4,7 @@ import type { ReactQueryOptions } from '@/lib/types';
 import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { dashboardReadRetry } from './dashboardReadRetry';
 
 export type WebsiteMetricsData = {
   x: string;
@@ -40,6 +41,7 @@ export function useWebsiteMetricsQuery(
       }),
     enabled: !!websiteId,
     placeholderData: keepPreviousData,
+    ...dashboardReadRetry,
     ...options,
   });
 }

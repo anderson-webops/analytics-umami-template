@@ -25,6 +25,16 @@ beforeEach(() => {
   mocks.state = {};
 });
 
+test('preserves the HTTP status and Retry-After for a deferred dashboard read', async () => {
+  vi.mocked(httpGet).mockResolvedValueOnce({ ok: false, status: 429, retryAfter: '2' });
+  const { result } = renderHook(() => useApi());
+
+  await expect(result.current.get('/websites/demo/metrics')).rejects.toMatchObject({
+    status: 429,
+    retryAfter: '2',
+  });
+});
+
 test.each([
   ['get', httpGet],
   ['post', httpPost],

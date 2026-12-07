@@ -12,6 +12,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('retains the Retry-After header from a deferred read', async () => {
+  request.mockResolvedValueOnce(
+    new Response(null, { status: 429, headers: { 'Retry-After': '2' } }),
+  );
+
+  await expect(httpGet('/api/websites/demo/pageviews')).resolves.toMatchObject({
+    ok: false,
+    status: 429,
+    retryAfter: '2',
+  });
+});
+
 test.each([
   ['GET', httpGet],
   ['POST', httpPost],

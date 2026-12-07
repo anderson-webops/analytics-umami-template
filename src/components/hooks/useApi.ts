@@ -7,9 +7,11 @@ import { useApp } from '@/store/app';
 
 async function handleResponse(res: FetchResponse): Promise<any> {
   if (!res.ok) {
-    const { message, code, status } = res?.data?.error || {};
+    const { message, code } = res?.data?.error || {};
 
-    return Promise.reject(Object.assign(new Error(message), { code, status }));
+    return Promise.reject(
+      Object.assign(new Error(message), { code, status: res.status, retryAfter: res.retryAfter }),
+    );
   }
   return Promise.resolve(res.data);
 }

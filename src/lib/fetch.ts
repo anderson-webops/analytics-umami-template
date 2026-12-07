@@ -11,6 +11,7 @@ export interface ErrorResponse {
 export interface FetchResponse {
   ok: boolean;
   status: number;
+  retryAfter?: string | null;
   data?: any;
   error?: ErrorResponse;
 }
@@ -44,6 +45,7 @@ export async function request(
     return {
       ok: res.ok,
       status: res.status,
+      retryAfter: res.headers.get('Retry-After'),
       data,
     };
   });

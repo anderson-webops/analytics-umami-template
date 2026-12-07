@@ -2,6 +2,7 @@ import type { ReactQueryOptions } from '@/lib/types';
 import { useApi } from '../useApi';
 import { useDateParameters } from '../useDateParameters';
 import { useFilterParameters } from '../useFilterParameters';
+import { dashboardReadRetry } from './dashboardReadRetry';
 
 export interface WebsitePageviewsData {
   trafficProvenance: 'unverified_public_observations';
@@ -32,6 +33,7 @@ export function useWebsitePageviewsQuery(
         ...queryParams,
       }),
     enabled: !!websiteId,
+    ...dashboardReadRetry,
     ...options,
   });
 }
