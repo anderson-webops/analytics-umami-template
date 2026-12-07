@@ -62,42 +62,53 @@ integrationTest(
         { value: null, createdAt: firstDay },
         { value: null, createdAt: secondDay },
       ];
-      let firstSessionId = '';
+      const events = rows.map(({ value, createdAt }) => ({
+        event_id: randomUUID(),
+        session_id: randomUUID(),
+        created_at: createdAt,
+        value,
+      }));
+      const properties = events.flatMap(({ value, ...event }) =>
+        (
+          [
+            ['plan', 1, value],
+            ['tags', 5, JSON.stringify([value])],
+          ] as const
+        ).map(([data_key, data_type, string_value]) => ({
+          ...event,
+          data_key,
+          data_type,
+          string_value,
+        })),
+      );
 
-      for (const { value, createdAt } of rows) {
-        const eventId = randomUUID();
-        const sessionId = randomUUID();
-        firstSessionId ||= sessionId;
-
-        await client.query(
-          `INSERT INTO website_event
-            (event_id, website_id, session_id, event_name, created_at, event_type, trust_tier)
-           VALUES ($1, $2, $3, $4, $5, 2, 1)`,
-          [eventId, websiteId, sessionId, 'signup', createdAt],
-        );
-        for (const [key, type, storedValue] of [
-          ['plan', 1, value],
-          ['tags', 5, JSON.stringify([value])],
-        ] as const) {
-          await client.query(
-            `INSERT INTO event_data
-              (website_event_id, website_id, created_at, data_key, data_type, string_value, trust_tier)
-             VALUES ($1, $2, $3, $4, $5, $6, 1)`,
-            [eventId, websiteId, createdAt, key, type, storedValue],
-          );
-          await client.query('INSERT INTO session_data VALUES ($1, $2, $3, $4, $5, $6, 1)', [
-            sessionId,
-            websiteId,
-            createdAt,
-            key,
-            type,
-            storedValue,
-          ]);
-        }
-      }
+      await client.query(
+        `INSERT INTO website_event
+          (event_id, website_id, session_id, event_name, created_at, event_type, trust_tier)
+         SELECT event_id, $1, session_id, 'signup', created_at, 2, 1
+         FROM json_to_recordset($2::json)
+           AS fixture(event_id uuid, session_id uuid, created_at timestamptz)`,
+        [websiteId, JSON.stringify(events)],
+      );
+      await client.query(
+        `INSERT INTO event_data
+          (website_event_id, website_id, created_at, data_key, data_type, string_value, trust_tier)
+         SELECT event_id, $1, created_at, data_key, data_type, string_value, 1
+         FROM json_to_recordset($2::json)
+           AS fixture(event_id uuid, created_at timestamptz, data_key text, data_type integer, string_value text)`,
+        [websiteId, JSON.stringify(properties)],
+      );
+      await client.query(
+        `INSERT INTO session_data
+          (session_id, website_id, created_at, data_key, data_type, string_value, trust_tier)
+         SELECT session_id, $1, created_at, data_key, data_type, string_value, 1
+         FROM json_to_recordset($2::json)
+           AS fixture(session_id uuid, created_at timestamptz, data_key text, data_type integer, string_value text)`,
+        [websiteId, JSON.stringify(properties)],
+      );
 
       await client.query('INSERT INTO session_data VALUES ($1, $2, $3, $4, 1, $5, 1)', [
-        firstSessionId,
+        events[0].session_id,
         websiteId,
         new Date('2026-08-01T12:00:00Z'),
         'plan',
