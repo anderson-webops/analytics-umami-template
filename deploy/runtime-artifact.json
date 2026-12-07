@@ -48,6 +48,7 @@
     "prisma/migrations/41_add_login_recovery_credentials/migration.sql",
     "prisma/migrations/migration_lock.toml",
     "prisma/schema.prisma",
+    "public/city-centers.json",
     "public/openapi.json",
     "public/recorder.js",
     "public/script.js",
