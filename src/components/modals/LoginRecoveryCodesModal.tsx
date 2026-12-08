@@ -27,8 +27,8 @@ export function LoginRecoveryCodesModal({
 }) {
   const { t, labels, getErrorMessage } = useMessages();
   const { mutateAsync, error, isPending } = useUpdateQuery('/auth/recovery-codes');
-  const [codes, setCodes] = useState<string[] | null>(
-    () => (initialAction === 'confirm' && !target ? [] : null),
+  const [codes, setCodes] = useState<string[] | null>(() =>
+    initialAction === 'confirm' && !target ? [] : null,
   );
   const [saved, setSaved] = useState(false);
 

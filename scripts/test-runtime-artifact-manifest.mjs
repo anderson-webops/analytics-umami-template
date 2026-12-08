@@ -70,7 +70,10 @@ test('only the exact independently accepted recovery pair qualifies for preserva
     { checks: { ...protectedAcceptance.checks, dashboardAnnotationMetricsRetry: false } },
   ]) {
     assert.equal(
-      assessRecoveryContinuity({ ...pair, protectedAcceptance: { ...protectedAcceptance, ...patch } }),
+      assessRecoveryContinuity({
+        ...pair,
+        protectedAcceptance: { ...protectedAcceptance, ...patch },
+      }),
       'proof-required',
     );
   }
