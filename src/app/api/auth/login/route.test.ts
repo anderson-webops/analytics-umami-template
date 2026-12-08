@@ -888,6 +888,7 @@ test('self-hosted enrolled login still requires a partial two-factor challenge',
 
 test('an unprepared account cannot issue a partial token or session with only its password', async () => {
   mocks.hasConfirmedActiveLoginRecovery.mockResolvedValue(false);
+  mocks.findTwoFactorAuth.mockResolvedValue(null);
 
   const response = await POST(loginRequest());
 
@@ -900,9 +901,24 @@ test('an unprepared account cannot issue a partial token or session with only it
     'user-1',
     'hashed-password',
   );
-  expect(mocks.findTwoFactorAuth).not.toHaveBeenCalled();
   expect(mocks.createSecureToken).not.toHaveBeenCalled();
   expect(mocks.saveAuth).not.toHaveBeenCalled();
+});
+
+test('an unprepared owner can reach existing MFA without receiving a session cookie', async () => {
+  mocks.hasConfirmedActiveLoginRecovery.mockResolvedValue(false);
+  mocks.createSecureToken.mockReturnValue('partial-fixture');
+
+  const response = await POST(loginRequest());
+
+  expect(response.status).toBe(200);
+  expect(response.headers.has('set-cookie')).toBe(false);
+  await expect(response.json()).resolves.toEqual({
+    requiresTwoFactor: true,
+    partialToken: 'partial-fixture',
+  });
+  expect(mocks.saveAuth).not.toHaveBeenCalled();
+  expect(mocks.clearFailedLogins).not.toHaveBeenCalled();
 });
 
 test('recovery-readiness storage failure cannot issue authentication', async () => {

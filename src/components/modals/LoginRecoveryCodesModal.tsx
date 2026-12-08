@@ -15,17 +15,21 @@ import { useMessages, useUpdateQuery } from '@/components/hooks';
 import { SecurityDialog } from './SecurityDialog';
 
 export function LoginRecoveryCodesModal({
+  initialAction = 'prepare',
   onClose,
   onRotated,
   target,
 }: {
+  initialAction?: 'prepare' | 'confirm';
   onClose: () => void;
   onRotated?: () => void;
   target?: { id: string; username: string };
 }) {
   const { t, labels, getErrorMessage } = useMessages();
   const { mutateAsync, error, isPending } = useUpdateQuery('/auth/recovery-codes');
-  const [codes, setCodes] = useState<string[] | null>(null);
+  const [codes, setCodes] = useState<string[] | null>(
+    () => (initialAction === 'confirm' && !target ? [] : null),
+  );
   const [saved, setSaved] = useState(false);
 
   const handleSubmit = async ({ password }: { password: string }) => {
@@ -68,7 +72,9 @@ export function LoginRecoveryCodesModal({
           <Text>
             {target
               ? `Give these to ${target.username} privately. The owner must confirm a code in Security within 15 minutes. Previous codes remain active until then.`
-              : 'Save the codes, then confirm one within 15 minutes. Confirmation spends that code and activates the unused codes. Previous codes remain active until confirmation.'}
+              : codes.length
+                ? 'Save the codes, then confirm one within 15 minutes. Confirmation spends that code and activates the unused codes. Previous codes remain active until confirmation.'
+                : 'Confirm one code from your saved copy. Confirmation spends that code.'}
           </Text>
           <Column gap="2">
             {codes.map(code => (

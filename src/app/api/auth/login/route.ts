@@ -219,18 +219,18 @@ export async function POST(request: Request) {
   const { id, role, createdAt, sessionGeneration } = user;
   const passwordChangeRequired = hasDefaultPassword(user);
   const authClient = '$primary' in prisma.client ? prisma.client.$primary() : prisma.client;
+  let recoveryReady = Boolean(recoveryMatch);
   if (!recoveryMatch) {
-    let recoveryReady: boolean;
     try {
       recoveryReady = await hasConfirmedActiveLoginRecovery(authClient, id, user.password);
     } catch {
       return serviceUnavailable({ message: 'Login verification is temporarily unavailable' });
     }
-    if (!recoveryReady) {
-      return unauthorized({ code: 'incorrect-username-password' });
-    }
   }
   const twoFactor = await authClient.twoFactorAuth.findUnique({ where: { userId: id } });
+  if (!recoveryReady && !twoFactor?.isEnabled) {
+    return unauthorized({ code: 'incorrect-username-password' });
+  }
 
   let passwordHash = user.password;
 

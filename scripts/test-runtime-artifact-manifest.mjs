@@ -7,6 +7,10 @@ import path from 'node:path';
 import { afterEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  assessRecoveryContinuity,
+  validateRecoveryPolicy,
+} from './recovery-release-compatibility.mjs';
+import {
   ARTIFACT_LIMITS,
   copyRuntimeArtifact,
   createRuntimeManifest,
@@ -21,6 +25,71 @@ const source = { commit: 'a'.repeat(40), dirty: false };
 const maintainedContract = JSON.parse(
   await fs.readFile(new URL('../deploy/runtime-artifact.json', import.meta.url), 'utf8'),
 );
+
+test('only the exact independently accepted recovery pair qualifies for preservation', () => {
+  const policy = maintainedContract.deployment.recoveryCompatibility;
+  const applicationId = 'analytics.jacobdanderson.net';
+  const verifiedRetained = {
+    applicationId,
+    commit: 'a'.repeat(40),
+    archiveSha256: 'b'.repeat(64),
+    recoveryCompatibility: policy,
+  };
+  const verifiedCandidate = {
+    ...verifiedRetained,
+    commit: 'c'.repeat(40),
+    archiveSha256: 'd'.repeat(64),
+  };
+  const protectedAcceptance = {
+    version: 1,
+    applicationId,
+    retainedArchiveSha256: verifiedRetained.archiveSha256,
+    candidateArchiveSha256: verifiedCandidate.archiveSha256,
+    checks: {
+      passwordSignIn: true,
+      mfa: true,
+      existingConfirmedBatch: true,
+      supportedRecovery: true,
+      retainedRollback: true,
+      protectedAccountStateUnchanged: true,
+      dashboardAnnotationMetricsRetry: true,
+    },
+  };
+  const pair = { verifiedRetained, verifiedCandidate };
+
+  assert.equal(assessRecoveryContinuity(pair), 'proof-required');
+  assert.equal(
+    assessRecoveryContinuity({ ...pair, protectedAcceptance }),
+    'preserve-existing-enrollment',
+  );
+  for (const patch of [
+    { candidateArchiveSha256: verifiedRetained.archiveSha256 },
+    { retainedArchiveSha256: verifiedCandidate.archiveSha256 },
+    { applicationId: 'analytics.other.example' },
+    { checks: { ...protectedAcceptance.checks, protectedAccountStateUnchanged: false } },
+    { checks: { ...protectedAcceptance.checks, dashboardAnnotationMetricsRetry: false } },
+  ]) {
+    assert.equal(
+      assessRecoveryContinuity({ ...pair, protectedAcceptance: { ...protectedAcceptance, ...patch } }),
+      'proof-required',
+    );
+  }
+  for (const recoveryCompatibility of [
+    undefined,
+    { ...policy, enrollmentPolicyVersion: policy.enrollmentPolicyVersion + 1 },
+    { ...policy, transition: 'review-required' },
+  ]) {
+    assert.equal(
+      assessRecoveryContinuity({
+        ...pair,
+        verifiedCandidate: { ...verifiedCandidate, recoveryCompatibility },
+        protectedAcceptance,
+      }),
+      'review-required',
+    );
+  }
+  assert.throws(() => validateRecoveryPolicy({ ...policy, ownerChecksWaived: true }));
+});
 
 function releaseMigration(...paths) {
   const selected = paths.filter(file => maintainedContract.requiredFiles.includes(file));
@@ -121,9 +190,8 @@ async function createFixture() {
   const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'umami-runtime-artifact-'));
   const root = path.join(fixture, 'runtime');
   const contractPath = path.join(fixture, 'contract.json');
-  const templateContract = JSON.parse(
-    await fs.readFile(new URL('../deploy/runtime-artifact.json', import.meta.url), 'utf8'),
-  );
+  const templateContract = structuredClone(maintainedContract);
+  delete templateContract.deployment.recoveryCompatibility;
   const contract = {
     version: 1,
     manifest: 'runtime-manifest.json',
@@ -287,6 +355,7 @@ async function addAttestedRevenueFixture(root, contractPath) {
 
 async function addLoginRecoveryFixture(root, contractPath) {
   const contract = JSON.parse(await fs.readFile(contractPath, 'utf8'));
+  contract.deployment.recoveryCompatibility = maintainedContract.deployment.recoveryCompatibility;
   contract.deployment.requiredAdapterCapabilities.push('protected-login-recovery-issuance-v1');
   contract.deployment.requiredAdapterCapabilities.push('confirmed-login-recovery-readiness-v1');
   for (const file of loginRecoveryPaths) {

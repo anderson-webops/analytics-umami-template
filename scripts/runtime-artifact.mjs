@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { validateRecoveryPolicy } from './recovery-release-compatibility.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultContractPath = path.join(repositoryRoot, 'deploy', 'runtime-artifact.json');
@@ -202,6 +203,7 @@ function validateDeploymentContract(deployment) {
   const probes = deployment?.probes;
   const database = deployment?.database;
   const hostControlled = deployment?.hostControlled;
+  const recoveryCompatibility = deployment?.recoveryCompatibility;
   const rollback = database?.rollback;
   const databaseAwareRecovery = rollback === 'protected-pre-traffic-database-restore-v1';
   const requiredCapabilities = [
@@ -259,6 +261,7 @@ function validateDeploymentContract(deployment) {
       probes,
       database,
       hostControlled,
+      ...(recoveryCompatibility === undefined ? {} : { recoveryCompatibility }),
     }) ||
     ![1, 2, 3, 4].includes(deployment.schemaVersion) ||
     typeof deployment.applicationId !== 'string' ||
@@ -286,6 +289,13 @@ function validateDeploymentContract(deployment) {
     })
   ) {
     throw new Error('Unsupported or incomplete deployment compatibility contract.');
+  }
+
+  if (recoveryCompatibility !== undefined) {
+    validateRecoveryPolicy(recoveryCompatibility);
+    if (!capabilities.includes('confirmed-login-recovery-readiness-v1')) {
+      throw new Error('Unsupported recovery policy in the deployment compatibility contract.');
+    }
   }
 }
 

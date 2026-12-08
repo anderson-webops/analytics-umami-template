@@ -27,7 +27,7 @@ export function UserSecurityPage() {
   const queryClient = useQueryClient();
   const [showSetup, setShowSetup] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
-  const [showRecoveryCodes, setShowRecoveryCodes] = useState(false);
+  const [recoveryAction, setRecoveryAction] = useState<'prepare' | 'confirm' | null>(null);
 
   const isEnabled = status?.isEnabled ?? false;
   const isRequired = status?.isRequired ?? false;
@@ -143,18 +143,24 @@ export function UserSecurityPage() {
             <Column gap="4">
               <Text weight="bold">Login recovery codes</Text>
               <Text>{recoveryStatus.remaining} unused codes</Text>
-              <Button variant="outline" onClick={() => setShowRecoveryCodes(true)}>
-                {recoveryStatus.remaining ? 'Replace codes' : 'Generate codes'}
-              </Button>
+              <Row gap="2">
+                <Button variant="outline" onClick={() => setRecoveryAction('prepare')}>
+                  {recoveryStatus.remaining ? 'Replace codes' : 'Generate codes'}
+                </Button>
+                <Button variant="outline" onClick={() => setRecoveryAction('confirm')}>
+                  Confirm saved codes
+                </Button>
+              </Row>
             </Column>
           </Panel>
         )}
       </Column>
 
       {showSetup && <TwoFactorSetupModal required={false} onClose={handleSetupClose} />}
-      {showRecoveryCodes && (
+      {recoveryAction && (
         <LoginRecoveryCodesModal
-          onClose={() => setShowRecoveryCodes(false)}
+          initialAction={recoveryAction}
+          onClose={() => setRecoveryAction(null)}
           onRotated={() => queryClient.invalidateQueries({ queryKey: ['login-recovery-codes'] })}
         />
       )}

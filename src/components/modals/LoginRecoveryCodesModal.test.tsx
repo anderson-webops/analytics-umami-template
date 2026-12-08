@@ -18,6 +18,15 @@ vi.mock('@/components/hooks', () => ({
   useUpdateQuery: () => ({ mutateAsync: mocks.mutateAsync, error: null, isPending: false }),
 }));
 
+test('saved-copy confirmation opens directly without issuing or displaying codes', () => {
+  mocks.mutateAsync.mockReset();
+  render(<LoginRecoveryCodesModal initialAction="confirm" onClose={vi.fn()} />);
+
+  expect(screen.getByLabelText('Code from your saved copy')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Generate codes' })).not.toBeInTheDocument();
+  expect(mocks.mutateAsync).not.toHaveBeenCalled();
+});
+
 test('preparation alone does not confirm readiness; saved-copy proof is confirmed by the server', async () => {
   const recoveryCode = `UR-${'A'.repeat(64)}`;
   const onClose = vi.fn();

@@ -1,6 +1,52 @@
 # Account-owned login recovery
 
-This source candidate requires confirmed active one-use recovery codes for ordinary local password login. A saved active or pending code permits its owner to attempt login while the shared username or source budget is exhausted, and to complete initial confirmation before ordinary password-only login is available. Codes do not replace the password, configured CAPTCHA, required two-factor verification, or the shared password-work limit. A wrong password spends the code, so it is an attempt credential rather than a reusable bypass. An owner with a current full session and current password can prepare replacement codes. A fully authenticated administrator can prepare them for another owner after confirming the administrator's current password. The protected operator tool described below is a separate recovery path. Each issuance shows plaintext once; the database stores digests only.
+## Release compatibility
+
+The release contract declares `deployment.recoveryCompatibility`. Format
+`version` and `enrollmentPolicyVersion` are independent of the application
+version. The runtime manifest binds the declaration and it travels inside
+the signed archive. A release with `transition: "preserve"` only declares
+the intended behavior. Change the enrollment policy version when changing
+credential representation, verification, key lifecycle, authorization or
+recovery enforcement. A change in policy version always requires protected
+review. Use `review-required` for release-specific transitions whose
+preservation cannot be declared.
+
+The protected release process must independently verify both artifacts and
+supply the exact pair to `assessRecoveryContinuity` in
+`scripts/recovery-release-compatibility.mjs`. Its protected acceptance input
+uses version 1, the application ID, both archive SHA-256 values, and boolean
+results for password sign-in, MFA, the existing confirmed batch, supported
+recovery, retained rollback, and protected account-state equality. Personal
+Analytics also requires the annotation, country-metrics, and bounded-retry
+browser result. The verifier does not authenticate its caller's inputs;
+accept them only from the protected release process, not from release files,
+mailbox notes, or the candidate's own assertions. Record outcomes, never
+password hashes, keys, recovery codes, or private account data.
+
+A successful decision preserves existing enrollment, not production
+authorization. A legacy retained artifact without the declaration needs
+independent initial admission. A mismatch or missing proof requires review;
+neither warrants automatic re-enrollment. If a transition actually invalidates
+credentials, establish the affected accounts and preserve recovery and rollback
+before asking those accounts to enroll again.
+
+Password-only sign-in requires a confirmed active recovery batch. An owner who
+has no usable login recovery codes can still sign in with their password and
+an already enrolled second factor, then generate and confirm a batch in
+Settings > Security. The password step gives that owner only a partial
+two-factor challenge, never a session. The policy version is incremented
+because admission changes; it does not change or invalidate saved batches.
+
+A saved active or pending code permits its owner to attempt login while the
+shared username or source budget is exhausted and to complete initial
+confirmation. Codes do not replace the password, configured CAPTCHA, required
+two-factor verification, or the shared password-work limit. A wrong password
+spends the code. An owner with a current full session and current password
+can prepare replacements. An authenticated administrator can prepare codes
+for another owner after confirming their own current password. The separate
+protected operator path serves total lockout or failure of supported in-app
+recovery. Issuance shows plaintext once; the database stores digests only.
 
 ## Interrupted replacement and owner confirmation
 

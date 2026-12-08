@@ -171,6 +171,11 @@
       "migrationMode": "forward-only",
       "rollback": "protected-pre-traffic-database-restore-v1"
     },
+    "recoveryCompatibility": {
+      "version": 1,
+      "enrollmentPolicyVersion": 2,
+      "transition": "preserve"
+    },
     "hostControlled": [
       "service-user",
       "listener",
