@@ -75,7 +75,7 @@ verify_package_signatures() {
       return 0
     fi
     cat "$output" >&2
-    if ! grep -Eq 'The operation was aborted due to timeout|ERR_PNPM_FETCH|ETIMEDOUT|ECONNRESET|EAI_AGAIN' "$output"; then
+    if ! grep -Eq 'The operation was aborted due to timeout|ERR_PNPM_FETCH|ETIMEDOUT|ECONNRESET|EAI_AGAIN|Failed to request the packument endpoint .*request or response body error: operation timed out' "$output"; then
       return 1
     fi
     if [[ "$attempt" -lt 3 ]]; then

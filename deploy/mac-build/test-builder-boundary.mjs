@@ -9,6 +9,40 @@ import { toolchainInputNames } from '../../scripts/build-toolchain-state.mjs';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
+test('registry body timeouts retry within the limit and a bad signature still fails', () => {
+  const source = fs.readFileSync(path.join(directory, 'container-phase.sh'), 'utf8');
+  const signatureCheck = source.match(/^verify_package_signatures\(\) \{[\s\S]*?^\}/m)?.[0];
+  assert.ok(signatureCheck);
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'signature-retry-'));
+  const timeout =
+    'Failed to request the packument endpoint (at registry): error decoding response body for url (registry): request or response body error: operation timed out';
+  const fixture = [
+    signatureCheck,
+    'attempts=0',
+    'sleep() { :; }',
+    'success_at="$1"; diagnostic="$2"',
+    'pnpm() { attempts=$((attempts + 1)); test "$attempts" -eq "$success_at" && return 0; printf "%s\\n" "$diagnostic"; return 1; }',
+    'verify_package_signatures; result=$?; printf "%s\\n" "$attempts"; exit "$result"',
+  ].join('\n');
+
+  try {
+    for (const [successAt, diagnostic, status, attempts] of [
+      ['2', timeout, 0, '2'],
+      ['4', timeout, 1, '3'],
+      ['2', 'Signature does not match the package integrity', 1, '1'],
+    ]) {
+      const result = spawnSync('bash', ['-c', fixture, 'fixture', successAt, diagnostic], {
+        encoding: 'utf8',
+        env: { PATH: process.env.PATH, TMPDIR: scratch },
+      });
+      assert.equal(result.status, status, result.stderr);
+      assert.equal(result.stdout.trim(), attempts);
+    }
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
 test('Linux builder installs system certificate roots before package bootstrapping', () => {
   const source = fs.readFileSync(path.join(directory, 'Dockerfile'), 'utf8');
   const certificates = source.indexOf('ca-certificates=');
