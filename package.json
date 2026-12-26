@@ -182,7 +182,7 @@
     "lightningcss": "1.33.0",
     "lucide-react": "catalog:",
     "maxmind": "^5.1.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.3",
     "next": "16.4.6",
     "next-intl": "4.16.2",
     "npm-run-all2": "^9.1.0",
