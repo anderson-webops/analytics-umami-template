@@ -11,6 +11,10 @@ import {
 
 verifyBuildToolchain();
 const root = path.resolve(import.meta.dirname, '..');
+execFileSync('python3', ['-B', path.join(root, 'scripts/package-promzard.py'), '--check'], {
+  cwd: root,
+  stdio: 'inherit',
+});
 const scratch = path.join(root, '.ai-work/runs/npm-source-verification');
 mkdirSync(scratch, { recursive: true });
 const directory = mkdtempSync(path.join(scratch, 'upstream-'));

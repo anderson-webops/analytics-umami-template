@@ -12,6 +12,7 @@
     "minipass-flush": "file:vendor/minipass-flush-2.0.1-webops.1.tgz",
     "minipass-pipeline": "file:vendor/minipass-pipeline-3.0.1-webops.1.tgz",
     "picomatch": "file:vendor/picomatch-4.0.7-webops.1.tgz",
+    "promzard": "file:vendor/promzard-4.0.0-webops.1.tgz",
     "tar": "file:vendor/tar-8.0.5-webops.2.tgz"
   },
   "overrides": {
@@ -28,6 +29,7 @@
     "minipass-pipeline": "$minipass-pipeline",
     "proggy": "5.0.0",
     "picomatch": "$picomatch",
+    "promzard": "$promzard",
     "spdx-expression-parse": "5.0.0",
     "supports-color": "11.0.0",
     "tar": "$tar"

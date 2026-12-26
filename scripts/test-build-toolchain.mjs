@@ -611,3 +611,35 @@ if (process.argv.includes('--identify')) {
     rmSync(directory, { recursive: true });
   }
 });
+
+test('npm initialization uses the reviewed PromZard identifier boundary', async () => {
+  const initializer = createRequire(consumer.resolve('init-package-json'));
+  const promzard = initializer('promzard');
+  assert.equal(initializer('promzard/package.json').version, '4.0.0-webops.1');
+  const template = 'module.exports = { name: package.name, value: Δ, enabled: yes }';
+  assert.deepEqual(
+    await promzard.fromBuffer(template, { package: { name: 'fixture' }, Δ: 12, yes: true }),
+    { name: 'fixture', value: 12, enabled: true },
+  );
+  for (const name of ['', 'not valid', 'first,second', '1name', 'name=value', 'a\\nb']) {
+    await assert.rejects(
+      promzard.fromBuffer('module.exports = {}', { [name]: null }),
+      /context keys must be JavaScript identifiers/,
+    );
+  }
+});
+
+test('npm init creates a standard package through the patched dependency', () => {
+  const directory = mkdtempSync(path.join(scratch, 'initialize-'));
+  try {
+    execFileSync(process.execPath, [npmCli, 'init', '--yes', '--offline', '--ignore-scripts'], {
+      cwd: directory,
+      timeout: 20_000,
+    });
+    const manifest = JSON.parse(readFileSync(path.join(directory, 'package.json'), 'utf8'));
+    assert.equal(manifest.name, path.basename(directory).toLowerCase());
+    assert.equal(manifest.version, '1.0.0');
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});

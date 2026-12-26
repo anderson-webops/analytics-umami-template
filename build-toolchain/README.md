@@ -53,3 +53,12 @@ explicit Storage-backed `NPM_CONFIG_CACHE`. CI uses disposable runner storage.
 The Linux builder admits only named toolchain inputs, verifies both installed
 graphs and replaces the bootstrap npm before accepting its pinned commands.
 Build tools remain separate from the deployed application's runtime inventory.
+
+The locked npm initializer uses a maintained PromZard 4.0.0 build for
+GHSA-fc4x-77cm-c82f. The registry has no corrected release as of December 25.
+The patch accepts identifier names only and passes names separately to
+Node’s function compiler. Trusted initializer scripts retain the normal
+CommonJS context. The original ISC license and source archive are preserved.
+The packaging check reproduces the patched archive from the pinned registry
+bytes. Remove the local dependency and override when a supported upstream
+release passes the same context and npm initialization tests.
