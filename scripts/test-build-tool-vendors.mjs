@@ -6,6 +6,15 @@ import { satisfies } from 'semver';
 
 const rootRequire = createRequire(import.meta.url);
 
+test('the icon optimizer matches stylesheet selectors before stripping styles', () => {
+  const pluginRequire = createRequire(rootRequire.resolve('@svgr/plugin-svgo'));
+  const { optimize } = pluginRequire('svgo');
+  const { data } = optimize(
+    '<svg xmlns="http://www.w3.org/2000/svg"><style>g > path.accent {fill:#112233}</style><g><path class="accent" d="M1 1L12 22h11Z"/></g></svg>',
+  );
+  assert.match(data, /<path\b[^>]*\bfill(?:="|:)#(?:123|112233)(?:;|")/);
+});
+
 test('the DOM test environment retains its supported HTTP client range', () => {
   const domRequire = createRequire(rootRequire.resolve('jsdom'));
   const manifest = rootRequire('jsdom/package.json');

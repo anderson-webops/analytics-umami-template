@@ -1,5 +1,17 @@
 # Dependency compatibility
 
+## Build and migration dependencies
+
+SVGR 8 uses SVGO 3.3.5, which requests older selector libraries. Only that
+optimizer uses the CSS-select 7 and CSS-what 8 overrides. Node 26 loads their
+ES modules from SVGO's CommonJS entrypoint. Verify stylesheet matching and
+compare generated icons when changing this stack. Remove the overrides when
+SVGR resolves an optimizer using CSS-what 8.1+ and DomUtils 4.1+ natively.
+
+Prisma 7.10.1 requests MySQL2 3.24.4 even for the PostgreSQL migration tool.
+The override applies only to that Prisma release. Retire it when Prisma
+resolves MySQL2 3.25 or later without assistance.
+
 ## Development launcher
 
 Development preloads Dotenv 18 through Node's `--import dotenv/config` and runs
