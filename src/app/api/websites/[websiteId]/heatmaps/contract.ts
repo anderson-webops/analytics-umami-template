@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { heatmapQuerySchema } from '@/lib/analytics-schema';
 import { defineOperation } from '@/openapi/operation';
-import { badRequestResponse, notFoundResponse, unauthorizedResponse } from '@/openapi/schemas';
+import {
+  badRequestResponse,
+  notFoundResponse,
+  payloadTooLargeResponse,
+  unauthorizedResponse,
+} from '@/openapi/schemas';
 
 export const operations = [
   defineOperation({
@@ -194,6 +199,7 @@ export const operations = [
         '400': badRequestResponse,
         '401': unauthorizedResponse,
         '404': notFoundResponse,
+        '413': payloadTooLargeResponse,
       },
     },
   }),

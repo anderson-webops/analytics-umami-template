@@ -1,8 +1,8 @@
 import { getQueryFilters, parseRequest } from '@/lib/request';
-import { json, unauthorized } from '@/lib/response';
+import { json, payloadTooLarge, unauthorized } from '@/lib/response';
 import { reportResultSchema } from '@/lib/schema';
 import { canViewAuthenticatedWebsite } from '@/permissions';
-import { getHeatmap, type HeatmapParameters } from '@/queries/sql';
+import { getHeatmap, type HeatmapParameters, HeatmapReportTooLargeError } from '@/queries/sql';
 
 export async function POST(request: Request) {
   const { auth, body, error } = await parseRequest(request, reportResultSchema);
@@ -34,7 +34,12 @@ export async function POST(request: Request) {
     mode: body.parameters.mode,
   } as HeatmapParameters;
 
-  const data = await getHeatmap(websiteId, parameters);
-
-  return json(data);
+  try {
+    return json(await getHeatmap(websiteId, parameters));
+  } catch (error) {
+    if (error instanceof HeatmapReportTooLargeError) {
+      return payloadTooLarge({ message: 'Select a shorter date range for this heatmap.' });
+    }
+    throw error;
+  }
 }

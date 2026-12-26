@@ -76,14 +76,14 @@ async function relationalQuery(
   }[] = await rawQuery(
     `
     with selected as materialized (
-      select replay_id, chunk_index, octet_length(events) as stored_bytes
+      select replay_id, chunk_index, session_id, visit_id, event_count, started_at, ended_at,
+        octet_length(events) as stored_bytes
       from session_replay
       where website_id = {{websiteId::uuid}}
         and visit_id = {{visitId::uuid}}
         and (retention_expires_at is null or retention_expires_at > CURRENT_TIMESTAMP)
         ${endAtFilter}
         ${endChunkFilter}
-      order by chunk_index asc
       limit ${MAX_REPLAY_CHUNKS + 1}
     ), budget as (
       select count(*) as total_chunks,
@@ -91,19 +91,19 @@ async function relationalQuery(
       from selected
     )
     select
-      replay.session_id as "sessionId",
-      replay.visit_id as "visitId",
+      selected.session_id as "sessionId",
+      selected.visit_id as "visitId",
       case when budget.total_chunks <= ${MAX_REPLAY_CHUNKS}
         and budget.stored_bytes <= ${MAX_REPLAY_STORED_BYTES}
-        then replay.events else null end as events,
+        then (select payload.events from session_replay payload where payload.replay_id = selected.replay_id)
+        else null end as events,
       selected.chunk_index as "chunkIndex",
-      replay.event_count as "eventCount",
-      replay.started_at as "startedAt",
-      replay.ended_at as "endedAt",
+      selected.event_count as "eventCount",
+      selected.started_at as "startedAt",
+      selected.ended_at as "endedAt",
       budget.total_chunks as "totalChunks",
       budget.stored_bytes as "storedBytes"
     from selected
-      join session_replay replay on replay.replay_id = selected.replay_id
       cross join budget
     order by selected.chunk_index asc
     `,

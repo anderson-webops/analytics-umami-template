@@ -49,7 +49,6 @@ test('relational replay reads guard stored bytes before returning payloads', asy
   await expect(getReplayChunks(websiteId, visitId)).rejects.toBeInstanceOf(
     ReplayBudgetExceededError,
   );
-  expect(prismaQuery.mock.calls[0][0]).toContain('then replay.events else null');
   expect(prismaQuery.mock.calls[0][0]).toContain(`limit ${MAX_REPLAY_CHUNKS + 1}`);
   expect(prismaQuery.mock.calls[0][0]).toContain(
     'retention_expires_at is null or retention_expires_at > CURRENT_TIMESTAMP',
@@ -70,6 +69,27 @@ test('relational replay reads reject decompression beyond the aggregate budget',
       storedBytes: 10n,
     },
   ]);
+
+  await expect(getReplayChunks(websiteId, visitId)).rejects.toBeInstanceOf(
+    ReplayBudgetExceededError,
+  );
+});
+
+test('a second valid chunk must fit the remaining decoded byte budget', async () => {
+  const events = gzipSync(JSON.stringify([{ type: 4 }]).padEnd(MAX_REPLAY_BYTES / 2 + 1));
+  prismaQuery.mockResolvedValue(
+    [0, 1].map(chunkIndex => ({
+      sessionId: 'session',
+      visitId,
+      events,
+      chunkIndex,
+      eventCount: 1,
+      startedAt: new Date(),
+      endedAt: new Date(),
+      totalChunks: 2n,
+      storedBytes: BigInt(events.length * 2),
+    })),
+  );
 
   await expect(getReplayChunks(websiteId, visitId)).rejects.toBeInstanceOf(
     ReplayBudgetExceededError,

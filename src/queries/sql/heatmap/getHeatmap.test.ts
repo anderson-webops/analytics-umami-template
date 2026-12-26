@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, test, vi } from 'vitest';
-import { getHeatmap, type HeatmapPoint, pickSnapshotViewport } from './getHeatmap';
+import {
+  getHeatmap,
+  type HeatmapPoint,
+  HeatmapReportTooLargeError,
+  pickSnapshotViewport,
+} from './getHeatmap';
 
 const {
   state,
@@ -47,6 +52,26 @@ beforeEach(() => {
   getWebsite.mockResolvedValue(null);
   prismaParseFilters.mockReset().mockReturnValue({ filterQuery: '', queryParams: {} });
   clickhouseParseFilters.mockReset().mockReturnValue({ filterQuery: '', queryParams: {} });
+});
+
+test('over-budget page or detail reads never return partial heatmaps', async () => {
+  const parameters = {
+    startDate: new Date('2026-10-01T00:00:00Z'),
+    endDate: new Date('2026-10-02T00:00:00Z'),
+    urlPath: '/',
+  };
+  const page = { urlPath: '/', count: 1, sessions: 1 };
+  prismaRawQuery.mockResolvedValueOnce([{ ...page, overBudget: true }]);
+  await expect(getHeatmap('website-1', parameters)).rejects.toBeInstanceOf(
+    HeatmapReportTooLargeError,
+  );
+  expect(prismaRawQuery).toHaveBeenCalledTimes(1);
+  prismaRawQuery
+    .mockResolvedValueOnce([{ ...page, overBudget: false }])
+    .mockResolvedValueOnce([{ overBudget: true }]);
+  await expect(getHeatmap('website-1', { ...parameters, mode: 'scroll' })).rejects.toBeInstanceOf(
+    HeatmapReportTooLargeError,
+  );
 });
 
 test.each(['prisma', 'clickhouse'] as const)(

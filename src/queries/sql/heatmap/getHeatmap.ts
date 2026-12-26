@@ -9,6 +9,9 @@ const FUNCTION_NAME = 'getHeatmap';
 
 const POINT_LIMIT = 5000;
 const PAGE_LIMIT = 100;
+const REPORT_ROW_LIMIT = 100_000;
+
+export class HeatmapReportTooLargeError extends Error {}
 const SCROLL_BUCKET_SIZE = 10;
 const SCROLL_WIDTH_BUCKET_SQL = `
   case
@@ -126,44 +129,65 @@ async function relationalQuery(
       and viewport_h is not null
     `;
 
-  const rawPages: HeatmapPage[] = await rawQuery(
+  async function readReport<Row>(
+    columns: string,
+    aggregation: string,
+    forPage = false,
+  ): Promise<Row[]> {
+    const rows: (Row & { overBudget: boolean })[] = await rawQuery(
+      `
+      with matched as materialized (
+        select ${columns}
+        from heatmap_event h
+        where h.website_id = {{websiteId::uuid}}
+          and h.event_type = {{eventType}}
+          and h.created_at between {{startDate}} and {{endDate}}
+          and (h.retention_expires_at is null or h.retention_expires_at > CURRENT_TIMESTAMP)
+          ${forPage ? 'and h.url_path = {{urlPath}}' : ''}
+          ${filterContext.filterQuery}
+          ${pageFilter}
+        limit ${REPORT_ROW_LIMIT + 1}
+      )
+      select (select count(*) > ${REPORT_ROW_LIMIT} from matched) as "overBudget",
+        ${aggregation}
+      `,
+      { ...filterContext.queryParams, websiteId, eventType, startDate, endDate, urlPath },
+      FUNCTION_NAME,
+    );
+    return rows.map(({ overBudget, ...row }) => {
+      if (overBudget) throw new HeatmapReportTooLargeError();
+      return row as Row;
+    });
+  }
+
+  const pages = await readReport<HeatmapPage>(
+    'h.url_path, h.visit_id',
     `
-    select
       h.url_path as "urlPath",
       count(*)::int as count,
       count(distinct h.visit_id)::int as sessions
-    from heatmap_event h
-    ${filterContext.joinQuery}
-    where h.website_id = {{websiteId::uuid}}
-      and h.event_type = {{eventType}}
-      and h.created_at between {{startDate}} and {{endDate}}
-      and (h.retention_expires_at is null or h.retention_expires_at > CURRENT_TIMESTAMP)
-      ${filterContext.filterQuery}
-      ${pageFilter}
+    from matched h
     group by h.url_path
     order by sessions desc, count desc
     limit ${PAGE_LIMIT}
     `,
-    { ...filterContext.queryParams, websiteId, eventType, startDate, endDate },
-    FUNCTION_NAME,
   );
-  const pages = rawPages;
 
   if (!urlPath) {
     return { mode, pages, points: [], snapshot: null, scroll: emptyScroll() };
   }
 
   if (mode === 'scroll') {
-    const bucketRows: {
+    const bucketRows = await readReport<{
       depth: number | string;
       sessions: number | string;
       pageW: number | string;
       pageH: number | string;
       viewportW: number | string;
       viewportH: number | string;
-    }[] = await rawQuery(
+    }>(
+      'h.visit_id, h.scroll_pct, h.page_w, h.page_h, h.viewport_w, h.viewport_h',
       `
-      select
         depth,
         count(*)::int as sessions,
         (mode() within group (order by page_w))::int as "pageW",
@@ -186,27 +210,14 @@ async function relationalQuery(
             (mode() within group (order by h.page_h))::int as page_h,
             (mode() within group (order by h.viewport_w))::int as viewport_w,
             (mode() within group (order by h.viewport_h))::int as viewport_h
-          from heatmap_event h
-          ${filterContext.joinQuery}
-          where h.website_id = {{websiteId::uuid}}
-            and h.event_type = {{eventType}}
-            and h.url_path = {{urlPath}}
-            and h.created_at between {{startDate}} and {{endDate}}
-            and (h.retention_expires_at is null or h.retention_expires_at > CURRENT_TIMESTAMP)
-            ${filterContext.filterQuery}
-            and h.scroll_pct is not null
-            and h.page_w is not null
-            and h.page_h is not null
-            and h.viewport_w is not null
-            and h.viewport_h is not null
+          from matched h
           group by h.visit_id
         ) per_session
       ) bucketed_visits
       group by depth, width_bucket
       order by depth, width_bucket
       `,
-      { ...filterContext.queryParams, websiteId, eventType, urlPath, startDate, endDate },
-      FUNCTION_NAME,
+      true,
     );
 
     const scrollBuckets = bucketRows.map(r => ({
@@ -235,9 +246,9 @@ async function relationalQuery(
     };
   }
 
-  const rawPoints: HeatmapPoint[] = await rawQuery(
+  const rawPoints = await readReport<HeatmapPoint>(
+    'h.x, h.y, h.page_x, h.page_y, h.page_w, h.page_h, h.viewport_w, h.viewport_h',
     `
-    select
       h.x,
       h.y,
       h.page_x as "pageX",
@@ -247,22 +258,7 @@ async function relationalQuery(
       h.viewport_w as "viewportW",
       h.viewport_h as "viewportH",
       count(*)::int as count
-    from heatmap_event h
-    ${filterContext.joinQuery}
-    where h.website_id = {{websiteId::uuid}}
-      and h.event_type = {{eventType}}
-      and h.url_path = {{urlPath}}
-      and h.created_at between {{startDate}} and {{endDate}}
-      and (h.retention_expires_at is null or h.retention_expires_at > CURRENT_TIMESTAMP)
-      ${filterContext.filterQuery}
-      and h.x is not null
-      and h.y is not null
-      and h.page_x is not null
-      and h.page_y is not null
-      and h.page_w is not null
-      and h.page_h is not null
-      and h.viewport_w is not null
-      and h.viewport_h is not null
+    from matched h
     group by
       h.x,
       h.y,
@@ -275,8 +271,7 @@ async function relationalQuery(
     order by count desc
     limit ${POINT_LIMIT}
     `,
-    { ...filterContext.queryParams, websiteId, eventType, urlPath, startDate, endDate },
-    FUNCTION_NAME,
+    true,
   );
 
   return { mode, pages, points: rawPoints, snapshot: null, scroll: emptyScroll() };
@@ -796,24 +791,22 @@ function getRelationalHeatmapFilterContext(
   }
 
   return {
-    joinQuery: `
-    inner join (
-      select distinct website_event.website_id, website_event.session_id, website_event.visit_id
+    joinQuery: '',
+    filterQuery: `${pathFilterContext.filterQuery}
+    and exists (
+      select 1
       from website_event
       ${joinSessionQuery}
       ${cohortQuery}
       ${excludeBounceQuery}
       where website_event.website_id = {{websiteId::uuid}}
+        and website_event.session_id = h.session_id
+        and website_event.visit_id = h.visit_id
         and website_event.created_at between {{startDate}} and {{endDate}}
         and website_event.event_type != ${EVENT_TYPE.performance}
         and (website_event.event_type != ${EVENT_TYPE.customEvent} or website_event.trust_tier = ${COLLECTION_TRUST_TIER.backendAuthorized})
         ${filterQuery}
-    ) filtered_visits
-      on filtered_visits.website_id = h.website_id
-      and filtered_visits.session_id = h.session_id
-      and filtered_visits.visit_id = h.visit_id
-    `,
-    filterQuery: pathFilterContext.filterQuery,
+    )`,
     queryParams: { ...queryParams, ...pathFilterContext.queryParams },
   };
 }

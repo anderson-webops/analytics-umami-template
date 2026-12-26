@@ -1,8 +1,12 @@
 import { heatmapQuerySchema } from '@/lib/analytics-schema';
 import { getQueryFilters, parseRequest } from '@/lib/request';
-import { json, unauthorized } from '@/lib/response';
+import { json, payloadTooLarge, unauthorized } from '@/lib/response';
 import { canViewAuthenticatedWebsite } from '@/permissions';
-import { getHeatmap, type HeatmapParameters } from '@/queries/sql/heatmap/getHeatmap';
+import {
+  getHeatmap,
+  type HeatmapParameters,
+  HeatmapReportTooLargeError,
+} from '@/queries/sql/heatmap/getHeatmap';
 
 export async function GET(
   request: Request,
@@ -14,5 +18,12 @@ export async function GET(
   if (!(await canViewAuthenticatedWebsite(auth, websiteId))) return unauthorized();
   const filters = await getQueryFilters(query, websiteId);
   const parameters = { ...query, ...filters } as HeatmapParameters;
-  return json(await getHeatmap(websiteId, parameters));
+  try {
+    return json(await getHeatmap(websiteId, parameters));
+  } catch (error) {
+    if (error instanceof HeatmapReportTooLargeError) {
+      return payloadTooLarge({ message: 'Select a shorter date range for this heatmap.' });
+    }
+    throw error;
+  }
 }
