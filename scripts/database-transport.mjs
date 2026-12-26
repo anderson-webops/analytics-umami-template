@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { isPrivateDatabaseHost } from './database-host-policy.mjs';
+import { isLoopbackDatabaseHost } from './database-host-policy.mjs';
 
 const CONNECTION_OVERRIDES = new Set(['host', 'hostaddr', 'port', 'user', 'password', 'database']);
 const SECURITY_PARAMETERS = new Set([
@@ -17,7 +17,7 @@ export class DatabaseTransportError extends Error {}
 export function assertDatabaseTransport(
   name,
   value,
-  { requireVerifiedTlsForPublicHost = false } = {},
+  { requireVerifiedTlsForRemoteHost = true } = {},
 ) {
   let url;
 
@@ -55,7 +55,7 @@ export function assertDatabaseTransport(
     throw new DatabaseTransportError(`${name} has a conflicting PostgreSQL client host.`);
   }
 
-  if (!requireVerifiedTlsForPublicHost || isPrivateDatabaseHost(connection.host)) {
+  if (!requireVerifiedTlsForRemoteHost || isLoopbackDatabaseHost(connection.host)) {
     return;
   }
 
@@ -66,7 +66,7 @@ export function assertDatabaseTransport(
     process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0'
   ) {
     throw new DatabaseTransportError(
-      `${name} targets a non-private host and must use sslmode=verify-full without conflicting TLS options.`,
+      `${name} targets a non-loopback host and must use sslmode=verify-full without conflicting TLS options.`,
     );
   }
 

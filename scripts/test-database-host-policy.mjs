@@ -57,7 +57,7 @@ test('environment validation does not reuse recorder permits as an IP header', (
   assert.match(result.stderr, /CLIENT_IP_HEADER must not reuse an authentication/);
 });
 
-test('production environment validation requires TLS for an arbitrary single-label database host', () => {
+test('production PostgreSQL requires verified TLS outside loopback', () => {
   const validationScript = fileURLToPath(new URL('./check-env.js', import.meta.url));
   const baseEnvironment = {
     PATH: process.env.PATH || '/usr/bin:/bin',
@@ -73,6 +73,17 @@ test('production environment validation requires TLS for an arbitrary single-lab
     ['database', '?sslmode=require', 1],
     ['database', '?sslmode=verify-full', 0],
     ['localhost', '', 0],
+    ['127.0.0.1', '', 0],
+    ['[::1]', '', 0],
+    ['[::ffff:127.0.0.1]', '', 0],
+    ['10.0.0.5', '', 1],
+    ['192.168.1.4', '?sslmode=require', 1],
+    ['[fd00::1]', '', 1],
+    ['[::ffff:192.168.1.4]', '', 1],
+    ['169.254.10.10', '', 1],
+    ['0.0.0.0', '', 1],
+    ['[::]', '', 1],
+    ['10.0.0.5', '?sslmode=verify-full', 0],
   ]) {
     const result = spawnSync(process.execPath, [validationScript], {
       env: {
@@ -87,7 +98,7 @@ test('production environment validation requires TLS for an arbitrary single-lab
     if (expectedStatus !== 0) {
       assert.match(
         result.stderr,
-        /DATABASE_URL targets a non-private host and must use sslmode=verify-full/,
+        /DATABASE_URL targets a non-loopback host and must use sslmode=verify-full/,
       );
     }
   }
@@ -288,7 +299,7 @@ test('rejects query overrides and ambiguous TLS settings before connecting', () 
     assert.throws(
       () =>
         assertDatabaseTransport('DATABASE_URL', `${base}${suffix}`, {
-          requireVerifiedTlsForPublicHost: true,
+          requireVerifiedTlsForRemoteHost: true,
         }),
       DatabaseTransportError,
       suffix,
@@ -305,12 +316,12 @@ test('rejects query overrides and ambiguous TLS settings before connecting', () 
   );
   assert.doesNotThrow(() =>
     assertDatabaseTransport('DATABASE_URL', `${base}?sslmode=verify-full`, {
-      requireVerifiedTlsForPublicHost: true,
+      requireVerifiedTlsForRemoteHost: true,
     }),
   );
   assert.doesNotThrow(() =>
     assertDatabaseTransport('DATABASE_URL', base.replace('database', 'localhost'), {
-      requireVerifiedTlsForPublicHost: true,
+      requireVerifiedTlsForRemoteHost: true,
     }),
   );
 });
@@ -383,13 +394,13 @@ test('guarded migration and startup paths reject unsafe database transport befor
     [
       'DATABASE_URL',
       `${publicUrl}?sslmode=require`,
-      /DATABASE_URL targets a non-private host and must use sslmode=verify-full/,
+      /DATABASE_URL targets a non-loopback host and must use sslmode=verify-full/,
       {},
     ],
     [
       'DATABASE_URL',
       `${publicUrl}?sslmode=verify-full`,
-      /DATABASE_URL targets a non-private host and must use sslmode=verify-full/,
+      /DATABASE_URL targets a non-loopback host and must use sslmode=verify-full/,
       { NODE_TLS_REJECT_UNAUTHORIZED: '0' },
     ],
     [

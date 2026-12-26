@@ -67,7 +67,7 @@ function parseDatabaseUrl(name, { required = false } = {}) {
       throw new Error();
     }
 
-    assertDatabaseTransport(name, value, { requireVerifiedTlsForPublicHost: true });
+    assertDatabaseTransport(name, value, { requireVerifiedTlsForRemoteHost: true });
 
     return url;
   } catch (error) {

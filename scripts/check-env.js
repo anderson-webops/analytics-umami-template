@@ -142,7 +142,7 @@ function parsePostgresUrl(name, { production = false } = {}) {
       throw new Error();
     }
 
-    assertDatabaseTransport(name, value, { requireVerifiedTlsForPublicHost: production });
+    assertDatabaseTransport(name, value, { requireVerifiedTlsForRemoteHost: production });
 
     return {
       password: password || null,

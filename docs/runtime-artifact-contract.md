@@ -272,9 +272,10 @@ to the same PostgreSQL cluster, database, and schema as `DATABASE_URL` before
 mutation. Migration connections use an explicit numeric IPv4 or IPv6 address
 so the preflight and Prisma migration cannot resolve the same name to different
 targets. Runtime connections may keep DNS hostnames. A separately configured
-migration address must meet the existing transport policy; verified TLS on a
-non-private address requires a certificate valid for that address. Named
-container aliases require verified TLS and do not qualify as private hosts.
+migration address must meet the same transport policy. Only `localhost` and
+loopback IPs allow local PostgreSQL transport without verified TLS. All other
+addresses, including private IPs and container aliases, require
+`sslmode=verify-full` with a certificate valid for the configured host.
 The artifact bundles `check-env.js` and
 `check-db.js`; runtime startup passes `--verify-only`, verifies every included
 migration name and checksum plus required schema, active-administrator, role,
