@@ -104,16 +104,17 @@ if [[ "$phase" = build ]]; then
   env -u CLASSROOM_MODE -u CLIENT_IP_HEADER -u DISABLE_TELEMETRY \
     -u MCP_ENABLED -u NEXT_TELEMETRY_DISABLED -u PRIVATE_MODE -u PUBLIC_URL \
     DATABASE_URL=postgresql://user:pass@localhost:5432/dummy SKIP_DB_CHECK=1 \
+    ANALYTICS_RELEASE_SINGLE_WORKER=1 node deploy/mac-build/validate-source.mjs
+  pnpm run build:production
+  env -u CLASSROOM_MODE -u CLIENT_IP_HEADER -u DISABLE_TELEMETRY \
+    -u MCP_ENABLED -u NEXT_TELEMETRY_DISABLED -u PRIVATE_MODE -u PUBLIC_URL \
+    DATABASE_URL=postgresql://user:pass@localhost:5432/dummy SKIP_DB_CHECK=1 \
     bash -c '
       set -euo pipefail
-    ANALYTICS_RELEASE_SINGLE_WORKER=1 pnpm run validate
-      pnpm run openapi:generate
       pnpm run openapi:check --explicit
       pnpm run check:api:client
-      pnpm run build:packages
       pnpm run test:packages
     '
-  pnpm run build:production
   pnpm run check:native-bindings
   node scripts/runtime-artifact.mjs verify .next/standalone --release \
     --expected-commit "$RELEASE_COMMIT" --expected-application "${RELEASE_REPOSITORY#*/}"

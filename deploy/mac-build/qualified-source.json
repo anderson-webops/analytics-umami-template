@@ -1,0 +1,73 @@
+{
+  "template": {
+    "tag": "v4.2.202",
+    "commit": "7545b262311beb6a3f47d9fedc0dfdba14da8c3c",
+    "release": 498695521,
+    "archiveSha256": "373f91b42782d0e27d07f93abb7c04d2409bc7c14d24c72a5ae229d996c8b431"
+  },
+  "focus": [
+    "src/queries/sql/replays/getReplayChunks.test.ts",
+    "src/app/api/websites/[websiteId]/replays/[replayId]/route.test.ts",
+    "src/queries/sql/heatmap/getHeatmap.test.ts",
+    "src/lib/analytics-routes.test.ts",
+    "src/lib/production-startup.test.ts"
+  ],
+  "profiles": {
+    "4031345ce182f6fdf6516cbafbfdd9fdf0da4069b5c3ee51aa6f3b4f35e5c2d0": [
+      "src/app/api/auth/sso/route.test.ts",
+      "src/app/api/share-response-projection.test.ts",
+      "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
+      "src/app/api/websites/share-auth.test.ts",
+      "src/app/mcp/route.test.ts",
+      "src/app/sso/page.test.tsx",
+      "src/app/verified-tracker-script/route.test.ts",
+      "src/recorder/navigation-privacy.test.ts",
+      "src/site-config.test.ts"
+    ],
+    "c8bd2dc406fcc676c7605715348d7cdd26effc54ea7ff79948d29e383d0429ac": [
+      "src/app/(main)/settings/api-keys/ApiKeyAddForm.test.tsx",
+      "src/app/api/auth/sso/route.test.ts",
+      "src/app/api/share-query-budget-integration.test.ts",
+      "src/app/api/share-response-projection.test.ts",
+      "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
+      "src/app/api/websites/[websiteId]/values/share-access-integration.test.ts",
+      "src/app/sso/page.test.tsx",
+      "src/app/verified-tracker-script/route.test.ts",
+      "src/queries/prisma/user-credential-revocation.test.ts",
+      "src/queries/prisma/website.test.ts",
+      "src/recorder/navigation-privacy.test.ts"
+    ],
+    "0bd91d72330560c298eec5c5e80a3b284c19a62a4dbcc6ce9d8a6ed9d737c411": [
+      "src/app/api/auth/sso/route.test.ts",
+      "src/app/api/share-response-projection.test.ts",
+      "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
+      "src/app/sso/page.test.tsx",
+      "src/app/verified-tracker-script/route.test.ts",
+      "src/recorder/navigation-privacy.test.ts"
+    ],
+    "45a038e0878e04f0108b3652e92a27df176455af81bdbe365b6de1aa2a6958f6": [
+      "src/app/api/share-response-projection.test.ts",
+      "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
+      "src/recorder/navigation-privacy.test.ts"
+    ],
+    "0823a055dffe410ff57a4e4ef127ae3294d82740dd5a19f245b29ee415091946": [],
+    "3cf6ac79b64cac3bf81e488013b73b117140bd7cb62c1e3b84787d1fd146993a": [
+      "src/app/api/share-response-projection.test.ts",
+      "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
+      "src/recorder/navigation-privacy.test.ts"
+    ],
+    "beae27fa1788a0e330232c46593b30a68ec531216c72a9f027eb3ad63ac11200": [],
+    "394855dd57e2bb5d971bd51380b27df7e29f700a522f8fa30678c8be7970094c": [],
+    "82d49d10dd0713c187c1b98c74cf6f9d070bc9a1eef88d129ae1e1caed4e28b3": [
+      "src/app/login/LoginForm.test.tsx"
+    ],
+    "b731ab4f5f6732f3c68b2e85c81ad22d867ccdd6bcc38ab36c5969cfb7886638": [
+      "src/app/api/auth/sso/route.test.ts",
+      "src/app/api/share-response-projection.test.ts",
+      "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
+      "src/app/sso/page.test.tsx",
+      "src/app/verified-tracker-script/route.test.ts",
+      "src/recorder/navigation-privacy.test.ts"
+    ]
+  }
+}

@@ -55,6 +55,22 @@ production audits, source tests, migration/restore regressions, production
 compilation and native bindings. Fresh per-VM dependency volumes demonstrate a
 cache-free build; existing useful caches remain intact.
 
+Release validation reuses the full signed template result recorded in
+`qualified-source.json` only for reviewed input fingerprints. Version numbers
+and Markdown are independent of this test selection. The fingerprint covers
+the remaining package manifest, tracked source, file modes, dependencies,
+migrations, tests and build scripts. Each matching fork exercises the report
+and startup paths plus its changed test files. A dirty checkout or unknown
+fingerprint uses the full suite. Ordinary `pnpm run validate` remains full.
+
+Refresh a profile only after verifying a full template result and comparing
+the fork against it and its retained release. Include every overlay test and
+the affected behavior. Record the template commit and archive digest and the
+output of `node deploy/mac-build/validate-source.mjs --fingerprint`. The
+fingerprint selects tests; it grants no signing or publication authority.
+Every package still needs fresh installation, both audits, native, migration,
+runtime and signature checks.
+
 Network-disabled artifact acceptance uses nested Bubblewrap inside that fresh
 VM. Its privileged container has no host share, Docker socket, signing key or
 GitHub authority. Acceptance exercises the exact sealed runtime, packaged
