@@ -171,6 +171,7 @@ for (const site of [
   'analytics.isthereconsensus.org',
   'analytics.np-servicerequest.org',
   'analytics.mariettaviolinwithcarla.com',
+  'analytics.powellsartforhumans.net',
   'analytics.retrozetrocomics.com',
   'analytics.jacobdanderson.net',
   'analytics.avasan.org',

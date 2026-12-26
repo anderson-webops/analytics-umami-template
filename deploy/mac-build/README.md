@@ -27,7 +27,8 @@ env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" \
 The source must be clean, match its annotated tag and local origin/main, and
 have aligned package/tag versions. The public configuration identifies exactly
 one application and repository. The reviewed builder scope currently covers the
-template example host, Personal, NP, Marietta and RetroZetro analytics on v4.
+template example host and the v4 sites listed in the release identity check,
+including Powell’s Art for Humans.
 The Avasan identity policy admits only its own repository on v5 and retains its
 closed classroom configuration. Cross-application identities and crossed major
 lines are rejected by the same installed policy used for signing.

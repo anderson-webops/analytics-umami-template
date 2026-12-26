@@ -16,7 +16,7 @@ fi
 for site in analytics.agroindustriatorca.com analytics.ballotclarity.jacobdanderson.net \
     analytics.ballotclarity.org analytics.cofoundry.jacobdanderson.net analytics.dvanderson.net \
     analytics.isthereconsensus.org analytics.jacobdanderson.net analytics.mariettaviolinwithcarla.com \
-    analytics.np-servicerequest.org analytics.retrozetrocomics.com; do
+    analytics.np-servicerequest.org analytics.powellsartforhumans.net analytics.retrozetrocomics.com; do
   repo="$sites/$site"
   github="anderson-webops/$site"
   [[ -d "$repo/.ai-work" ]] || continue
@@ -40,5 +40,7 @@ for site in analytics.agroindustriatorca.com analytics.ballotclarity.jacobdander
   if grep -Fxq "$tag" <<<"$released"; then
     continue
   fi
+  # Hand off exactly one release per poll. The launcher takes over this process.
+  # shellcheck disable=SC2093
   exec /bin/bash "$program/build-tag-draft.sh" "$site" "$tag"
 done

@@ -54,6 +54,7 @@ for (const [site, tag] of [
   ['analytics.isthereconsensus.org', 'v4.2.196'],
   ['analytics.np-servicerequest.org', 'v4.2.188'],
   ['analytics.mariettaviolinwithcarla.com', 'v4.2.188'],
+  ['analytics.powellsartforhumans.net', 'v4.2.201'],
   ['analytics.retrozetrocomics.com', 'v4.2.188'],
   ['analytics.jacobdanderson.net', 'v4.2.60'],
   ['analytics.avasan.org', 'v5.0.1'],
