@@ -46,6 +46,7 @@ function validate() {
   }
 
   const approved = JSON.parse(readFileSync(baseline, 'utf8'));
+  const postgres = process.argv[2] === '--postgres';
   const overlay = approved.profiles[key];
   const [runner, ...checks] = manifest.scripts.validate.split(' ');
   if (
@@ -55,7 +56,7 @@ function validate() {
     git('status', '--porcelain') !== ''
   ) {
     console.log('Full validation: no matching clean source qualification.');
-    run('run', 'validate');
+    run('run', postgres ? 'test:postgres17-restore' : 'validate');
     return;
   }
 
@@ -69,6 +70,11 @@ function validate() {
   }
 
   console.log('Shared validation:', approved.template.commit, key);
+  if (postgres) {
+    const args = approved.reportDatabaseProfiles.includes(key) ? ['--report-release'] : [];
+    run('run', 'test:postgres17-restore', ...args);
+    return;
+  }
   console.log('Reused checks:', checks.filter(check => sharedChecks.has(check)).join(' '));
   console.log('Release tests:', tests.join(' '));
   run('exec', 'npm-run-all', ...checks.filter(check => !sharedChecks.has(check)));

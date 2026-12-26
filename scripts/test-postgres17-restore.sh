@@ -196,12 +196,23 @@ if [[ "${1:-}" == --session-link-cross-store ]]; then
     node --import tsx scripts/test-session-link-cross-store.ts
   exit 0
 fi
-run_collector_values
-run_date_series
-run_funnel_event_types
+report_release=0
+if [[ "$#" == 1 && "$1" == --report-release && "$build" == 0 && "$runtime" == 0 ]]; then
+  report_release=1
+  shift
+else
+  run_collector_values
+  run_date_series
+  run_funnel_event_types
+fi
 run_login_recovery
 ALLOW_DESTRUCTIVE_MIGRATION_TEST=1 node scripts/test-postgres-restore.mjs "$@"
 pnpm run db:migrate
+if [[ "$report_release" == 1 ]]; then
+  ALLOW_DESTRUCTIVE_MIGRATION_TEST=1 node --import tsx scripts/test-heatmap-budget.ts
+  ALLOW_DESTRUCTIVE_MIGRATION_TEST=1 node --import tsx scripts/test-replay-retention.ts
+  exit 0
+fi
 "$pg_bin/psql" "$DATABASE_URL" -v ON_ERROR_STOP=1 \
   -f scripts/test-attested-revenue-ledger.sql
 ALLOW_DESTRUCTIVE_MIGRATION_TEST=1 DOTENV_CONFIG_PATH=/dev/null REDIS_URL='' CLOUD_MODE='' \

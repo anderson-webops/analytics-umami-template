@@ -63,6 +63,13 @@ migrations, tests and build scripts. Each matching fork exercises the report
 and startup paths plus its changed test files. A dirty checkout or unknown
 fingerprint uses the full suite. Ordinary `pnpm run validate` remains full.
 
+Only reviewed forks with matching database inputs appear in
+`reportDatabaseProfiles`. They exercise migration paths, PostgreSQL restore,
+login recovery, heatmap budgets and replay retention. Unrelated database
+scenarios use the shared result. A different migration ledger requires the
+full database suite. The production build supplies the API client and MCP
+package types before validation, including on a clean builder.
+
 Refresh a profile only after verifying a full template result and comparing
 the fork against it and its retained release. Include every overlay test and
 the affected behavior. Record the template commit and archive digest and the
