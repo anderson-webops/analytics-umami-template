@@ -447,7 +447,26 @@
     "authorize": "Benarkan",
     "deny": "Tolak"
   },
+  "loginRecovery": {
+    "title": "Kod pemulihan log masuk",
+    "confirmed": "Disahkan",
+    "distinction": "Kod ini berbeza daripada kod sandaran aplikasi pengesah.",
+    "remaining": "Kod yang belum digunakan: {count}",
+    "replace": "Ganti kod",
+    "generate": "Jana kod",
+    "confirmSaved": "Sahkan kod yang disimpan",
+    "issue": "Keluarkan kod pemulihan",
+    "deliver": "Berikan kod secara peribadi kepada {username}. Satu kod perlu disahkan dalam Keselamatan dalam masa 15 minit. Kod lama kekal aktif sehingga itu.",
+    "save": "Simpan kod dan sahkan satu dalam masa 15 minit. Kod itu akan digunakan dan yang lain diaktifkan. Kod lama kekal aktif sehingga itu.",
+    "proof": "Masukkan kod pemulihan yang belum digunakan daripada salinan tersimpan. Pengesahan akan menggunakan kod itu.",
+    "delivered": "Saya telah menyerahkan kod",
+    "saved": "Saya telah menyimpan kod",
+    "code": "Kod daripada salinan tersimpan",
+    "confirm": "Sahkan kod",
+    "rotation": "Kod lama kekal aktif sehingga pemilik mengesahkan kod baharu."
+  },
   "message": {
+    "recovery-preparation-invalid": "Gunakan kod yang belum digunakan daripada set terkini. Jika set telah luput atau disahkan, buka semula Keselamatan untuk menyemak statusnya.",
     "action-confirmation": "Taip {confirmation} dalam kotak di bawah untuk mengesahkan.",
     "active-users": "{x} semasa {x, plural, other {pelawat}}",
     "bad-request": "Permintaan tidak sah",

@@ -452,7 +452,26 @@
     "authorize": "Authorize",
     "deny": "Deny"
   },
+  "loginRecovery": {
+    "title": "Login recovery codes",
+    "confirmed": "Confirmed",
+    "distinction": "These codes are separate from authenticator backup codes.",
+    "remaining": "Unused codes: {count}",
+    "replace": "Replace codes",
+    "generate": "Generate codes",
+    "confirmSaved": "Confirm saved codes",
+    "issue": "Issue login recovery codes",
+    "deliver": "Give these to {username} privately. They have 15 minutes to confirm one in Security. Previous codes stay active until then.",
+    "save": "Save these codes and confirm one within 15 minutes. Confirmation uses that code and activates the others. Previous codes stay active until then.",
+    "proof": "Use one unused login recovery code from your saved copy. Confirmation uses that code.",
+    "delivered": "I delivered these codes",
+    "saved": "I saved these codes",
+    "code": "Code from your saved copy",
+    "confirm": "Confirm codes",
+    "rotation": "Previous codes stay active until the owner confirms the replacement."
+  },
   "message": {
+    "recovery-preparation-invalid": "Use an unused code from the latest set. If the set expired or was already confirmed, reopen Security to check its status.",
     "action-confirmation": "Type {confirmation} in the box below to confirm.",
     "active-users": "{x} current {x, plural, one {visitor} other {visitors}}",
     "bad-request": "Bad request",

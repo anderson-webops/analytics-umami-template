@@ -4,17 +4,8 @@ import { LoginRecoveryCodesModal } from './LoginRecoveryCodesModal';
 
 const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn() }));
 
-vi.mock('@/components/hooks', () => ({
-  useMessages: () => ({
-    t: (value: string) => value,
-    labels: {
-      currentPassword: 'Current password',
-      required: 'Required',
-      cancel: 'Cancel',
-      close: 'Close',
-    },
-    getErrorMessage: () => undefined,
-  }),
+vi.mock('@/components/hooks', async () => ({
+  useMessages: (await import('@/components/hooks/useMessages')).useMessages,
   useUpdateQuery: () => ({ mutateAsync: mocks.mutateAsync, error: null, isPending: false }),
 }));
 
@@ -102,8 +93,13 @@ test('an owner can confirm privately received codes without generating another b
   const recoveryCode = `UR-${'C'.repeat(64)}`;
   const onClose = vi.fn();
   mocks.mutateAsync.mockReset().mockResolvedValue({ confirmed: true });
-  const { user } = render(<LoginRecoveryCodesModal onClose={onClose} />);
-  await user.click(screen.getByRole('button', { name: 'Confirm received codes' }));
+  const { user } = render(
+    <LoginRecoveryCodesModal
+      initialAction="confirm"
+      pendingExpiresAt={Date.now() + 900000}
+      onClose={onClose}
+    />,
+  );
   expect(mocks.mutateAsync).not.toHaveBeenCalled();
   await user.type(screen.getByLabelText('Current password'), 'owner-password');
   await user.type(screen.getByLabelText('Code from your saved copy'), recoveryCode);
@@ -116,6 +112,22 @@ test('an owner can confirm privately received codes without generating another b
     recoveryCode,
     saved: true,
   });
+});
+
+test('expired confirmation shows localized guidance instead of accepting another code', async () => {
+  mocks.mutateAsync.mockReset();
+  const messages = (await import('../../../public/intl/messages/es-ES.json')).default;
+  render(
+    <LoginRecoveryCodesModal
+      initialAction="confirm"
+      pendingExpiresAt={Date.now() - 1}
+      onClose={vi.fn()}
+    />,
+    { locale: 'es-ES', messages },
+  );
+  expect(screen.getByText(/vuelve a abrir Seguridad/)).toBeVisible();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(mocks.mutateAsync).not.toHaveBeenCalled();
 });
 
 test('failed confirmation retains the visible codes and never announces activation', async () => {

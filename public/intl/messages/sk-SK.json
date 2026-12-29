@@ -447,7 +447,26 @@
     "authorize": "Autorizovať",
     "deny": "Zamietnuť"
   },
+  "loginRecovery": {
+    "title": "Kódy na obnovenie prístupu",
+    "confirmed": "Potvrdené",
+    "distinction": "Tieto kódy sa líšia od záložných kódov overovacej aplikácie.",
+    "remaining": "Nepoužité kódy: {count}",
+    "replace": "Nahradiť kódy",
+    "generate": "Vygenerovať kódy",
+    "confirmSaved": "Potvrdiť uložené kódy",
+    "issue": "Vydať kódy na obnovenie",
+    "deliver": "Odovzdajte kódy súkromne používateľovi {username}. Do 15 minút musí jeden potvrdiť v časti Zabezpečenie. Dovtedy platia pôvodné kódy.",
+    "save": "Uložte si kódy a do 15 minút jeden potvrďte. Ten sa spotrebuje a ostatné sa aktivujú. Dovtedy platia pôvodné kódy.",
+    "proof": "Zadajte nepoužitý kód na obnovenie z uloženej kópie. Potvrdením sa spotrebuje.",
+    "delivered": "Kódy boli odovzdané",
+    "saved": "Kódy boli uložené",
+    "code": "Kód z uloženej kópie",
+    "confirm": "Potvrdiť kódy",
+    "rotation": "Pôvodné kódy platia, kým vlastník nepotvrdí nové."
+  },
   "message": {
+    "recovery-preparation-invalid": "Použite nepoužitý kód z najnovšej sady. Ak už bola potvrdená alebo jej platnosť uplynula, znova otvorte Zabezpečenie a skontrolujte stav.",
     "action-confirmation": "Zadajte {confirmation} do poľa nižšie na potvrdenie.",
     "active-users": "{x} aktuálne {x, plural, one {návštevník} other {návštěvníci}}",
     "bad-request": "Neplatná požiadavka",

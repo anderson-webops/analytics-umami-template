@@ -447,7 +447,26 @@
     "authorize": "Ruxsat berish",
     "deny": "Rad etish"
   },
+  "loginRecovery": {
+    "title": "Kirishni tiklash kodlari",
+    "confirmed": "Tasdiqlangan",
+    "distinction": "Bu kodlar autentifikatsiya ilovasining zaxira kodlaridan farq qiladi.",
+    "remaining": "Ishlatilmagan kodlar: {count}",
+    "replace": "Kodlarni almashtirish",
+    "generate": "Kodlar yaratish",
+    "confirmSaved": "Saqlangan kodlarni tasdiqlash",
+    "issue": "Tiklash kodlarini berish",
+    "deliver": "Kodlarni {username} foydalanuvchisiga maxfiy tarzda bering. U 15 daqiqa ichida Xavfsizlik bo‘limida bittasini tasdiqlashi kerak. Shu paytgacha eski kodlar amal qiladi.",
+    "save": "Kodlarni saqlang va 15 daqiqa ichida bittasini tasdiqlang. Bu kod ishlatiladi va qolganlari faollashadi. Shu paytgacha eski kodlar amal qiladi.",
+    "proof": "Saqlangan nusxadan ishlatilmagan tiklash kodini kiriting. Tasdiqlanganda bu kod sarflanadi.",
+    "delivered": "Kodlarni yetkazdim",
+    "saved": "Kodlarni saqladim",
+    "code": "Saqlangan nusxadagi kod",
+    "confirm": "Kodlarni tasdiqlash",
+    "rotation": "Hisob egasi yangi kodlarni tasdiqlaguncha eskilari amal qiladi."
+  },
   "message": {
+    "recovery-preparation-invalid": "Oxirgi to‘plamdagi ishlatilmagan kodni kiriting. Muddat tugagan yoki to‘plam allaqachon tasdiqlangan bo‘lsa, holatini tekshirish uchun Xavfsizlik bo‘limini qayta oching.",
     "action-confirmation": "Tasdiqlash uchun pastdagi qutiga **{confirmation}** yozing.",
     "active-users": "{x} joriy {x, plural, one {tashrif buyuruvchi} other {tashrif buyuruvchilar}}",
     "bad-request": "Notoʻgʻri soʻrov",

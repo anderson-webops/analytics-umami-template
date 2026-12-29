@@ -447,7 +447,26 @@
     "authorize": "Autoriser",
     "deny": "Avslå"
   },
+  "loginRecovery": {
+    "title": "Gjenopprettingskoder for innlogging",
+    "confirmed": "Bekreftet",
+    "distinction": "Disse kodene er forskjellige fra reservekodene i autentiseringsappen.",
+    "remaining": "Ubrukte koder: {count}",
+    "replace": "Erstatt koder",
+    "generate": "Generer koder",
+    "confirmSaved": "Bekreft lagrede koder",
+    "issue": "Utsted gjenopprettingskoder",
+    "deliver": "Gi kodene privat til {username}. Én kode må bekreftes under Sikkerhet innen 15 minutter. Tidligere koder virker inntil da.",
+    "save": "Lagre kodene og bekreft én innen 15 minutter. Den brukes opp og resten aktiveres. Tidligere koder virker inntil da.",
+    "proof": "Skriv inn en ubrukt gjenopprettingskode fra den lagrede kopien. Den brukes opp ved bekreftelsen.",
+    "delivered": "Jeg har levert kodene",
+    "saved": "Jeg har lagret kodene",
+    "code": "Kode fra den lagrede kopien",
+    "confirm": "Bekreft koder",
+    "rotation": "Tidligere koder virker til eieren bekrefter de nye."
+  },
   "message": {
+    "recovery-preparation-invalid": "Bruk en ubrukt kode fra det nyeste settet. Hvis settet er utløpt eller allerede bekreftet, åpner du Sikkerhet igjen for å se statusen.",
     "action-confirmation": "Skriv {confirmation} i feltet nedenfor for å bekrefte.",
     "active-users": "{x} {x, plural, one {besøkende} other {besøkende}} nå",
     "bad-request": "Ugyldig forespørsel",

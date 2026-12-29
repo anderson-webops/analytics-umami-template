@@ -447,7 +447,26 @@
     "authorize": "Autorisieren",
     "deny": "Ablehnen"
   },
+  "loginRecovery": {
+    "title": "Wiederherstellungscodes für die Anmeldung",
+    "confirmed": "Bestätigt",
+    "distinction": "Diese Codes unterscheiden sich von den Ersatzcodes der Authenticator-App.",
+    "remaining": "Ungenutzte Codes: {count}",
+    "replace": "Codes ersetzen",
+    "generate": "Codes erstellen",
+    "confirmSaved": "Gespeicherte Codes bestätigen",
+    "issue": "Wiederherstellungscodes ausstellen",
+    "deliver": "Gib diese Codes vertraulich an {username} weiter. Innerhalb von 15 Minuten muss ein Code unter Sicherheit bestätigt werden. Bisherige Codes bleiben bis dahin aktiv.",
+    "save": "Speichere diese Codes und bestätige einen innerhalb von 15 Minuten. Er wird dabei verbraucht und die übrigen werden aktiviert. Bisherige Codes bleiben bis dahin aktiv.",
+    "proof": "Gib einen ungenutzten Wiederherstellungscode aus deiner gespeicherten Kopie ein. Er wird dabei verbraucht.",
+    "delivered": "Ich habe diese Codes übermittelt",
+    "saved": "Ich habe diese Codes gespeichert",
+    "code": "Code aus deiner gespeicherten Kopie",
+    "confirm": "Codes bestätigen",
+    "rotation": "Bisherige Codes bleiben aktiv, bis der Kontoinhaber die neuen Codes bestätigt."
+  },
   "message": {
+    "recovery-preparation-invalid": "Verwende einen ungenutzten Code aus dem neuesten Satz. Ist er abgelaufen oder bereits bestätigt, prüfe den Status erneut unter Sicherheit.",
     "action-confirmation": "Typed Sie {confirmation} is Feld underhalb um z bestätige.",
     "active-users": "{x} {x, plural, one {aktive Bsuecher} other {aktivi Bsuecher}}",
     "bad-request": "Ungültige Anfrage",

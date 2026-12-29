@@ -447,7 +447,26 @@
     "authorize": "Autorizează",
     "deny": "Refuză"
   },
+  "loginRecovery": {
+    "title": "Coduri de recuperare a accesului",
+    "confirmed": "Confirmate",
+    "distinction": "Aceste coduri sunt diferite de codurile de rezervă ale aplicației de autentificare.",
+    "remaining": "Coduri neutilizate: {count}",
+    "replace": "Înlocuiește codurile",
+    "generate": "Generează coduri",
+    "confirmSaved": "Confirmă codurile salvate",
+    "issue": "Emite coduri de recuperare",
+    "deliver": "Trimite codurile în privat către {username}. Trebuie să confirme unul în Securitate în 15 minute. Până atunci, codurile anterioare rămân active.",
+    "save": "Salvează codurile și confirmă unul în 15 minute. Acesta se consumă, iar celelalte se activează. Până atunci, codurile anterioare rămân active.",
+    "proof": "Introdu un cod neutilizat din copia salvată. Confirmarea îl consumă.",
+    "delivered": "Am transmis codurile",
+    "saved": "Am salvat codurile",
+    "code": "Cod din copia salvată",
+    "confirm": "Confirmă codurile",
+    "rotation": "Codurile anterioare rămân active până când titularul le confirmă pe cele noi."
+  },
   "message": {
+    "recovery-preparation-invalid": "Folosește un cod neutilizat din cel mai recent set. Dacă setul a expirat sau a fost deja confirmat, redeschide secțiunea Securitate pentru a verifica starea.",
     "action-confirmation": "Scrie {confirmation} în câmpul de mai jos pentru a confirma.",
     "active-users": "{x} {x, plural, one {vizitator activ} other {vizitatori activi}}",
     "bad-request": "Cerere incorectă",

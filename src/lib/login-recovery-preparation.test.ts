@@ -6,6 +6,7 @@ import {
   generateLoginRecoveryCodes,
   getLoginRecoveryKeyFingerprint,
   getLoginRecoveryPreparationKeys,
+  getLoginRecoveryStatus,
   hasConfirmedActiveLoginRecovery,
   persistLoginRecoveryCodes,
   prepareLoginRecoveryCodes,
@@ -147,6 +148,44 @@ test('readiness requires confirmed current credentials with an unused code', asy
   expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', password)).toBe(false);
   settings.delete(getLoginRecoveryPreparationKeys('owner').confirmed);
   expect(await hasConfirmedActiveLoginRecovery(transaction, 'owner', password)).toBe(false);
+});
+
+test('status separates confirmed credentials, issued sets and pending replacements without exposing codes', async () => {
+  const status = () => getLoginRecoveryStatus(transaction, 'OWNER', hash(password));
+  const inactive = { remaining: 0, confirmed: false, canConfirm: false, pendingExpiresAt: null };
+  expect(await status()).toEqual(inactive);
+  await persistLoginRecoveryCodes(transaction, 'owner', credentials);
+  expect(await status()).toEqual({ ...inactive, remaining: 8, canConfirm: true });
+  await confirmPreparedLoginRecoveryCodes(transaction, 'owner', credentials[0].code);
+  const confirmed = { ...inactive, remaining: 7, confirmed: true };
+  expect(await status()).toEqual(confirmed);
+  const replacement = generateLoginRecoveryCodes();
+  const pendingExpiresAt = await prepareLoginRecoveryCodes(transaction, 'owner', replacement);
+  expect(await status()).toEqual({ ...confirmed, canConfirm: true, pendingExpiresAt });
+  expect(await getLoginRecoveryStatus(transaction, 'owner', hash('stale'))).toEqual(inactive);
+  expect(await getLoginRecoveryStatus(transaction, 'different', hash(password))).toEqual(inactive);
+  const key = getLoginRecoveryPreparationKeys('owner').pending;
+  const original = settings.get(key) ?? 'null';
+  settings.set(key, '{invalid');
+  expect(await status()).toEqual(confirmed);
+  settings.set(key, original);
+  vi.setSystemTime(pendingExpiresAt);
+  expect(await status()).toEqual(confirmed);
+  expect(active.map(row => row.codeDigest)).toEqual(credentials.map(item => item.digest));
+});
+
+test('a pending set requires an unused proof and at least one code left to activate', async () => {
+  await prepareLoginRecoveryCodes(transaction, 'owner', credentials);
+  const key = getLoginRecoveryPreparationKeys('owner').pending;
+  const batch = JSON.parse(settings.get(key) ?? 'null');
+  batch.consumedDigests = batch.digests.slice(1);
+  settings.set(key, JSON.stringify(batch));
+  expect(await getLoginRecoveryStatus(transaction, 'owner', hash(password))).toEqual({
+    remaining: 0,
+    confirmed: false,
+    canConfirm: false,
+    pendingExpiresAt: null,
+  });
 });
 
 test('lost confirmation response is safely repeatable without reactivating or restoring spent codes', async () => {

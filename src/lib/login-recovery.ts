@@ -62,6 +62,34 @@ export function getLoginRecoveryKeyFingerprint(): string {
     .digest('hex');
 }
 
+function matchesConfirmation(
+  confirmed: { value: string } | null,
+  userId: string,
+  passwordFingerprint: string,
+  keyFingerprint: string,
+) {
+  if (!confirmed) return false;
+
+  let receipt: unknown;
+  try {
+    receipt = JSON.parse(confirmed.value);
+  } catch {
+    return false;
+  }
+  return (
+    typeof receipt === 'object' &&
+    receipt !== null &&
+    'version' in receipt &&
+    receipt.version === 1 &&
+    'userId' in receipt &&
+    receipt.userId === userId &&
+    'passwordFingerprint' in receipt &&
+    receipt.passwordFingerprint === passwordFingerprint &&
+    'keyFingerprint' in receipt &&
+    receipt.keyFingerprint === keyFingerprint
+  );
+}
+
 export async function hasConfirmedActiveLoginRecovery(
   client: Prisma.TransactionClient,
   userIdInput: string,
@@ -74,34 +102,58 @@ export async function hasConfirmedActiveLoginRecovery(
     where: { key: getLoginRecoveryPreparationKeys(userId).confirmed },
     select: { value: true },
   });
-  if (!confirmed) return false;
-
-  let receipt: unknown;
-  try {
-    receipt = JSON.parse(confirmed.value);
-  } catch {
-    return false;
-  }
-  if (
-    !receipt ||
-    typeof receipt !== 'object' ||
-    !('version' in receipt) ||
-    receipt.version !== 1 ||
-    !('userId' in receipt) ||
-    receipt.userId !== userId ||
-    !('passwordFingerprint' in receipt) ||
-    receipt.passwordFingerprint !== passwordFingerprint ||
-    !('keyFingerprint' in receipt) ||
-    receipt.keyFingerprint !== keyFingerprint
-  ) {
-    return false;
-  }
+  if (!matchesConfirmation(confirmed, userId, passwordFingerprint, keyFingerprint)) return false;
 
   return (
     (await client.loginRecoveryCredential.count({
       where: { userId, passwordFingerprint, keyFingerprint, consumedAt: null },
     })) > 0
   );
+}
+
+export async function getLoginRecoveryStatus(
+  client: Prisma.TransactionClient,
+  userIdInput: string,
+  passwordFingerprint: string,
+) {
+  const userId = userIdInput.toLowerCase();
+  const keyFingerprint = getLoginRecoveryKeyFingerprint();
+  const keys = getLoginRecoveryPreparationKeys(userId);
+  const remaining = await client.loginRecoveryCredential.count({
+    where: { userId, passwordFingerprint, keyFingerprint, consumedAt: null },
+  });
+  const receipt = await client.appSetting.findUnique({
+    where: { key: keys.confirmed },
+    select: { value: true },
+  });
+  const pending = await client.appSetting.findUnique({
+    where: { key: keys.pending },
+    select: { value: true },
+  });
+  let pendingExpiresAt: number | null = null;
+  if (pending) {
+    try {
+      const batch = readPreparation(pending.value);
+      if (
+        batch.userId === userId &&
+        batch.passwordFingerprint === passwordFingerprint &&
+        batch.keyFingerprint === keyFingerprint &&
+        batch.expiresAt > Date.now() &&
+        batch.digests.length - batch.consumedDigests.length >= 2
+      ) {
+        pendingExpiresAt = batch.expiresAt;
+      }
+    } catch (error) {
+      if (!(error instanceof RecoveryPreparationError)) throw error;
+    }
+  }
+  return {
+    remaining,
+    confirmed:
+      remaining > 0 && matchesConfirmation(receipt, userId, passwordFingerprint, keyFingerprint),
+    canConfirm: pendingExpiresAt !== null || (!pending && !receipt && remaining >= 2),
+    pendingExpiresAt,
+  };
 }
 
 function codeSignature(nonce: string): Buffer {
@@ -174,6 +226,7 @@ export async function prepareLoginRecoveryCodes(
     create: { key, value },
     update: { value },
   });
+  return preparation.expiresAt;
 }
 
 async function persistLoginRecoveryConfirmation(

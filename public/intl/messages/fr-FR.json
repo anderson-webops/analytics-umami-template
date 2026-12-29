@@ -447,7 +447,26 @@
     "authorize": "Autoriser",
     "deny": "Refuser"
   },
+  "loginRecovery": {
+    "title": "Codes de récupération de connexion",
+    "confirmed": "Confirmés",
+    "distinction": "Ces codes diffèrent des codes de secours de votre application d’authentification.",
+    "remaining": "Codes inutilisés : {count}",
+    "replace": "Remplacer les codes",
+    "generate": "Générer des codes",
+    "confirmSaved": "Confirmer les codes enregistrés",
+    "issue": "Émettre des codes de récupération",
+    "deliver": "Transmettez ces codes à {username} en privé. Cette personne a 15 minutes pour en confirmer un dans Sécurité. Les anciens codes restent actifs jusque-là.",
+    "save": "Enregistrez ces codes et confirmez-en un dans les 15 minutes. Ce code sera consommé et les autres seront activés. Les anciens codes restent actifs jusque-là.",
+    "proof": "Utilisez un code de récupération inutilisé de votre copie. Cette confirmation consommera le code.",
+    "delivered": "J’ai transmis ces codes",
+    "saved": "J’ai enregistré ces codes",
+    "code": "Code de votre copie enregistrée",
+    "confirm": "Confirmer les codes",
+    "rotation": "Les codes existants restent actifs jusqu’à la confirmation du remplacement par le titulaire du compte."
+  },
   "message": {
+    "recovery-preparation-invalid": "Utilisez un code inutilisé de la dernière série. Si elle a expiré ou a déjà été confirmée, rouvrez Sécurité pour vérifier son état.",
     "action-confirmation": "Taper {confirmation} ci-dessous pour confirmer.",
     "active-users": "{x} {x, plural, one {visiteur} other {visiteurs}} actuellement",
     "bad-request": "Requête incorrecte",

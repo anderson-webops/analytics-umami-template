@@ -447,7 +447,26 @@
     "authorize": "Engedélyezés",
     "deny": "Elutasítás"
   },
+  "loginRecovery": {
+    "title": "Bejelentkezési helyreállító kódok",
+    "confirmed": "Megerősítve",
+    "distinction": "Ezek a kódok eltérnek a hitelesítő alkalmazás tartalék kódjaitól.",
+    "remaining": "Fel nem használt kódok: {count}",
+    "replace": "Kódok cseréje",
+    "generate": "Kódok létrehozása",
+    "confirmSaved": "Mentett kódok megerősítése",
+    "issue": "Helyreállító kódok kiadása",
+    "deliver": "Adja át a kódokat bizalmasan a következő felhasználónak: {username}. A Biztonság részen 15 percen belül meg kell erősítenie egyet. Addig a régi kódok érvényesek.",
+    "save": "Mentse a kódokat, és 15 percen belül erősítsen meg egyet. Ezt felhasználja, a többi aktiválódik. Addig a régi kódok érvényesek.",
+    "proof": "Adjon meg egy még fel nem használt kódot a mentett másolatból. A megerősítés felhasználja a kódot.",
+    "delivered": "Átadtam a kódokat",
+    "saved": "Mentettem a kódokat",
+    "code": "Kód a mentett másolatból",
+    "confirm": "Kódok megerősítése",
+    "rotation": "A régi kódok addig érvényesek, amíg a tulajdonos meg nem erősíti az újakat."
+  },
   "message": {
+    "recovery-preparation-invalid": "Használjon egy még fel nem használt kódot a legújabb készletből. Ha lejárt vagy már megerősítette, nyissa meg újra a Biztonság részt az állapot ellenőrzéséhez.",
     "action-confirmation": "Írja be a(z) {confirmation} szót az alábbi mezőbe a megerősítéshez.",
     "active-users": "{x} {x, plural, one {látogató} other {latógató}} jelenleg",
     "bad-request": "Hibás kérés",

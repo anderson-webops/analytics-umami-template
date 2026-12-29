@@ -447,7 +447,26 @@
     "authorize": "授权",
     "deny": "拒绝"
   },
+  "loginRecovery": {
+    "title": "登录恢复码",
+    "confirmed": "已确认",
+    "distinction": "这些恢复码与身份验证应用的备用码不同。",
+    "remaining": "未使用的恢复码：{count} 个",
+    "replace": "更换恢复码",
+    "generate": "生成恢复码",
+    "confirmSaved": "确认已保存的恢复码",
+    "issue": "发放登录恢复码",
+    "deliver": "请私下将恢复码交给 {username}。对方需要在 15 分钟内前往安全设置确认一个恢复码。在此之前，旧码仍然有效。",
+    "save": "保存恢复码，并在 15 分钟内确认其中一个。该码将被消耗，其余恢复码将生效。在此之前，旧码仍然有效。",
+    "proof": "请从已保存的副本中输入一个尚未使用的恢复码。确认将消耗该码。",
+    "delivered": "我已交付恢复码",
+    "saved": "我已保存恢复码",
+    "code": "已保存的恢复码",
+    "confirm": "确认恢复码",
+    "rotation": "在所有者确认新恢复码前，旧码仍然有效。"
+  },
   "message": {
+    "recovery-preparation-invalid": "请使用最新一组中未使用的恢复码。如果该组已过期或已确认，请重新打开安全设置查看状态。",
     "action-confirmation": "请在下方输入框中输入 {confirmation} 以确认操作。",
     "active-users": "当前在线 {x} 位访客",
     "bad-request": "请求错误",

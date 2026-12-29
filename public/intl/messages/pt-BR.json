@@ -447,7 +447,26 @@
     "authorize": "Autorizar",
     "deny": "Negar"
   },
+  "loginRecovery": {
+    "title": "Códigos de recuperação de acesso",
+    "confirmed": "Confirmados",
+    "distinction": "Estes códigos são diferentes dos códigos de reserva do aplicativo autenticador.",
+    "remaining": "Códigos não usados: {count}",
+    "replace": "Substituir códigos",
+    "generate": "Gerar códigos",
+    "confirmSaved": "Confirmar códigos salvos",
+    "issue": "Emitir códigos de recuperação",
+    "deliver": "Entregue os códigos a {username} em particular. Há 15 minutos para confirmar um deles em Segurança. Os anteriores ficam ativos até lá.",
+    "save": "Salve os códigos e confirme um em até 15 minutos. A confirmação consome esse código e ativa os outros. Os anteriores ficam ativos até lá.",
+    "proof": "Digite um código de recuperação ainda não usado da cópia salva. A confirmação consome esse código.",
+    "delivered": "Entreguei os códigos",
+    "saved": "Salvei os códigos",
+    "code": "Código da cópia salva",
+    "confirm": "Confirmar códigos",
+    "rotation": "Os códigos anteriores ficam ativos até que o titular confirme os novos."
+  },
   "message": {
+    "recovery-preparation-invalid": "Use um código ainda não utilizado do conjunto mais recente. Se ele expirou ou já foi confirmado, reabra Segurança para verificar o status.",
     "action-confirmation": "Digite {confirmation} na caixa abaixo para confirmar.",
     "active-users": " Atualmente {x} usuários ativos",
     "bad-request": "Requisição inválida",

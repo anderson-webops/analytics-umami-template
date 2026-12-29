@@ -447,7 +447,26 @@
     "authorize": "Autoritza",
     "deny": "Denega"
   },
+  "loginRecovery": {
+    "title": "Codis de recuperació de l’accés",
+    "confirmed": "Confirmats",
+    "distinction": "Són diferents dels codis de reserva de l’aplicació d’autenticació.",
+    "remaining": "Codis sense utilitzar: {count}",
+    "replace": "Substitueix els codis",
+    "generate": "Genera codis",
+    "confirmSaved": "Confirma els codis desats",
+    "issue": "Emet codis de recuperació",
+    "deliver": "Lliura els codis a {username} en privat. Té 15 minuts per confirmar-ne un a Seguretat. Fins aleshores, els anteriors continuen actius.",
+    "save": "Desa els codis i confirma’n un abans de 15 minuts. Aquest es consumeix i els altres s’activen. Fins aleshores, els anteriors continuen actius.",
+    "proof": "Introdueix un codi sense utilitzar de la còpia desada. La confirmació el consumeix.",
+    "delivered": "He lliurat els codis",
+    "saved": "He desat els codis",
+    "code": "Codi de la còpia desada",
+    "confirm": "Confirma els codis",
+    "rotation": "Els codis anteriors continuen actius fins que el titular confirma els nous."
+  },
   "message": {
+    "recovery-preparation-invalid": "Fes servir un codi sense utilitzar del darrer conjunt. Si ha caducat o ja està confirmat, torna a obrir Seguretat per veure’n l’estat.",
     "action-confirmation": "Escrigui {confirmation} al cuadre inferior per confirmar.",
     "active-users": "{x} {x, plural, one {visitant actual} other {visitants actuals}}",
     "bad-request": "Sol·licitud incorrecta",

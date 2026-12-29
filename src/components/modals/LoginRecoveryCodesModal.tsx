@@ -12,15 +12,20 @@ import {
 } from '@umami/react-zen';
 import { useState } from 'react';
 import { useMessages, useUpdateQuery } from '@/components/hooks';
+import { useRecoveryExpired } from '@/components/hooks/useRecoveryExpired';
 import { SecurityDialog } from './SecurityDialog';
 
 export function LoginRecoveryCodesModal({
   initialAction = 'prepare',
+  pendingExpiresAt,
+  superseded,
   onClose,
   onRotated,
   target,
 }: {
   initialAction?: 'prepare' | 'confirm';
+  pendingExpiresAt?: number | null;
+  superseded?: boolean;
   onClose: () => void;
   onRotated?: () => void;
   target?: { id: string; username: string };
@@ -31,6 +36,8 @@ export function LoginRecoveryCodesModal({
     initialAction === 'confirm' && !target ? [] : null,
   );
   const [saved, setSaved] = useState(false);
+  const [expiresAt, setExpiresAt] = useState(pendingExpiresAt);
+  const expired = useRecoveryExpired(expiresAt);
 
   const handleSubmit = async ({ password }: { password: string }) => {
     const response = await mutateAsync({
@@ -39,6 +46,7 @@ export function LoginRecoveryCodesModal({
       ...(target ? { userId: target.id } : {}),
     }).catch(() => null);
     if (!response) return;
+    setExpiresAt(response.pendingExpiresAt);
     setCodes(response.recoveryCodes);
   };
 
@@ -49,7 +57,7 @@ export function LoginRecoveryCodesModal({
     password: string;
     recoveryCode: string;
   }) => {
-    if (!saved) return;
+    if (!saved || superseded || expired) return;
     const response = await mutateAsync({
       action: 'confirm',
       password,
@@ -63,18 +71,27 @@ export function LoginRecoveryCodesModal({
 
   return (
     <SecurityDialog
-      title={target ? 'Issue login recovery codes' : 'Login recovery codes'}
+      title={target ? t('loginRecovery.issue') : t('loginRecovery.title')}
       onDismiss={onClose}
       style={{ maxWidth: '95vw' }}
     >
-      {codes ? (
+      {expired || superseded ? (
+        <Column gap="4">
+          <Text role="alert">{t('message.recovery-preparation-invalid')}</Text>
+          <FormButtons>
+            <Button type="button" onClick={onClose}>
+              {t(labels.close)}
+            </Button>
+          </FormButtons>
+        </Column>
+      ) : codes ? (
         <Column gap="4">
           <Text>
             {target
-              ? `Give these to ${target.username} privately. The owner must confirm a code in Security within 15 minutes. Previous codes remain active until then.`
+              ? t('loginRecovery.deliver', { username: target.username })
               : codes.length
-                ? 'Save the codes, then confirm one within 15 minutes. Confirmation spends that code and activates the unused codes. Previous codes remain active until confirmation.'
-                : 'Confirm one code from your saved copy. Confirmation spends that code.'}
+                ? t('loginRecovery.save')
+                : t('loginRecovery.proof')}
           </Text>
           <Column gap="2">
             {codes.map(code => (
@@ -89,7 +106,7 @@ export function LoginRecoveryCodesModal({
               checked={saved}
               onChange={event => setSaved(event.target.checked)}
             />{' '}
-            {target ? 'I delivered these codes' : 'I saved these codes'}
+            {target ? t('loginRecovery.delivered') : t('loginRecovery.saved')}
           </label>
           {target ? (
             <FormButtons>
@@ -111,7 +128,7 @@ export function LoginRecoveryCodesModal({
                 <PasswordField autoComplete="current-password" />
               </FormField>
               <FormField
-                label="Code from your saved copy"
+                label={t('loginRecovery.code')}
                 name="recoveryCode"
                 rules={{ required: t(labels.required) }}
               >
@@ -122,7 +139,7 @@ export function LoginRecoveryCodesModal({
                   {t(labels.cancel)}
                 </Button>
                 <FormSubmitButton variant="default" disabled={!saved || isPending}>
-                  Confirm codes
+                  {t('loginRecovery.confirm')}
                 </FormSubmitButton>
               </FormButtons>
             </Form>
@@ -134,7 +151,7 @@ export function LoginRecoveryCodesModal({
           error={getErrorMessage(error)}
           defaultValues={{ password: '' }}
         >
-          <Text>Previous codes stay active until the owner confirms the replacement.</Text>
+          <Text>{t('loginRecovery.rotation')}</Text>
           <FormField
             label={t(labels.currentPassword)}
             name="password"
@@ -147,13 +164,8 @@ export function LoginRecoveryCodesModal({
               {t(labels.cancel)}
             </Button>
             <FormSubmitButton variant="default" disabled={isPending}>
-              Generate codes
+              {t('loginRecovery.generate')}
             </FormSubmitButton>
-            {!target && (
-              <Button type="button" onClick={() => setCodes([])} disabled={isPending}>
-                Confirm received codes
-              </Button>
-            )}
           </FormButtons>
         </Form>
       )}

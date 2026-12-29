@@ -591,6 +591,10 @@ try {
     { expiresIn: '5m' },
   );
 
+  const statusRequest = (token: string) =>
+    new Request(`${siteOrigin}/api/auth/recovery-codes`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
   const issuedHttpOwner = randomUUID();
   await prisma.client.user.create({
     data: { id: issuedHttpOwner, username: 'issued-owner', password: targetHash, role: 'user' },
@@ -626,6 +630,12 @@ try {
       .status,
     401,
   );
+  assert.deepEqual(await (await recoveryCodeStatus(statusRequest(issuedHttpToken))).json(), {
+    remaining: 8,
+    confirmed: false,
+    canConfirm: true,
+    pendingExpiresAt: null,
+  });
   const adoptedHttpResponse = await confirmRecoveryRequest(
     issuedHttpToken,
     targetPassword,
@@ -634,6 +644,12 @@ try {
   assert.equal(adoptedHttpResponse.status, 200);
   assert.equal(adoptedHttpResponse.headers.get('Cache-Control'), 'no-store');
   assert.deepEqual(await adoptedHttpResponse.json(), { confirmed: true });
+  assert.deepEqual(await (await recoveryCodeStatus(statusRequest(issuedHttpToken))).json(), {
+    remaining: 7,
+    confirmed: true,
+    canConfirm: false,
+    pendingExpiresAt: null,
+  });
   for (const credential of issuedHttpCodes.slice(1)) {
     const match = await lookupLoginRecoveryCode('issued-owner', credential.code);
     assert.ok(match);
@@ -664,7 +680,17 @@ try {
   );
   assert.equal(issuedResponse.status, 200);
   assert.equal(issuedResponse.headers.get('Cache-Control'), 'no-store');
-  const { recoveryCodes } = (await issuedResponse.json()) as { recoveryCodes: string[] };
+  const { recoveryCodes, pendingExpiresAt } = (await issuedResponse.json()) as {
+    recoveryCodes: string[];
+    pendingExpiresAt: number;
+  };
+  assert.ok(pendingExpiresAt > Date.now());
+  assert.deepEqual(await (await recoveryCodeStatus(statusRequest(targetToken))).json(), {
+    remaining: 8,
+    confirmed: false,
+    canConfirm: true,
+    pendingExpiresAt,
+  });
   assert.equal(recoveryCodes.length, 8);
   assert.equal(new Set(recoveryCodes).size, recoveryCodes.length);
   const interruptedCodes = await client.query<{ code_digest: string }>(
@@ -833,14 +859,15 @@ try {
   assert.equal(passwordChangeResponse.status, 200);
   assert.ok(passwordChangeResponse.headers.get('Set-Cookie')?.includes('analytics-session='));
   const replacementSession = (await passwordChangeResponse.json()).token as string;
-  const statusRequest = (token: string) =>
-    new Request(`${siteOrigin}/api/auth/recovery-codes`, {
-      headers: { authorization: `Bearer ${token}` },
-    });
   assert.equal((await recoveryCodeStatus(statusRequest(targetToken))).status, 401);
   const replacementStatus = await recoveryCodeStatus(statusRequest(replacementSession));
   assert.equal(replacementStatus.status, 200);
-  assert.equal((await replacementStatus.json()).remaining, 7);
+  assert.deepEqual(await replacementStatus.json(), {
+    remaining: 7,
+    confirmed: true,
+    canConfirm: false,
+    pendingExpiresAt: null,
+  });
   assert.equal(await prisma.client.apiKey.findUnique({ where: { id: passwordChangeKeyId } }), null);
   assert.equal(await lookupLoginRecoveryCode('bob', recoveryCodes[3]), null);
   assert.equal(await lookupLoginRecoveryCode('bob', passwordChangeCodes[0]), null);

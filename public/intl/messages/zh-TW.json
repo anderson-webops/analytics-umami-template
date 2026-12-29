@@ -447,7 +447,26 @@
     "authorize": "授權",
     "deny": "拒絕"
   },
+  "loginRecovery": {
+    "title": "登入復原碼",
+    "confirmed": "已確認",
+    "distinction": "這些復原碼和驗證應用程式的備用碼不同。",
+    "remaining": "未使用的復原碼：{count} 組",
+    "replace": "更換復原碼",
+    "generate": "產生復原碼",
+    "confirmSaved": "確認已儲存的復原碼",
+    "issue": "發放登入復原碼",
+    "deliver": "請私下將復原碼交給 {username}。對方須在 15 分鐘內前往安全性設定確認其中一組。在此之前，舊碼仍然有效。",
+    "save": "儲存復原碼，並在 15 分鐘內確認其中一組。該碼將被使用，其餘復原碼將生效。在此之前，舊碼仍然有效。",
+    "proof": "請從已儲存的副本輸入一組尚未使用的復原碼。確認後該碼將無法再次使用。",
+    "delivered": "我已交付復原碼",
+    "saved": "我已儲存復原碼",
+    "code": "已儲存的復原碼",
+    "confirm": "確認復原碼",
+    "rotation": "在擁有者確認新復原碼之前，舊碼仍然有效。"
+  },
   "message": {
+    "recovery-preparation-invalid": "請使用最新一組中尚未使用的復原碼。如果該組已過期或已確認，請重新開啟安全性設定查看狀態。",
     "action-confirmation": "請在下方欄位輸入 {confirmation} 以確認。",
     "active-users": "目前有 {x} 位訪客",
     "bad-request": "錯誤的請求",

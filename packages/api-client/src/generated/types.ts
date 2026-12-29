@@ -5473,13 +5473,16 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Available codes. */
+      /** @description Unused active codes, current confirmation and eligibility to confirm a saved set. A prepared replacement expires at pendingExpiresAt (Unix milliseconds); a directly issued set has no preparation deadline. */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
           'application/json': {
+            canConfirm: boolean;
+            confirmed: boolean;
+            pendingExpiresAt: number | null;
             remaining: number;
           };
         };
@@ -5563,6 +5566,7 @@ export interface operations {
         content: {
           'application/json':
             | {
+                pendingExpiresAt: number;
                 recoveryCodes: string[];
                 /** @constant */
                 requiresOwnerConfirmation: true;

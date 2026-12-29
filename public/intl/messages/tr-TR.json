@@ -447,7 +447,26 @@
     "authorize": "Yetkilendir",
     "deny": "Reddet"
   },
+  "loginRecovery": {
+    "title": "Oturum açma kurtarma kodları",
+    "confirmed": "Onaylandı",
+    "distinction": "Bu kodlar, kimlik doğrulama uygulamasının yedek kodlarından farklıdır.",
+    "remaining": "Kullanılmamış kodlar: {count}",
+    "replace": "Kodları değiştir",
+    "generate": "Kod oluştur",
+    "confirmSaved": "Kaydedilen kodları onayla",
+    "issue": "Kurtarma kodları ver",
+    "deliver": "Kodları {username} kullanıcısına özel olarak iletin. Güvenlik bölümünde 15 dakika içinde bir kodu onaylaması gerekir. O zamana kadar eski kodlar geçerlidir.",
+    "save": "Kodları kaydedip 15 dakika içinde birini onaylayın. Bu kod kullanılır ve diğerleri etkinleşir. O zamana kadar eski kodlar geçerlidir.",
+    "proof": "Kaydettiğiniz kopyadan kullanılmamış bir kurtarma kodu girin. Onay bu kodu tüketir.",
+    "delivered": "Kodları ilettim",
+    "saved": "Kodları kaydettim",
+    "code": "Kaydettiğiniz kopyadaki kod",
+    "confirm": "Kodları onayla",
+    "rotation": "Hesap sahibi yeni kodları onaylayana kadar eski kodlar geçerlidir."
+  },
   "message": {
+    "recovery-preparation-invalid": "En yeni gruptan kullanılmamış bir kod girin. Grubun süresi dolduysa veya zaten onaylandıysa durumunu görmek için Güvenlik bölümünü yeniden açın.",
     "action-confirmation": "Onaylamak için aşağıdaki kutuya {confirmation} yazın.",
     "active-users": "{x} aktif ziyaretçi",
     "bad-request": "Geçersiz istek",

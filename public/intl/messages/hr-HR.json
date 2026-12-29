@@ -447,7 +447,26 @@
     "authorize": "Autoriziraj",
     "deny": "Odbij"
   },
+  "loginRecovery": {
+    "title": "Kodovi za oporavak prijave",
+    "confirmed": "Potvrđeno",
+    "distinction": "Ovi se kodovi razlikuju od pričuvnih kodova aplikacije za autentifikaciju.",
+    "remaining": "Neiskorišteni kodovi: {count}",
+    "replace": "Zamijeni kodove",
+    "generate": "Generiraj kodove",
+    "confirmSaved": "Potvrdi spremljene kodove",
+    "issue": "Izdaj kodove za oporavak",
+    "deliver": "Pošaljite kodove privatno korisniku {username}. U roku od 15 minuta mora potvrditi jedan u odjeljku Sigurnost. Dotad vrijede prethodni kodovi.",
+    "save": "Spremite kodove i potvrdite jedan u roku od 15 minuta. Taj će se kod potrošiti, a ostali aktivirati. Dotad vrijede prethodni kodovi.",
+    "proof": "Unesite neiskorišteni kod za oporavak iz spremljene kopije. Potvrdom se taj kod troši.",
+    "delivered": "Kodovi su predani",
+    "saved": "Kodovi su spremljeni",
+    "code": "Kod iz spremljene kopije",
+    "confirm": "Potvrdi kodove",
+    "rotation": "Prethodni kodovi vrijede dok vlasnik ne potvrdi nove."
+  },
   "message": {
+    "recovery-preparation-invalid": "Upotrijebite neiskorišteni kod iz najnovijeg skupa. Ako je skup istekao ili već potvrđen, ponovno otvorite Sigurnost i provjerite stanje.",
     "action-confirmation": "Upišite {confirmation} u polje ispod za potvrdu.",
     "active-users": "{x} Trenutno {x, plural, one {posjetitelj} other {posjetitelja}}",
     "bad-request": "Neispravan zahtjev",

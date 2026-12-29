@@ -447,7 +447,26 @@
     "authorize": "Cấp quyền",
     "deny": "Từ chối"
   },
+  "loginRecovery": {
+    "title": "Mã khôi phục đăng nhập",
+    "confirmed": "Đã xác nhận",
+    "distinction": "Các mã này khác với mã dự phòng của ứng dụng xác thực.",
+    "remaining": "Mã chưa sử dụng: {count}",
+    "replace": "Thay mã",
+    "generate": "Tạo mã",
+    "confirmSaved": "Xác nhận mã đã lưu",
+    "issue": "Cấp mã khôi phục",
+    "deliver": "Gửi riêng các mã cho {username}. Họ cần xác nhận một mã trong mục Bảo mật trong vòng 15 phút. Mã cũ vẫn dùng được cho đến lúc đó.",
+    "save": "Lưu các mã và xác nhận một mã trong vòng 15 phút. Mã đó sẽ được dùng và các mã còn lại sẽ được kích hoạt. Mã cũ vẫn dùng được cho đến lúc đó.",
+    "proof": "Nhập một mã khôi phục chưa dùng từ bản đã lưu. Việc xác nhận sẽ tiêu thụ mã này.",
+    "delivered": "Tôi đã chuyển các mã",
+    "saved": "Tôi đã lưu các mã",
+    "code": "Mã trong bản đã lưu",
+    "confirm": "Xác nhận mã",
+    "rotation": "Mã cũ vẫn dùng được cho đến khi chủ tài khoản xác nhận bộ mã mới."
+  },
   "message": {
+    "recovery-preparation-invalid": "Hãy dùng mã chưa sử dụng trong bộ mới nhất. Nếu bộ mã đã hết hạn hoặc đã được xác nhận, hãy mở lại mục Bảo mật để kiểm tra trạng thái.",
     "action-confirmation": "Nhập {confirmation} vào ô bên dưới để xác nhận.",
     "active-users": "{x} {x, plural, other {người dùng}} đang hoạt động",
     "bad-request": "Yêu cầu không hợp lệ",

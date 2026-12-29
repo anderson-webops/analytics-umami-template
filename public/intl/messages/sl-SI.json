@@ -447,7 +447,26 @@
     "authorize": "Pooblasti",
     "deny": "Zavrni"
   },
+  "loginRecovery": {
+    "title": "Kode za obnovitev prijave",
+    "confirmed": "Potrjeno",
+    "distinction": "Te kode se razlikujejo od rezervnih kod aplikacije za preverjanje pristnosti.",
+    "remaining": "Neuporabljene kode: {count}",
+    "replace": "Zamenjaj kode",
+    "generate": "Ustvari kode",
+    "confirmSaved": "Potrdi shranjene kode",
+    "issue": "Izdaj kode za obnovitev",
+    "deliver": "Kode zasebno izročite uporabniku {username}. V 15 minutah mora eno potrditi v razdelku Varnost. Do takrat veljajo prejšnje kode.",
+    "save": "Shranite kode in v 15 minutah eno potrdite. Ta koda se porabi, druge se aktivirajo. Do takrat veljajo prejšnje kode.",
+    "proof": "Vnesite neuporabljeno obnovitveno kodo iz shranjene kopije. Potrditev jo porabi.",
+    "delivered": "Kode so bile izročene",
+    "saved": "Kode so bile shranjene",
+    "code": "Koda iz shranjene kopije",
+    "confirm": "Potrdi kode",
+    "rotation": "Prejšnje kode veljajo, dokler lastnik ne potrdi novih."
+  },
   "message": {
+    "recovery-preparation-invalid": "Uporabite neuporabljeno kodo iz najnovejšega nabora. Če je potekel ali je že potrjen, znova odprite Varnost in preverite stanje.",
     "action-confirmation": "Za potrditev v spodnje polje vnesite {confirmation}.",
     "active-users": "{x} trenutni {x, plural, one {obiskovalec} other {obiskovalcev}}",
     "bad-request": "Napačna zahteva",

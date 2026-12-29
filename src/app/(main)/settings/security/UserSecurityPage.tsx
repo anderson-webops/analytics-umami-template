@@ -8,6 +8,7 @@ import { PageBody } from '@/components/common/PageBody';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Panel } from '@/components/common/Panel';
 import { useApi, useConfig, useMessages, useTwoFactorStatusQuery } from '@/components/hooks';
+import { useRecoveryExpired } from '@/components/hooks/useRecoveryExpired';
 import { LoginRecoveryCodesModal } from '@/components/modals/LoginRecoveryCodesModal';
 import { TwoFactorDisableModal } from '@/components/modals/TwoFactorDisableModal';
 import { TwoFactorSetupModal } from '@/components/modals/TwoFactorSetupModal';
@@ -18,16 +19,32 @@ export function UserSecurityPage() {
   const { cloudMode } = useConfig();
   const { data: status, isLoading } = useTwoFactorStatusQuery(true);
   const { get, useQuery } = useApi();
-  const { data: recoveryStatus } = useQuery<{ remaining: number }>({
+  const {
+    data: recoveryStatus,
+    isError: staleStatus,
+    isFetching,
+  } = useQuery<{
+    remaining: number;
+    confirmed: boolean;
+    canConfirm: boolean;
+    pendingExpiresAt: number | null;
+  }>({
     queryKey: ['login-recovery-codes'],
     queryFn: () => get('/auth/recovery-codes'),
+    refetchOnWindowFocus: 'always',
+    refetchOnMount: 'always',
+    gcTime: 0,
     retry: false,
     enabled: !cloudMode,
   });
   const queryClient = useQueryClient();
   const [showSetup, setShowSetup] = useState(false);
   const [showDisable, setShowDisable] = useState(false);
-  const [recoveryAction, setRecoveryAction] = useState<'prepare' | 'confirm' | null>(null);
+  const [recoveryAction, setRecoveryAction] = useState<
+    { action: 'prepare' } | { action: 'confirm'; expiresAt: number | null } | null
+  >(null);
+  const expired = useRecoveryExpired(recoveryStatus?.pendingExpiresAt);
+  const canConfirm = recoveryStatus?.canConfirm && !expired && !staleStatus && !isFetching;
 
   const isEnabled = status?.isEnabled ?? false;
   const isRequired = status?.isRequired ?? false;
@@ -141,15 +158,35 @@ export function UserSecurityPage() {
         {!cloudMode && recoveryStatus && (
           <Panel>
             <Column gap="4">
-              <Text weight="bold">Login recovery codes</Text>
-              <Text>{recoveryStatus.remaining} unused codes</Text>
+              <Row alignItems="center" gap="3">
+                <Text weight="bold">{t('loginRecovery.title')}</Text>
+                {recoveryStatus.confirmed && !staleStatus && (
+                  <Badge variant="good">{t('loginRecovery.confirmed')}</Badge>
+                )}
+              </Row>
+              <Text>{t('loginRecovery.remaining', { count: recoveryStatus.remaining })}</Text>
+              <Text size="sm" color="muted">
+                {t('loginRecovery.distinction')}
+              </Text>
               <Row gap="2">
-                <Button variant="outline" onClick={() => setRecoveryAction('prepare')}>
-                  {recoveryStatus.remaining ? 'Replace codes' : 'Generate codes'}
+                <Button variant="outline" onClick={() => setRecoveryAction({ action: 'prepare' })}>
+                  {recoveryStatus.remaining
+                    ? t('loginRecovery.replace')
+                    : t('loginRecovery.generate')}
                 </Button>
-                <Button variant="outline" onClick={() => setRecoveryAction('confirm')}>
-                  Confirm saved codes
-                </Button>
+                {canConfirm && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setRecoveryAction({
+                        action: 'confirm',
+                        expiresAt: recoveryStatus.pendingExpiresAt,
+                      })
+                    }
+                  >
+                    {t('loginRecovery.confirmSaved')}
+                  </Button>
+                )}
               </Row>
             </Column>
           </Panel>
@@ -159,9 +196,18 @@ export function UserSecurityPage() {
       {showSetup && <TwoFactorSetupModal required={false} onClose={handleSetupClose} />}
       {recoveryAction && (
         <LoginRecoveryCodesModal
-          initialAction={recoveryAction}
-          onClose={() => setRecoveryAction(null)}
-          onRotated={() => queryClient.invalidateQueries({ queryKey: ['login-recovery-codes'] })}
+          initialAction={recoveryAction.action}
+          pendingExpiresAt={recoveryAction.action === 'confirm' ? recoveryAction.expiresAt : null}
+          superseded={
+            recoveryAction.action === 'confirm' &&
+            !staleStatus &&
+            (!recoveryStatus?.canConfirm ||
+              recoveryAction.expiresAt !== recoveryStatus.pendingExpiresAt)
+          }
+          onClose={() => {
+            setRecoveryAction(null);
+            queryClient.invalidateQueries({ queryKey: ['login-recovery-codes'] });
+          }}
         />
       )}
       {showDisable && (

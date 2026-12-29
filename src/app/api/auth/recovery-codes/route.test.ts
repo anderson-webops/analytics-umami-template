@@ -7,12 +7,11 @@ import { rotateLoginRecoveryCodesSchema } from './schema';
 const mocks = vi.hoisted(() => ({
   transaction: {},
   parseRequest: vi.fn(),
-  count: vi.fn(),
+  getLoginRecoveryStatus: vi.fn(),
   getUser: vi.fn(),
   reservePasswordVerificationAttempt: vi.fn(),
   checkPassword: vi.fn(),
   generateLoginRecoveryCodes: vi.fn(),
-  getLoginRecoveryKeyFingerprint: vi.fn(),
   prepareLoginRecoveryCodes: vi.fn(),
   confirmPreparedLoginRecoveryCodes: vi.fn(),
   runActiveSessionMutation: vi.fn(),
@@ -22,7 +21,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/request', () => ({ parseRequest: mocks.parseRequest }));
 vi.mock('@/lib/prisma', () => ({
-  default: { client: { loginRecoveryCredential: { count: mocks.count } } },
+  default: { transaction: operation => operation(mocks.transaction) },
 }));
 vi.mock('@/queries/prisma/user', () => ({ getUser: mocks.getUser }));
 vi.mock('@/lib/password', () => ({
@@ -37,7 +36,7 @@ vi.mock('@/lib/login-recovery', () => ({
   RecoveryTargetNotFoundError: class RecoveryTargetNotFoundError extends Error {},
   RecoveryPreparationError: class RecoveryPreparationError extends Error {},
   generateLoginRecoveryCodes: mocks.generateLoginRecoveryCodes,
-  getLoginRecoveryKeyFingerprint: mocks.getLoginRecoveryKeyFingerprint,
+  getLoginRecoveryStatus: mocks.getLoginRecoveryStatus,
   prepareLoginRecoveryCodes: mocks.prepareLoginRecoveryCodes,
   confirmPreparedLoginRecoveryCodes: mocks.confirmPreparedLoginRecoveryCodes,
 }));
@@ -73,12 +72,17 @@ beforeEach(() => {
     if (vi.isMockFunction(mock)) mock.mockReset();
   }
   mocks.parseRequest.mockResolvedValue({ auth, body: { password: 'current-password' } });
-  mocks.count.mockResolvedValue(4);
+  mocks.getLoginRecoveryStatus.mockResolvedValue({
+    remaining: 4,
+    confirmed: true,
+    canConfirm: false,
+    pendingExpiresAt: null,
+  });
   mocks.getUser.mockResolvedValue({ id: 'user-1', password: 'stored-hash' });
   mocks.reservePasswordVerificationAttempt.mockResolvedValue({ allowed: true, retryAfter: 0 });
   mocks.checkPassword.mockResolvedValue(true);
   mocks.generateLoginRecoveryCodes.mockReturnValue([{ code: 'UR-ONE', digest: 'digest-one' }]);
-  mocks.getLoginRecoveryKeyFingerprint.mockReturnValue('key-fingerprint');
+  mocks.prepareLoginRecoveryCodes.mockResolvedValue(1800000000000);
   mocks.runActiveSessionMutation.mockImplementation(async (_auth, operation) =>
     operation(mocks.transaction),
   );
@@ -97,15 +101,17 @@ test('reports only current-password and current-key active codes with no caching
   const response = await GET(request('GET'));
   expect(response.status).toBe(200);
   expect(response.headers.get('Cache-Control')).toBe('no-store');
-  await expect(response.json()).resolves.toEqual({ remaining: 4 });
-  expect(mocks.count).toHaveBeenCalledWith({
-    where: {
-      userId: 'user-1',
-      passwordFingerprint: hash('stored-hash'),
-      keyFingerprint: 'key-fingerprint',
-      consumedAt: null,
-    },
+  await expect(response.json()).resolves.toEqual({
+    remaining: 4,
+    confirmed: true,
+    canConfirm: false,
+    pendingExpiresAt: null,
   });
+  expect(mocks.getLoginRecoveryStatus).toHaveBeenCalledWith(
+    mocks.transaction,
+    auth.user.id,
+    auth.passwordFingerprint,
+  );
 });
 
 test.each(['api-key', 'share'])('%s cannot prepare or confirm codes', async authType => {
@@ -132,6 +138,7 @@ test('preparation retains the active set and explicitly awaits owner confirmatio
   await expect(response.json()).resolves.toEqual({
     recoveryCodes: ['UR-ONE'],
     requiresOwnerConfirmation: true,
+    pendingExpiresAt: 1800000000000,
   });
   expect(mocks.reservePasswordVerificationAttempt).toHaveBeenCalledWith('user-1');
   expect(mocks.checkPassword).toHaveBeenCalledWith('current-password', 'stored-hash');

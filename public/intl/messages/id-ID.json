@@ -447,7 +447,26 @@
     "authorize": "Izinkan",
     "deny": "Tolak"
   },
+  "loginRecovery": {
+    "title": "Kode pemulihan masuk",
+    "confirmed": "Terkonfirmasi",
+    "distinction": "Kode ini berbeda dari kode cadangan aplikasi autentikator.",
+    "remaining": "Kode belum terpakai: {count}",
+    "replace": "Ganti kode",
+    "generate": "Buat kode",
+    "confirmSaved": "Konfirmasi kode tersimpan",
+    "issue": "Terbitkan kode pemulihan",
+    "deliver": "Berikan kode ini secara pribadi kepada {username}. Satu kode harus dikonfirmasi di Keamanan dalam 15 menit. Kode lama tetap aktif sampai saat itu.",
+    "save": "Simpan kode dan konfirmasi satu dalam 15 menit. Kode itu akan terpakai dan yang lain diaktifkan. Kode lama tetap aktif sampai saat itu.",
+    "proof": "Masukkan kode pemulihan yang belum dipakai dari salinan tersimpan. Konfirmasi akan memakai kode tersebut.",
+    "delivered": "Saya sudah menyerahkan kode",
+    "saved": "Saya sudah menyimpan kode",
+    "code": "Kode dari salinan tersimpan",
+    "confirm": "Konfirmasi kode",
+    "rotation": "Kode lama tetap aktif sampai pemilik mengonfirmasi kode baru."
+  },
   "message": {
+    "recovery-preparation-invalid": "Gunakan kode yang belum terpakai dari kumpulan terbaru. Jika sudah kedaluwarsa atau dikonfirmasi, buka kembali Keamanan untuk memeriksa statusnya.",
     "action-confirmation": "Ketik {confirmation} pada kotak di bawah untuk mengonfirmasi.",
     "active-users": "{x} pengunjung saat ini",
     "bad-request": "Permintaan tidak valid",

@@ -447,7 +447,26 @@
     "authorize": "İcazə ver",
     "deny": "Rədd et"
   },
+  "loginRecovery": {
+    "title": "Girişin bərpası kodları",
+    "confirmed": "Təsdiqlənib",
+    "distinction": "Bu kodlar autentifikasiya tətbiqinin ehtiyat kodlarından fərqlənir.",
+    "remaining": "İstifadə olunmamış kodlar: {count}",
+    "replace": "Kodları dəyiş",
+    "generate": "Kodlar yarat",
+    "confirmSaved": "Saxlanmış kodları təsdiqlə",
+    "issue": "Bərpa kodları ver",
+    "deliver": "Kodları {username} istifadəçisinə məxfi şəkildə çatdırın. 15 dəqiqə ərzində Təhlükəsizlik bölməsində birini təsdiqləməlidir. O vaxta qədər əvvəlki kodlar qüvvədədir.",
+    "save": "Kodları saxlayın və 15 dəqiqə ərzində birini təsdiqləyin. Həmin kod istifadə olunur, qalanları aktivləşir. O vaxta qədər əvvəlki kodlar qüvvədədir.",
+    "proof": "Saxlanmış nüsxədən istifadə olunmamış bərpa kodu daxil edin. Təsdiq zamanı bu kod istifadə olunur.",
+    "delivered": "Kodları çatdırdım",
+    "saved": "Kodları saxladım",
+    "code": "Saxlanmış nüsxədəki kod",
+    "confirm": "Kodları təsdiqlə",
+    "rotation": "Sahib yeni kodları təsdiqləyənədək əvvəlki kodlar qüvvədədir."
+  },
   "message": {
+    "recovery-preparation-invalid": "Ən son dəstdən istifadə olunmamış kod daxil edin. Dəstin vaxtı bitibsə və ya artıq təsdiqlənibsə, vəziyyəti yoxlamaq üçün Təhlükəsizlik bölməsini yenidən açın.",
     "action-confirmation": "Təsdiqləmək üçün aşağıdakı xanaya {confirmation} yazın.",
     "active-users": "{x} cari {x, plural, one {ziyarətçi} other {ziyarətçi}}",
     "bad-request": "Yanlış sorğu",

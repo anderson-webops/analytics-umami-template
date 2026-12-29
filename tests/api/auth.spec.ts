@@ -3,7 +3,7 @@ import { login } from './helpers/auth';
 import { createUser, deleteUser } from './helpers/entities';
 
 test.describe('Auth', () => {
-  test('GET /api/auth/recovery-codes returns only a full-session remaining count', async ({
+  test('GET /api/auth/recovery-codes returns only full-session recovery status', async ({
     admin,
     api,
     apiKey,
@@ -14,7 +14,12 @@ test.describe('Auth', () => {
     const viaApiKey = await apiKey.get(path);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ remaining: expect.any(Number) });
+    expect(response.body).toEqual({
+      remaining: expect.any(Number),
+      confirmed: expect.any(Boolean),
+      canConfirm: expect.any(Boolean),
+      pendingExpiresAt: null,
+    });
     expect(Number.isSafeInteger(response.body.remaining)).toBe(true);
     expect(response.body.remaining).toBeGreaterThanOrEqual(0);
     expect(response.headers['cache-control']).toBe('no-store');

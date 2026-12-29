@@ -447,7 +447,26 @@
     "authorize": "Godkend",
     "deny": "Afvis"
   },
+  "loginRecovery": {
+    "title": "Gendannelseskoder til login",
+    "confirmed": "Bekræftet",
+    "distinction": "Disse koder er forskellige fra godkendelsesappens reservekoder.",
+    "remaining": "Ubrugte koder: {count}",
+    "replace": "Erstat koder",
+    "generate": "Generér koder",
+    "confirmSaved": "Bekræft gemte koder",
+    "issue": "Udsted gendannelseskoder",
+    "deliver": "Giv koderne privat til {username}. Én kode skal bekræftes under Sikkerhed inden for 15 minutter. De tidligere koder virker indtil da.",
+    "save": "Gem koderne, og bekræft én inden for 15 minutter. Den bruges op, og resten aktiveres. Tidligere koder virker indtil da.",
+    "proof": "Indtast en ubrugt gendannelseskode fra din gemte kopi. Den bruges op ved bekræftelse.",
+    "delivered": "Jeg har afleveret koderne",
+    "saved": "Jeg har gemt koderne",
+    "code": "Kode fra den gemte kopi",
+    "confirm": "Bekræft koder",
+    "rotation": "Tidligere koder virker, indtil ejeren bekræfter de nye."
+  },
   "message": {
+    "recovery-preparation-invalid": "Brug en ubrugt kode fra det nyeste sæt. Hvis det er udløbet eller allerede bekræftet, skal du åbne Sikkerhed igen for at se status.",
     "action-confirmation": "Skriv {confirmation} i feltet herunder for at bekræfte.",
     "active-users": "{x} nuværende {x, plural, one {bruger} other {brugere}}",
     "bad-request": "Ugyldig forespørgsel",

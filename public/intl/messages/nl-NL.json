@@ -447,7 +447,26 @@
     "authorize": "Autoriseren",
     "deny": "Weigeren"
   },
+  "loginRecovery": {
+    "title": "Herstelcodes voor aanmelden",
+    "confirmed": "Bevestigd",
+    "distinction": "Deze codes staan los van de back-upcodes van de authenticator-app.",
+    "remaining": "Ongebruikte codes: {count}",
+    "replace": "Codes vervangen",
+    "generate": "Codes genereren",
+    "confirmSaved": "Opgeslagen codes bevestigen",
+    "issue": "Herstelcodes uitgeven",
+    "deliver": "Geef de codes privé aan {username}. Die moet binnen 15 minuten één code bevestigen onder Beveiliging. Tot dan blijven eerdere codes geldig.",
+    "save": "Sla de codes op en bevestig er binnen 15 minuten één. Die code wordt verbruikt en de andere worden actief. Tot dan blijven eerdere codes geldig.",
+    "proof": "Gebruik een ongebruikte herstelcode uit je opgeslagen kopie. Na bevestiging is die code verbruikt.",
+    "delivered": "Ik heb de codes overhandigd",
+    "saved": "Ik heb de codes opgeslagen",
+    "code": "Code uit de opgeslagen kopie",
+    "confirm": "Codes bevestigen",
+    "rotation": "Oude codes blijven geldig totdat de eigenaar de nieuwe bevestigt."
+  },
   "message": {
+    "recovery-preparation-invalid": "Gebruik een ongebruikte code uit de nieuwste set. Is de set verlopen of al bevestigd? Open Beveiliging opnieuw om de status te controleren.",
     "action-confirmation": "Typ {confirmation} in het veld hieronder om te bevestigen.",
     "active-users": "{x} actieve {x, plural, one {bezoeker} other {bezoekers}}",
     "bad-request": "Ongeldig verzoek",

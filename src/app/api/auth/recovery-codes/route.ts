@@ -3,7 +3,7 @@ import { isEnvEnabled } from '@/lib/env';
 import {
   confirmPreparedLoginRecoveryCodes,
   generateLoginRecoveryCodes,
-  getLoginRecoveryKeyFingerprint,
+  getLoginRecoveryStatus,
   prepareLoginRecoveryCodes,
   RecoveryPreparationError,
   RecoveryTargetNotFoundError,
@@ -50,16 +50,14 @@ export async function GET(request: Request) {
     return unauthorized();
   }
 
-  const count = await prisma.client.loginRecoveryCredential.count({
-    where: {
-      userId: auth.user.id,
-      passwordFingerprint: auth.passwordFingerprint,
-      keyFingerprint: getLoginRecoveryKeyFingerprint(),
-      consumedAt: null,
-    },
-  });
+  const { passwordFingerprint } = auth;
+  const userId = auth.user.id;
+  const status = await prisma.transaction(
+    transaction => getLoginRecoveryStatus(transaction, userId, passwordFingerprint),
+    { isolationLevel: 'RepeatableRead' },
+  );
 
-  return json({ remaining: count }, { headers: { 'Cache-Control': 'no-store' } });
+  return json(status, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: Request) {
@@ -119,7 +117,7 @@ export async function POST(request: Request) {
   const credentials = confirming ? null : generateLoginRecoveryCodes();
 
   try {
-    await runActiveSessionMutation(auth, async transaction => {
+    const pendingExpiresAt = await runActiveSessionMutation(auth, async transaction => {
       await assertCurrentActorAuth(transaction, userId, auth);
       if (targetUserId !== userId) {
         await assertActorIsAdministrator(transaction, userId);
@@ -128,9 +126,19 @@ export async function POST(request: Request) {
       if ('action' in body && body.action === 'confirm') {
         await confirmPreparedLoginRecoveryCodes(transaction, userId, body.recoveryCode);
       } else if (credentials) {
-        await prepareLoginRecoveryCodes(transaction, targetUserId, credentials);
+        return prepareLoginRecoveryCodes(transaction, targetUserId, credentials);
       }
     });
+    return json(
+      credentials
+        ? {
+            recoveryCodes: credentials.map(({ code }) => code),
+            requiresOwnerConfirmation: true,
+            pendingExpiresAt,
+          }
+        : { confirmed: true },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   } catch (error) {
     if (error instanceof RecoveryPreparationError) {
       return badRequest({
@@ -152,11 +160,4 @@ export async function POST(request: Request) {
 
     throw error;
   }
-
-  return json(
-    credentials
-      ? { recoveryCodes: credentials.map(({ code }) => code), requiresOwnerConfirmation: true }
-      : { confirmed: true },
-    { headers: { 'Cache-Control': 'no-store' } },
-  );
 }

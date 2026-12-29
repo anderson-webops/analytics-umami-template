@@ -447,7 +447,26 @@
     "authorize": "Valtuuta",
     "deny": "Hylkää"
   },
+  "loginRecovery": {
+    "title": "Kirjautumisen palautuskoodit",
+    "confirmed": "Vahvistettu",
+    "distinction": "Nämä koodit eroavat tunnistautumissovelluksen varakoodeista.",
+    "remaining": "Käyttämättömiä koodeja: {count}",
+    "replace": "Korvaa koodit",
+    "generate": "Luo koodit",
+    "confirmSaved": "Vahvista tallennetut koodit",
+    "issue": "Luo palautuskoodit",
+    "deliver": "Anna koodit yksityisesti käyttäjälle {username}. Yksi koodi on vahvistettava Turvallisuus-kohdassa 15 minuutin kuluessa. Vanhat koodit toimivat siihen asti.",
+    "save": "Tallenna koodit ja vahvista yksi 15 minuutin kuluessa. Se kuluu ja muut aktivoituvat. Vanhat koodit toimivat siihen asti.",
+    "proof": "Anna tallentamasi käyttämätön palautuskoodi. Vahvistus kuluttaa sen.",
+    "delivered": "Olen toimittanut koodit",
+    "saved": "Olen tallentanut koodit",
+    "code": "Tallennetun kopion koodi",
+    "confirm": "Vahvista koodit",
+    "rotation": "Vanhat koodit toimivat, kunnes omistaja vahvistaa uudet."
+  },
   "message": {
+    "recovery-preparation-invalid": "Käytä uusimman erän käyttämätöntä koodia. Jos erä on vanhentunut tai jo vahvistettu, tarkista tila avaamalla Turvallisuus uudelleen.",
     "action-confirmation": "Kirjoita {confirmation} alla olevaan kenttään vahvistaaksesi.",
     "active-users": "{x} {x, plural, one {vierailija} other {vierailijaa}}",
     "bad-request": "Virheellinen pyyntö",

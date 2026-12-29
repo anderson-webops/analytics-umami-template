@@ -447,7 +447,26 @@
     "authorize": "Autorizza",
     "deny": "Nega"
   },
+  "loginRecovery": {
+    "title": "Codici di recupero per l’accesso",
+    "confirmed": "Confermati",
+    "distinction": "Questi codici sono diversi da quelli di riserva dell’app di autenticazione.",
+    "remaining": "Codici inutilizzati: {count}",
+    "replace": "Sostituisci codici",
+    "generate": "Genera codici",
+    "confirmSaved": "Conferma codici salvati",
+    "issue": "Emetti codici di recupero",
+    "deliver": "Consegna i codici a {username} in privato. Ha 15 minuti per confermarne uno in Sicurezza. Fino ad allora i precedenti restano attivi.",
+    "save": "Salva i codici e confermane uno entro 15 minuti. Il codice usato viene consumato e gli altri si attivano. Fino ad allora i precedenti restano attivi.",
+    "proof": "Inserisci un codice non utilizzato dalla copia salvata. La conferma lo consuma.",
+    "delivered": "Ho consegnato i codici",
+    "saved": "Ho salvato i codici",
+    "code": "Codice dalla copia salvata",
+    "confirm": "Conferma codici",
+    "rotation": "I codici precedenti restano attivi finché il titolare non conferma i nuovi."
+  },
   "message": {
+    "recovery-preparation-invalid": "Usa un codice non utilizzato dell’ultima serie. Se la serie è scaduta o già confermata, riapri Sicurezza per verificarne lo stato.",
     "action-confirmation": "Digita {confirmation} nella casella sottostante per confermare.",
     "active-users": "{x} {x, plural, one {visitatore} other {visitatori}} online",
     "bad-request": "Richiesta non valida",

@@ -447,7 +447,26 @@
     "authorize": "Auktorisera",
     "deny": "Neka"
   },
+  "loginRecovery": {
+    "title": "Återställningskoder för inloggning",
+    "confirmed": "Bekräftade",
+    "distinction": "De här koderna skiljer sig från autentiseringsappens reservkoder.",
+    "remaining": "Oanvända koder: {count}",
+    "replace": "Ersätt koder",
+    "generate": "Skapa koder",
+    "confirmSaved": "Bekräfta sparade koder",
+    "issue": "Utfärda återställningskoder",
+    "deliver": "Ge koderna privat till {username}. En kod måste bekräftas under Säkerhet inom 15 minuter. Tidigare koder gäller tills dess.",
+    "save": "Spara koderna och bekräfta en inom 15 minuter. Den koden förbrukas och de andra aktiveras. Tidigare koder gäller tills dess.",
+    "proof": "Ange en oanvänd återställningskod från din sparade kopia. Den förbrukas vid bekräftelsen.",
+    "delivered": "Jag har lämnat över koderna",
+    "saved": "Jag har sparat koderna",
+    "code": "Kod från den sparade kopian",
+    "confirm": "Bekräfta koder",
+    "rotation": "Befintliga koder gäller tills ägaren bekräftar de nya."
+  },
   "message": {
+    "recovery-preparation-invalid": "Använd en oanvänd kod från den senaste uppsättningen. Om den har gått ut eller redan bekräftats, öppna Säkerhet igen för att kontrollera statusen.",
     "action-confirmation": "Skriv {confirmation} i rutan nedan för att bekräfta.",
     "active-users": "{x} {x, plural, one {besökare} other {besökare}} just nu",
     "bad-request": "Ogiltig förfrågan",

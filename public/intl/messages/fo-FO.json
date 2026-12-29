@@ -447,7 +447,26 @@
     "authorize": "Heimila",
     "deny": "Nokta"
   },
+  "loginRecovery": {
+    "title": "Endurheimtingarkotur til innritan",
+    "confirmed": "Váttað",
+    "distinction": "Hesar kotur eru øðrvísi enn eykakoturnar í váttanarforritinum.",
+    "remaining": "Óbrúktar kotur: {count}",
+    "replace": "Skift kotur",
+    "generate": "Ger kotur",
+    "confirmSaved": "Vátta goymdar kotur",
+    "issue": "Gev endurheimtingarkotur",
+    "deliver": "Lat {username} fáa koturnar í trúnaði. Ein kota skal váttast undir Trygd innan 15 minuttir. Gamlar kotur virka til tá.",
+    "save": "Goym koturnar og vátta eina innan 15 minuttir. Hon verður brúkt, og hinar verða virknar. Gamlar kotur virka til tá.",
+    "proof": "Skriva eina óbrúkta kotu úr goymda avritinum. Vátta verður við hesi kotuni, sum tá er brúkt.",
+    "delivered": "Eg havi latið koturnar",
+    "saved": "Eg havi goymt koturnar",
+    "code": "Kota úr goymda avritinum",
+    "confirm": "Vátta kotur",
+    "rotation": "Gamlar kotur virka, til eigarin váttar tær nýggju."
+  },
   "message": {
+    "recovery-preparation-invalid": "Brúka eina óbrúkta kotu úr nýggjasta settinum. Er settið útgingið ella longu váttað, lat Trygd upp aftur og kanna støðuna.",
     "action-confirmation": "Skriva {confirmation} í teigin niðanfyri at vátta.",
     "active-users": "{x} í løtuni {x, plural, one {vitjandi} other { vitjandi }}",
     "bad-request": "Ógild umbøn",

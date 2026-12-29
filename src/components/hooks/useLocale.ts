@@ -34,6 +34,11 @@ export function useLocale() {
         'time-format': enUS.label['time-format'],
         ...data.label,
       },
+      message: {
+        'recovery-preparation-invalid': enUS.message['recovery-preparation-invalid'],
+        ...data.message,
+      },
+      loginRecovery: { ...enUS.loginRecovery, ...data.loginRecovery },
       errorTracking: { ...enUS.errorTracking, ...data.errorTracking },
       googleAds: { ...enUS.googleAds, ...data.googleAds },
     };

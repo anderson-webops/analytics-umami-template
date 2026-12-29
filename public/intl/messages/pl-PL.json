@@ -447,7 +447,26 @@
     "authorize": "Autoryzuj",
     "deny": "Odmów"
   },
+  "loginRecovery": {
+    "title": "Kody odzyskiwania dostępu",
+    "confirmed": "Potwierdzono",
+    "distinction": "Te kody są inne niż kody zapasowe aplikacji uwierzytelniającej.",
+    "remaining": "Niewykorzystane kody: {count}",
+    "replace": "Zastąp kody",
+    "generate": "Wygeneruj kody",
+    "confirmSaved": "Potwierdź zapisane kody",
+    "issue": "Wydaj kody odzyskiwania dostępu",
+    "deliver": "Przekaż kody prywatnie użytkownikowi {username}. Ma 15 minut na potwierdzenie jednego z nich w sekcji Bezpieczeństwo. Do tego czasu działają poprzednie kody.",
+    "save": "Zapisz kody i potwierdź jeden w ciągu 15 minut. Ten kod zostanie zużyty, a pozostałe aktywowane. Do tego czasu działają poprzednie kody.",
+    "proof": "Podaj niewykorzystany kod odzyskiwania z zapisanej kopii. Potwierdzenie zużyje ten kod.",
+    "delivered": "Kody przekazane",
+    "saved": "Kody zapisane",
+    "code": "Kod z zapisanej kopii",
+    "confirm": "Potwierdź kody",
+    "rotation": "Poprzednie kody działają, dopóki właściciel nie potwierdzi nowych."
+  },
   "message": {
+    "recovery-preparation-invalid": "Użyj niewykorzystanego kodu z najnowszego zestawu. Jeśli zestaw wygasł lub został już potwierdzony, otwórz ponownie sekcję Bezpieczeństwo, aby sprawdzić jego stan.",
     "action-confirmation": "Wpisz {confirmation}, aby potwierdzić.",
     "active-users": "{x} aktualnie {x, plural, one {odwiedzający} other {odwiedzających}}",
     "bad-request": "Nieprawidłowe żądanie",

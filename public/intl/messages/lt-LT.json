@@ -447,7 +447,26 @@
     "authorize": "Suteikti prieigą",
     "deny": "Atmesti"
   },
+  "loginRecovery": {
+    "title": "Prisijungimo atkūrimo kodai",
+    "confirmed": "Patvirtinta",
+    "distinction": "Šie kodai skiriasi nuo atsarginių autentifikavimo programėlės kodų.",
+    "remaining": "Nepanaudoti kodai: {count}",
+    "replace": "Pakeisti kodus",
+    "generate": "Sukurti kodus",
+    "confirmSaved": "Patvirtinti išsaugotus kodus",
+    "issue": "Išduoti atkūrimo kodus",
+    "deliver": "Perduokite kodus privačiai naudotojui {username}. Per 15 minučių reikia patvirtinti vieną kodą saugos skiltyje. Iki tol galioja ankstesni kodai.",
+    "save": "Išsaugokite kodus ir per 15 minučių patvirtinkite vieną. Jis bus panaudotas, kiti bus suaktyvinti. Iki tol galioja ankstesni kodai.",
+    "proof": "Įveskite nepanaudotą atkūrimo kodą iš išsaugotos kopijos. Patvirtinant šis kodas bus panaudotas.",
+    "delivered": "Perdaviau kodus",
+    "saved": "Išsaugojau kodus",
+    "code": "Kodas iš išsaugotos kopijos",
+    "confirm": "Patvirtinti kodus",
+    "rotation": "Ankstesni kodai galioja, kol savininkas patvirtina naujus."
+  },
   "message": {
+    "recovery-preparation-invalid": "Naudokite dar nepanaudotą naujausio rinkinio kodą. Jei rinkinys nebegalioja arba jau patvirtintas, vėl atverkite saugos skiltį ir patikrinkite būseną.",
     "action-confirmation": "Įrašykite {confirmation} žemiau, kad patvirtintumėte.",
     "active-users": "{x, plural, one {# aktyvus vartotojas} other {# aktyvūs vartotojai}}",
     "bad-request": "Netinkama užklausa",
