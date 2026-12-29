@@ -1,30 +1,36 @@
 {
   "reportDatabaseProfiles": [
-    "9ad67488db49d1dab90e1d24eb0c69ffa49f71ddb730dde309532835770a85c9",
-    "42dac81b3b5ceba66f698e86c9d0bae1a9fd56a31fb5eabae719da13fe433934",
-    "6c43258e8b19561da1e32a614733581dfc4922be87bf0906d92912016b6d3e0e",
-    "cbee0b2e40e182dc84985469c91f9926528ab95b88ef66ea5edda99a75e97680",
-    "531fd075edfb471e36d5a934c8b553a3897af54739b2289685ef35b9bdd45c93",
-    "f1739718b492c6291e63f901ed8a24179da73a37e03006e0a24924f96219dc07",
-    "f3aa2b2783050b556e6c614801f76263d6044f7ea8b229dc2e49350700df8de9",
-    "39d1e18f49a3fd26c5a1e7ec055ea8fb9505737c5864c44236414d5939fb363f",
-    "892e7920d5191ac5e320bffd3430ba893d3a2bb1b5d24cfb7a7b695f13dbf431"
+    "814102a237312c963663a07a5be3163321d7e140db26998a94085128ed7393c0",
+    "a9c9bbddd0e3d77ecf1e507499fde8002b273e2597ebd4a3d9983d5b3a69fc51",
+    "e376fe56ab8006fa8de2dda772e7803073dceadf34946677c095504fc4c691fa",
+    "8ae0a39b5f74398448884ec566250d8a2f81b5c4af6d72427f1d8d2b135d489d",
+    "04101607d49c3b9d34a170ab01ba88834fd05d404cfee1b5b205b64e2c3059f3",
+    "906976fe2069ab04f0859ce6b8e3cac65190eb115b8e3859a20094d6ec64ee32",
+    "18db8603df3403cb2fcdbac650e37ea25f1eeed5a3d3b89d36fff4fda88afbd2",
+    "e223082337df50536b16a757b3735879d1b36742982a9790637efe9edb460bb4",
+    "c4ce6072aae71469480f50ef75d10b0d2d9dc17bae12df2722fd56e04f9a2520"
   ],
   "template": {
-    "tag": "v4.2.202",
-    "commit": "7545b262311beb6a3f47d9fedc0dfdba14da8c3c",
-    "release": 498695521,
-    "archiveSha256": "373f91b42782d0e27d07f93abb7c04d2409bc7c14d24c72a5ae229d996c8b431"
+    "tag": "v4.2.203",
+    "commit": "a7c36dfed46676ba899170daa9a522106775290e",
+    "release": 502452479,
+    "archiveSha256": "b79b4106e3398c3b74511e983ec856ae923cb00850aa81a7435ceb67601813d6"
   },
   "focus": [
     "src/queries/sql/replays/getReplayChunks.test.ts",
     "src/app/api/websites/[websiteId]/replays/[replayId]/route.test.ts",
     "src/queries/sql/heatmap/getHeatmap.test.ts",
     "src/lib/analytics-routes.test.ts",
-    "src/lib/production-startup.test.ts"
+    "src/lib/production-startup.test.ts",
+    "src/lib/login-recovery-preparation.test.ts",
+    "src/app/api/auth/recovery-codes/route.test.ts",
+    "src/app/(main)/settings/security/UserSecurityPage.test.tsx",
+    "src/components/modals/LoginRecoveryCodesModal.test.tsx",
+    "src/app/(main)/admin/users/[userId]/UserRecoverySettings.test.tsx",
+    "src/app/api/me/password/route.test.ts"
   ],
   "profiles": {
-    "9ad67488db49d1dab90e1d24eb0c69ffa49f71ddb730dde309532835770a85c9": [
+    "814102a237312c963663a07a5be3163321d7e140db26998a94085128ed7393c0": [
       "src/app/api/auth/sso/route.test.ts",
       "src/app/api/share-response-projection.test.ts",
       "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
@@ -35,7 +41,7 @@
       "src/recorder/navigation-privacy.test.ts",
       "src/site-config.test.ts"
     ],
-    "42dac81b3b5ceba66f698e86c9d0bae1a9fd56a31fb5eabae719da13fe433934": [
+    "a9c9bbddd0e3d77ecf1e507499fde8002b273e2597ebd4a3d9983d5b3a69fc51": [
       "src/app/(main)/settings/api-keys/ApiKeyAddForm.test.tsx",
       "src/app/api/auth/sso/route.test.ts",
       "src/app/api/share-query-budget-integration.test.ts",
@@ -48,7 +54,7 @@
       "src/queries/prisma/website.test.ts",
       "src/recorder/navigation-privacy.test.ts"
     ],
-    "6c43258e8b19561da1e32a614733581dfc4922be87bf0906d92912016b6d3e0e": [
+    "e376fe56ab8006fa8de2dda772e7803073dceadf34946677c095504fc4c691fa": [
       "src/app/api/auth/sso/route.test.ts",
       "src/app/api/share-response-projection.test.ts",
       "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
@@ -56,23 +62,23 @@
       "src/app/verified-tracker-script/route.test.ts",
       "src/recorder/navigation-privacy.test.ts"
     ],
-    "cbee0b2e40e182dc84985469c91f9926528ab95b88ef66ea5edda99a75e97680": [
+    "8ae0a39b5f74398448884ec566250d8a2f81b5c4af6d72427f1d8d2b135d489d": [
       "src/app/api/share-response-projection.test.ts",
       "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
       "src/recorder/navigation-privacy.test.ts"
     ],
-    "531fd075edfb471e36d5a934c8b553a3897af54739b2289685ef35b9bdd45c93": [],
-    "f1739718b492c6291e63f901ed8a24179da73a37e03006e0a24924f96219dc07": [
+    "04101607d49c3b9d34a170ab01ba88834fd05d404cfee1b5b205b64e2c3059f3": [],
+    "906976fe2069ab04f0859ce6b8e3cac65190eb115b8e3859a20094d6ec64ee32": [
       "src/app/api/share-response-projection.test.ts",
       "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
       "src/recorder/navigation-privacy.test.ts"
     ],
-    "f3aa2b2783050b556e6c614801f76263d6044f7ea8b229dc2e49350700df8de9": [],
-    "39d1e18f49a3fd26c5a1e7ec055ea8fb9505737c5864c44236414d5939fb363f": [],
-    "7a2fe14ee7fd0778e3161431acb357db59c4b501f9c79c4b34139278e0c47f87": [
+    "18db8603df3403cb2fcdbac650e37ea25f1eeed5a3d3b89d36fff4fda88afbd2": [],
+    "e223082337df50536b16a757b3735879d1b36742982a9790637efe9edb460bb4": [],
+    "392531c75e105c9bfe0dde573126f9014e78df466ed1140b6822939ceb3fea1c": [
       "src/app/login/LoginForm.test.tsx"
     ],
-    "892e7920d5191ac5e320bffd3430ba893d3a2bb1b5d24cfb7a7b695f13dbf431": [
+    "c4ce6072aae71469480f50ef75d10b0d2d9dc17bae12df2722fd56e04f9a2520": [
       "src/app/api/auth/sso/route.test.ts",
       "src/app/api/share-response-projection.test.ts",
       "src/app/api/websites/[websiteId]/revenue/stats/route.test.ts",
